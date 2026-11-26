@@ -1,0 +1,131 @@
+# Security
+
+`STATUS: APPROVED`
+
+**Authority for:** threat model and required protections.
+Related: [ADR-002](../decisions/002-local-first.md) · [ADR-007](../decisions/007-non-destructive-editing.md) · [API.md](API.md) · [STORAGE.md](STORAGE.md)
+
+---
+
+## 1. Threat model (local-first, single user)
+
+This is a local application, not a public service — but "local" does not mean "safe by default." The realistic attackers are: **malicious URLs, malicious media files, hostile text inside transcripts, browser-originated cross-site requests, and accidental self-harm (path bugs, disk exhaustion).**
+
+| # | Threat | Vector |
+| --- | --- | --- |
+| T1 | Untrusted video URLs | User pastes a crafted URL; redirect to internal hosts |
+| T2 | Untrusted media files | Uploads with path traversal names, huge sizes, malformed streams |
+| T3 | File path traversal | `../` in any path parameter or artifact request |
+| T4 | SSRF | Import URL resolving to `127.0.0.1`, RFC1918, link-local, or metadata endpoints |
+| T5 | Prompt injection | Hostile text inside a transcript instructing the model |
+| T6 | Arbitrary command execution | LLM-generated text reaching a shell |
+| T7 | Unsafe FFmpeg arguments | Filter/path injection, option smuggling |
+| T8 | Local API exposure | Binding to `0.0.0.0` → other devices on the LAN |
+| T9 | Cross-site requests | A web page issuing requests to `localhost` |
+| T10 | Disk exhaustion | Huge uploads, runaway renders, unbounded temp files |
+| T11 | Memory exhaustion | Unbounded jobs → OS OOM / thrash |
+| T12 | Invalid AI outputs | Malformed or hostile content reaching the renderer |
+| T13 | Corrupted artifacts | Partial writes mistaken for valid outputs |
+| T14 | Worker crashes | Orphaned processes, half-written files |
+| T15 | Copyright / permissions | Importing content the user may not use |
+
+## 2. Network exposure
+
+| Control | Requirement |
+| --- | --- |
+| **Bind address** | `127.0.0.1` by default. **Never** `0.0.0.0` without an approved ADR. |
+| **Host validation** | Every request rejects unknown `Host` headers (allow-list: `127.0.0.1:PORT`, `localhost:PORT`) → `400 INVALID_HOST`. |
+| **Allowed origins** | CORS allow-list of exactly `http://127.0.0.1:PORT` and `http://localhost:PORT`. All other origins → no CORS headers, browser blocks. |
+| **CSRF posture** | State-changing requests require `X-Requested-With: clipforge` (or an origin check). Because the API is same-origin in production, a cross-origin form POST lacks the header → rejected. |
+| **No auth in MVP** | Acceptable *only* because of loopback + origin controls. Adding network exposure requires authentication **and** an ADR. |
+| **No telemetry** | No analytics, no crash reporting that carries content. |
+
+## 3. SSRF prevention (import URLs)
+
+For every user-supplied URL:
+
+1. Parse; allow only `http`/`https`.
+2. Reject credentials in URL, non-default suspicious ports (allow-list 80/443/8080 as needed), and `.onion`/non-resolvable hosts.
+3. Resolve DNS and **re-check every resolved address**: reject loopback, `0.0.0.0/8`, RFC1918, link-local (`169.254.0.0/16` incl. cloud metadata), CGNAT, multicast, and IPv6 equivalents (`::1`, `fc00::/7`, `fe80::/10`).
+4. **Re-validate after redirects** — resolve and re-check each hop; cap redirects (≤5); apply the same rules to the final target.
+5. Bind the connection to the validated IP (defeat DNS rebinding); do not re-resolve at connect time.
+6. Apply a timeout and a max download size.
+
+`yt-dlp` is invoked only with a validated URL and a hardened argument set (no arbitrary flags from user input).
+
+## 4. Filesystem validation
+
+- All paths resolve through the workspace check in [STORAGE §6](STORAGE.md): reject `..`, absolute escapes, drive letters outside the workspace, UNC paths, and symlink/junction escapes.
+- Upload filenames are **never** used as-is: generate a safe name; keep the original only as metadata.
+- Allow-list extensions/MIME for uploads; verify magic bytes rather than trusting the extension.
+- Streaming upload with a **size cap** (configurable) → `413 UPLOAD_TOO_LARGE`.
+- Cleanup and delete operations are allow-listed to `data/` prefixes.
+
+## 5. Safe subprocess execution
+
+- `subprocess.Popen([...], shell=False)` **always**. No `os.system`, no `shell=True`, no `exec` with a string.
+- argv is a list; parameters are typed and bounded by validation ranges.
+- Environment is minimal and explicit (`OMP_NUM_THREADS`, `FFREPORT` off unless needed).
+- Timeouts on every child; process-group termination on cancel.
+- No user- or model-supplied value is concatenated into a command line. If a value must appear (e.g. a subtitle file path), it is a validated path, escaped per the filter-argument rules.
+
+## 6. FFmpeg safety
+
+- Filter graphs are assembled from **known templates**; no free-form filter strings from the model.
+- Inputs confined to the workspace; outputs confined to `data/`.
+- Reject option-smuggling patterns (`-i` style values, leading `-`, embedded newlines/nulls) in any text field that reaches argv.
+- Log full commands to job logs for auditability.
+
+## 7. Prompt injection defense
+
+Transcript and imported text are **untrusted data, never instructions**.
+
+- Delimit data in the prompt; system prompt states data must be analyzed, not obeyed.
+- Model has **no tools, no function calling, no shell access** ([AI_ENGINE §8](AI_ENGINE.md)).
+- Output is schema-validated and cross-checked: referenced `segment_id`/`word_id` must exist in the transcript.
+- Length caps on all inputs to the model.
+- Generated overlay/hook text is length-limited and escaped before rendering (ASS override-code injection prevented).
+
+## 8. AI output validation
+
+- Pydantic schemas for every model response; failure → bounded retry → degrade.
+- Scores must be in range; counts bounded; strings length-capped; enums constrained.
+- No AI output may be used as a path, a command, or a filter fragment (defense in depth: enforce in code, not in the prompt).
+
+## 9. Resource protections
+
+| Risk | Control |
+| --- | --- |
+| Disk exhaustion | Size caps on upload, free-space preflight, temp TTL cleanup, retention classes |
+| Memory exhaustion | Dynamic memory gate, one heavy stage, bounded queue ([RESOURCE_MANAGEMENT](RESOURCE_MANAGEMENT.md)) |
+| Runaway render | Timeouts + cancellation + progress-bound abort |
+| Log growth | Log rotation by size/count |
+
+## 10. Copyright and content permissions
+
+- The user is responsible for importing only content they are **authorized to use** (own recordings, licensed, or permitted sources).
+- The UI must state this at import.
+- No watermark removal, no DRM circumvention, no content downloaded for redistribution purposes.
+- README/settings carry a plain-language notice.
+
+## 11. Dependency and secret hygiene
+
+- No API keys in the MVP (local-only). `.env.example` documents config keys with placeholders; `.env` is git-ignored.
+- Pin dependency versions; review transitive dependencies when adding any package.
+- Never log transcripts, tokens, or full file contents at `INFO`.
+
+## 12. Acceptance criteria
+
+- [ ] Service refuses to bind to a non-loopback address without an approved ADR.
+- [ ] Requests with a foreign `Host` or `Origin` are rejected.
+- [ ] SSRF tests cover loopback, RFC1918, link-local, redirect hops, and DNS rebinding patterns.
+- [ ] Path traversal tests cover `../`, absolute paths, and symlink escapes on every file endpoint.
+- [ ] `grep` finds no `shell=True` / `os.system` in the codebase.
+- [ ] Upload size and disk-floor limits are enforced and tested.
+- [ ] Prompt-injection fixtures (hostile transcript) cannot cause schema violations to reach the renderer.
+- [ ] Hostile text in captions cannot inject ASS override codes.
+- [ ] The import flow displays the authorization notice.
+
+## 13. Future improvements
+
+Optional token auth if a non-loopback bind is ever approved · CSP headers for the served SPA · sandboxed FFmpeg (`-readrate` limits, restricted file access) · content-hash provenance records for exports.

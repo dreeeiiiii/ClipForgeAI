@@ -1,0 +1,51 @@
+# Changelog
+
+All notable changes to the ClipForge AI project are recorded here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
+Version numbers are assigned starting at `0.1.0` with the first runnable build.
+
+This project is in **Phase 1: Project Foundation** (owner-approved). Application features remain unimplemented.
+
+## [Unreleased]
+
+### Added - Phase 1 (P1-01)
+
+- Initialized local Git repository, runtime/environment/cache ignore rules, and `.env.example` with benchmark-dependent resource settings.
+- Pinned and validated the approved Phase 1 backend and test dependencies in an isolated Python 3.11 environment. No AI/media models downloaded.
+- Recorded owner approval for Phase 1 and ADR-010; later phases still require approval.
+
+### Added — Phase 0 (Planning and Documentation)
+
+- Project documentation set: vision, goals, PRD, MVP scope, architecture, tech stack, repository structure, roadmap, task backlog, status tracker, open questions.
+- Technical specifications: processing pipeline, AI engine, resource management, EDL specification, editing engine, caption engine, vision engine, rendering engine, job queue, database, API, storage, security, error handling.
+- Design documentation: UI/UX principles, design system, user flows, editor workspace.
+- Development documentation: setup, coding standards, testing strategy, definition of done, development workflow, troubleshooting.
+- Eleven architecture decision records (`000`–`010`), including [ADR 010 — Low-resource sequential processing](docs/decisions/010-low-resource-sequential-processing.md).
+- Root `AGENTS.md` with standing instructions for AI-assisted development sessions.
+- Central documentation navigation page [`docs/INDEX.md`](docs/INDEX.md).
+
+### Decisions recorded in Phase 0
+
+- Modular monolith with a separate persistent background worker ([ADR 001](docs/decisions/001-modular-monolith.md)).
+- Local-first operation with no mandatory paid AI APIs ([ADR 002](docs/decisions/002-local-first.md)).
+- SQLite with WAL mode as the system of record ([ADR 003](docs/decisions/003-sqlite-database.md)).
+- SQLite-backed persistent job queue ([ADR 004](docs/decisions/004-persistent-job-queue.md)).
+- Direct Ollama API integration with structured JSON output ([ADR 005](docs/decisions/005-ollama-provider.md)).
+- Versioned Edit Decision List as the single source of truth for edits ([ADR 006](docs/decisions/006-edit-decision-list.md)).
+- Non-destructive editing; source media is never modified ([ADR 007](docs/decisions/007-non-destructive-editing.md)).
+- FFmpeg as the deterministic rendering engine ([ADR 008](docs/decisions/008-ffmpeg-rendering.md)).
+- Single worker executing one heavy processing stage at a time ([ADR 009](docs/decisions/009-single-worker-concurrency.md)).
+- Low-resource sequential processing architecture with dynamic memory management ([ADR 010](docs/decisions/010-low-resource-sequential-processing.md)).
+
+### Hardware baseline corrected
+
+- Previous assumption of 32 GB RAM and 8–12 GB dedicated VRAM was **incorrect** and has been replaced everywhere by the verified profile.
+- Verified profile: AMD Ryzen 5 5500U (6 physical / 12 logical cores), 7.3 GB usable system RAM, AMD integrated graphics with shared memory, no CUDA, Windows-first, ~115 GB free disk at inspection time.
+- See [TECH_STACK.md](docs/TECH_STACK.md) for the full profile and [RESOURCE_MANAGEMENT.md](docs/technical/RESOURCE_MANAGEMENT.md) for the resulting constraints.
+
+## [0.1.0] — Unreleased
+
+Reserved for the first runnable build (Phase 1: Project Foundation).
+
+[Keep a Changelog]: https://keepachangelog.com/en/1.1.0/

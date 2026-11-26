@@ -1,0 +1,3 @@
+# Specifications contain illustrative snippets, not executable Python.
+extend-exclude = ["docs", "backend/venv", "Microsoft"]
+target-version = "py311"

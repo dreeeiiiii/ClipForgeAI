@@ -1,0 +1,182 @@
+# API
+
+`STATUS: APPROVED (shape and contract)`
+
+**Authority for:** HTTP endpoints, request/response DTOs, SSE events, pagination, and the error contract.
+Related: [JOB_QUEUE.md](JOB_QUEUE.md) · [SECURITY.md](SECURITY.md) · [ERROR_HANDLING.md](ERROR_HANDLING.md)
+
+---
+
+## 1. Conventions
+
+| Aspect | Decision |
+| --- | --- |
+| Base path | `/api/v1` |
+| Format | JSON, UTF-8 |
+| Auth | None in MVP — **loopback binding only** ([SECURITY.md](SECURITY.md)) |
+| Validation | Pydantic request models; 422 with field-level detail on failure |
+| Success | Resource → `200`/`201`; action → `202` (async) or `204` |
+| Progress | Server-Sent Events on `/api/v1/events` |
+| Time | ISO-8601 UTC; durations in **milliseconds** as integers |
+| IDs | Prefixed strings (`prj_…`, `job_…`, `clip_…`) |
+| Pagination | `?limit=&cursor=` (opaque cursor) on list endpoints |
+
+**Static frontend:** FastAPI serves the built SPA at `/`, with SPA fallback to `index.html` for client routes.
+
+## 2. Endpoint inventory
+
+### System
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/health` | Liveness: process up, DB reachable |
+| GET | `/api/v1/system/diagnostics` | Run/return hardware snapshot ([RESOURCE_MANAGEMENT §3](RESOURCE_MANAGEMENT.md)) |
+| GET | `/api/v1/system/resources` | Live available memory, disk, resident models |
+| GET | `/api/v1/system/settings` | Effective configuration + profiles |
+| PATCH | `/api/v1/system/settings` | Update configuration (validated) |
+| GET | `/api/v1/system/ollama/models` | Installed models, sizes, default flags (**never downloads**) |
+
+### Projects and sources
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/projects` | List projects |
+| POST | `/api/v1/projects` | Create project |
+| GET | `/api/v1/projects/{id}` | Project detail |
+| PATCH | `/api/v1/projects/{id}` | Rename / update settings |
+| DELETE | `/api/v1/projects/{id}?purge=` | Soft delete or purge (confirm required for purge) |
+| POST | `/api/v1/projects/{id}/sources` | Import: `{kind:"youtube", url}` or `{kind:"upload"}` |
+| GET | `/api/v1/projects/{id}/sources` | List sources with metadata |
+| GET | `/api/v1/sources/{id}` | Source detail (`ffprobe` metadata, status) |
+| DELETE | `/api/v1/sources/{id}` | Remove source (confirmed) |
+
+### Processing
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/api/v1/projects/{id}/jobs` | Enqueue pipeline job → `202 {job_id}` |
+| GET | `/api/v1/jobs` | List jobs (`status=` filter) |
+| GET | `/api/v1/jobs/{id}` | Job detail + stage list |
+| GET | `/api/v1/jobs/{id}/events` | Job event history |
+| POST | `/api/v1/jobs/{id}/cancel` | Request cancellation |
+| POST | `/api/v1/jobs/{id}/retry` | Retry from last checkpoint |
+
+### Clips, EDL, export
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/projects/{id}/clips` | Generated clips gallery |
+| GET | `/api/v1/clips/{id}` | Clip detail + scores (labeled as estimates) |
+| GET | `/api/v1/clips/{id}/edl` | Current EDL version |
+| PUT | `/api/v1/clips/{id}/edl` | Create new EDL version (validated) |
+| GET | `/api/v1/clips/{id}/edl/versions` | Version history |
+| POST | `/api/v1/clips/{id}/edl/rollback` | Activate a prior version |
+| POST | `/api/v1/clips/{id}/render` | Render preview or export → `202 {job_id}` |
+| GET | `/api/v1/clips/{id}/exports` | Export history |
+| GET | `/api/v1/clips/{id}/preview` | Stream preview MP4 (range requests) |
+| GET | `/api/v1/artifacts/{id}/file` | Stream a file artifact (path-validated) |
+
+## 3. Sample interactions
+
+**Enqueue:**
+```http
+POST /api/v1/projects/prj_01H/jobs
+Content-Type: application/json
+
+{ "type": "pipeline", "source_id": "src_01H",
+  "settings": { "clip_count": 4, "target_duration_ms": 60000,
+                 "language": "auto", "profile": "low-resource",
+                 "export_profile": "vertical_1080" } }
+
+202 Accepted
+{ "job_id": "job_01H", "status": "queued", "links": {"events": "/api/v1/events"} }
+```
+
+**SSE stream:**
+```http
+GET /api/v1/events
+Accept: text/event-stream
+
+event: job_progress
+data: {"job_id":"job_01H","stage":"transcribe","stage_index":4,"stage_total":16,"pct":25.0,"step":41,"steps":180,"message":"Transcribing 41 of 180 segments"}
+
+event: job_waiting_memory
+data: {"job_id":"job_01H","available_bytes":640000000,"required_bytes":1900000000,"message":"Not enough free memory to start transcription...","retry_after_s":15}
+
+event: job_completed
+data: {"job_id":"job_01H","clips_created":4}
+```
+
+**EDL write:**
+```http
+PUT /api/v1/clips/clip_01H/edl
+{ "expected_version": 7, "document": { ... } }
+
+201 Created
+{ "edl_version": 8, "parent_version": 7, "validation": "ok", "re_render_required": true }
+```
+
+Conflict on `expected_version` → `409` with the current version (optimistic concurrency).
+
+## 4. Event catalog (SSE)
+
+| Event | When | Payload highlights |
+| --- | --- | --- |
+| `job_queued` | Enqueued | job id, position |
+| `job_progress` | Stage progress | stage, index/total, pct, step, message |
+| `job_stage_completed` | Checkpoint | stage, duration_ms, artifact ids |
+| `job_waiting_memory` | Preflight refusal | available/required bytes, message, retry_after |
+| `job_warning` | Degradation | code, message (e.g. `ai_degraded`, `center_crop_fallback`) |
+| `job_failed` | Terminal failure | code, message, failed stage |
+| `job_cancelled` | Cancelled | reason |
+| `job_completed` | Success | counts, artifact ids |
+| `system.resources` | Periodic (low frequency) | available memory/disk, resident models |
+| `heartbeat` | ~15 s | keep-alive |
+
+**Transport rules:** `Content-Type: text/event-stream`, `Cache-Control: no-cache`, `X-Accel-Buffering: no`, heartbeat to detect dead connections, `id:` set to the last event id so `Last-Event-ID` resumes. Client auto-reconnects and re-syncs from `GET /jobs/{id}` (DB is the source of truth).
+
+## 5. Error contract
+
+```jsonc
+{
+  "error": {
+    "code": "MEMORY_UNAVAILABLE",
+    "message": "Not enough free memory to start transcription.",
+    "detail": "Available 640 MB · required ~1.9 GB (includes 1.5 GB safety reserve).",
+    "hint": "Close other applications, then choose Retry.",
+    "stage": "transcribe",
+    "job_id": "job_01H",
+    "retryable": true,
+    "trace_id": "…"
+  }
+}
+```
+
+| HTTP | Codes (examples) |
+| --- | --- |
+| 400 | `INVALID_URL`, `INVALID_SETTINGS` |
+| 404 | `PROJECT_NOT_FOUND`, `JOB_NOT_FOUND`, `CLIP_NOT_FOUND` |
+| 409 | `EDL_VERSION_CONFLICT`, `SOURCE_CHANGED` |
+| 413 | `UPLOAD_TOO_LARGE` |
+| 422 | `VALIDATION_ERROR` (field details) |
+| 503 | `OLLAMA_UNREACHABLE`, `MEMORY_UNAVAILABLE`, `QUEUE_FULL` |
+| 500 | `INTERNAL_ERROR` (trace id; details only in logs) |
+
+Full taxonomy and recovery guidance: [ERROR_HANDLING.md](ERROR_HANDLING.md).
+
+## 6. Validation and limits
+
+- URL input: scheme/host allow-list, DNS resolution checks, no private/loopback targets (SSRF).
+- Upload: size cap, extension/MIME allow-list, streamed to disk (never buffered in memory).
+- EDL writes: full V1–V16 validation ([EDL_SPECIFICATION.md](EDL_SPECIFICATION.md)).
+- Settings writes: typed ranges; unknown keys rejected.
+- File streaming endpoints: resolve within workspace; reject traversal.
+
+## 7. Acceptance criteria
+
+- [ ] Every endpoint has request/response DTOs and a contract test.
+- [ ] SSE survives client reconnect and replays current state.
+- [ ] `waiting_memory` reaches the UI with a human-readable explanation.
+- [ ] Error responses always follow the envelope shape.
+- [ ] Uploads stream to disk; no endpoint buffers a whole video in memory.
+- [ ] Service binds to `127.0.0.1` by default.
+
+## 8. Future improvements
+
+REST→version bump policy when breaking changes land · WebSocket for bidirectional editor collaboration · CSRF token if a non-loopback bind is ever approved (would require an ADR).

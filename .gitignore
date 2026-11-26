@@ -1,0 +1,47 @@
+# Runtime data (database, projects, artifacts, tmp) — never committed
+data/
+
+# Python
+.venv/
+venv/
+backend/venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+htmlcov/
+.coverage
+coverage.xml
+
+# Environment
+.env
+
+# Node / frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Test / tooling artifacts
+playwright-report/
+test-results/
+blob-report/
+.vite/
+
+# Logs
+*.log
+
+# Editors (keep .vscode/settings.json — user theming, committed by design)
+.idea/
+.vscode/*
+!.vscode/settings.json
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# PowerShell module-analysis cache created by local tooling
+/Microsoft/

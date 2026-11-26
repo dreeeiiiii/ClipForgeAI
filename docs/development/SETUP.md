@@ -1,0 +1,142 @@
+# Setup
+
+`STATUS: PROPOSED — scripts and steps are the Phase 1 target, not yet implemented`
+
+Windows-first instructions for the verified machine. P1-01 has created the environment template and backend requirement files. Application startup scripts and typed settings are still planned.
+
+Verified backend dependency setup from the repository root:
+
+```powershell
+python -m venv backend/venv
+backend/venv/Scripts/python.exe -m pip install -r backend/requirements-dev.txt
+backend/venv/Scripts/python.exe -m pip check
+```
+
+Do not install media/AI packages or download models during foundation setup.
+
+---
+
+## 1. Verified environment
+
+| Item | Detected state |
+| --- | --- |
+| OS | Windows 64-bit |
+| CPU | AMD Ryzen 5 5500U (6C/12T) |
+| RAM | ~7.3 GB usable — **close heavy apps before processing** |
+| Python | **3.11.9** ✅ (Microsoft Store distribution) |
+| Node / npm | ✅ installed (`C:\nvm4w\nodejs`) |
+| Git | ✅ installed |
+| FFmpeg 9.0.1 full build | ✅ `libass`, `libx264` present |
+| Ollama | ✅ installed and running |
+| yt-dlp | ❌ **not installed** (Phase 2 prerequisite) |
+| Qwen3 1.7B | ❌ **not downloaded** (Phase 4) |
+| Free disk | ~115 GB |
+
+**Existing Ollama models:** `qwen3:8b` (5.2 GB), `qwen3-coder` (18 GB).
+⚠️ `qwen3-coder` cannot fit in 7.3 GB RAM. **Do not delete models without explicit owner permission** — but do not select them as defaults.
+
+## 2. Prerequisites to install
+
+| Tool | Required for | Notes |
+| --- | --- | --- |
+| Python 3.11 | Backend | Present ✅ — use a **virtual environment** (Store Python works fine inside a venv) |
+| Node.js + npm | Frontend | Present ✅ |
+| FFmpeg + ffprobe | Media | Present ✅ — must be a **full build with libass** |
+| Ollama | AI | Present ✅ — service must be running |
+| yt-dlp | YouTube import | **Install in Phase 2**: `pip install yt-dlp` (in the venv) or `winget install yt-dlp` |
+| Git | Version control | Present ✅ |
+
+### Environment variables (`.env`)
+Copy `.env.example` → `.env`. Keys (no secrets required):
+
+```
+CLIPFORGE_HOST=127.0.0.1
+CLIPFORGE_PORT=8000
+CLIPFORGE_DATA_DIR=./data
+OLLAMA_HOST=http://127.0.0.1:11434
+AI_MODEL=qwen3:1.7b
+AI_CTX_TOKENS=3072
+WHISPER_MODEL=base
+WHISPER_COMPUTE=int8
+FFMPEG_THREADS=4
+RENDER_PROFILE=vertical_1080
+PREVIEW_HEIGHT=854
+SYSTEM_SAFETY_RESERVE_BYTES=1610612736
+MAX_QUEUED_JOBS=5
+LOG_LEVEL=INFO
+```
+
+Values are validated by typed settings on startup; invalid values fail fast with a clear message.
+
+## 3. First-time setup (planned `scripts/setup.ps1`)
+
+1. Verify prerequisites (Python ≥3.11, Node, `ffmpeg -version`, `libass` present, Ollama reachable).
+2. Create `backend/venv` and install pinned `requirements.txt`.
+3. `npm ci` in `frontend/`.
+4. Copy `.env.example` → `.env` if missing.
+5. Create `data/` directories.
+6. Run Alembic migration `upgrade head`.
+7. Print a hardware summary and the recommended profile (never downloads models).
+
+## 4. Daily startup (planned `scripts/dev.ps1`)
+
+**Normal use (lowest RAM — default):**
+```powershell
+# 1. Build the frontend once
+cd frontend; npm run build; cd ..
+
+# 2. Start API + worker (FastAPI also serves dist/)
+.\scripts\start.ps1
+# → http://127.0.0.1:8000
+```
+
+**Frontend development only:**
+```powershell
+# Terminal A — API + worker
+.\scripts\start.ps1
+# Terminal B — Vite dev server (only while editing UI)
+cd frontend; npm run dev
+# → http://127.0.0.1:5173 (proxies /api to :8000)
+```
+
+Vite is **not** part of normal daily use — it costs RAM and the built app is served by FastAPI ([ARCHITECTURE](../ARCHITECTURE.md)).
+
+**Diagnostics:** `.\scripts\doctor.ps1` prints the hardware/capability report.
+
+## 5. Resource guidance for this machine
+
+- **Close browser tabs and other apps before long jobs.** Inspection found only ~0.7 GB free with a browser open.
+- Keep `FFMPEG_THREADS=4` (or lower) so the UI stays responsive on 12 logical threads.
+- Expect CPU-bound speeds — no GPU acceleration. All timing figures are `ESTIMATE` until benchmarks run ([RESOURCE_MANAGEMENT §8](../technical/RESOURCE_MANAGEMENT.md)).
+- Ensure ≥ 5 GB free disk before a render (`DISK_FLOOR`).
+- Model downloads are **manual and one-time**, Phase 4: `ollama pull qwen3:1.7b`. The app never auto-downloads.
+
+## 6. Ports
+
+| Port | Service |
+| --- | --- |
+| 8000 | FastAPI (API + built frontend) |
+| 11434 | Ollama |
+| 5173 | Vite dev (only in frontend dev) |
+
+Bind to `127.0.0.1` only ([SECURITY](../technical/SECURITY.md)).
+
+## 7. Verify installation
+
+```powershell
+python -c "import sys; print(sys.version)"     # 3.11.x
+ffmpeg -version                                  # must include libass
+ollama list                                      # models present
+npm -v
+git --version
+```
+
+Then `pytest`, `npm run lint`, and `npm run typecheck` must all pass (Phase 1 definition of done).
+
+## 8. Troubleshooting
+
+See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for: FFmpeg/libass missing, Ollama unreachable, PATH issues, Store-Python quirks, `EADDRINUSE`, SQLite lock errors, memory refusals, and yt-dlp breakage.
+
+## 9. Related documents
+
+[TECH_STACK.md](../TECH_STACK.md) · [RESOURCE_MANAGEMENT.md](../technical/RESOURCE_MANAGEMENT.md) · [development workflow](DEVELOPMENT_WORKFLOW.md)
