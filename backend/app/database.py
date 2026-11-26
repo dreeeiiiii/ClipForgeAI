@@ -10,7 +10,7 @@ from sqlalchemy import Engine, create_engine, event, text
 
 from app.config import REPOSITORY_ROOT
 
-REVISION = "002_job_events"
+REVISION = "003_system_snapshots"
 
 
 def create_database(path: Path) -> Engine:

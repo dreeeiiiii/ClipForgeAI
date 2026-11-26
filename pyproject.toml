@@ -1,7 +1,7 @@
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
 pythonpath = ["backend"]
-addopts = "-q"
+addopts = "-q --import-mode=importlib"
 markers = ["benchmark: opt-in hardware benchmarks"]
 
 [tool.mypy]

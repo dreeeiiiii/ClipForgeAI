@@ -30,6 +30,8 @@ Make the pipeline survivable on a machine with **~7.3 GB usable RAM, an AMD Ryze
 
 Diagnostics run on demand and at startup preflight, and persist a `system_snapshot` row.
 
+P1-08 implements Windows diagnostics and snapshot persistence. DXGI reports shared capacity and adapter-reported dedicated allocation separately; recognized integrated adapter names are explicitly labeled as model-name classification, with zero separate physical VRAM. Unknown adapter types have null physical VRAM. Capacity is not current usage; shared usage and page-file size remain null when not measured. Native memory uses GlobalMemoryStatusEx. CPU uses bounded CIM; optional tool failures become warnings. Ollama uses only bounded GET version/tags/ps calls, with redirects/proxies disabled. FFmpeg hardware lists are compile-time presence only; a tiny CPU encode verifies libx264. Profile recommendations based on detected RAM are provisional; they never apply settings or loosen single-stage concurrency.
+
 ### Detected capabilities
 
 | Category | Fields |

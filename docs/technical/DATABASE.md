@@ -7,7 +7,7 @@ Related: [ADR-003](../decisions/003-sqlite-database.md) · [ADR-004](../decision
 
 ---
 
-P1-03 implements `001_foundation` (projects/jobs/artifacts) with explicit programmatic migration via `app.database.migrate_database`. Runtime verifies integrity and schema; it does not auto-migrate. Migration refuses an active job lease. Timestamps in SQLite are UTC epoch seconds; API boundaries convert them to ISO-8601. P1-04 adds `002_job_events`: append-only events have prefixed string IDs plus a monotonic integer sequence for replay ordering. Remaining tables arrive with their owning tasks.
+P1-03 implements `001_foundation` (projects/jobs/artifacts) with explicit programmatic migration via `app.database.migrate_database`. Runtime verifies integrity and schema; it does not auto-migrate. Migration refuses an active job lease. Timestamps in SQLite are UTC epoch seconds; API boundaries convert them to ISO-8601. P1-04 adds `002_job_events`: append-only events have prefixed string IDs plus a monotonic integer sequence for replay ordering. P1-08 adds `003_system_snapshots`, storing the validated diagnostic payload as JSON plus capture time and recommended profile. Remaining tables arrive with their owning tasks.
 
 ## 1. Purpose
 

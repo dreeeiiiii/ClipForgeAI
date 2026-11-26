@@ -72,3 +72,5 @@ Unresolved technical and product questions. Each has an ID, impact, and the phas
 - P1-02: Starlette TestClient deprecates httpx in favor of httpx2. Current tests pass. Keep the existing approved test dependency until migration is needed.
 
 - P1-06: npm flags ESLint 9 as unsupported upstream. Existing pinned ESLint/TypeScript ESLint pair passes gates; assess a compatible supported upgrade separately.
+
+- P1-08: shared GPU current usage and page-file capacity are unmeasured (null), distinct from DXGI shared capacity/commit limit. Integrated adapter classification uses the detected model name; unknown adapters remain unclassified. No performance or hardware encode benchmark was run.

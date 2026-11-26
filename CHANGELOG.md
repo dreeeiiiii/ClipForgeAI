@@ -9,6 +9,11 @@ This project is in **Phase 1: Project Foundation** (owner-approved). Backend hea
 
 ## [Unreleased]
 
+### Added - Phase 1 (P1-08)
+
+- Read-only Windows CPU/memory/DXGI/disk probes, FFmpeg capability report and bounded loopback Ollama inventory; persisted diagnostic snapshots.
+- Explicit shared-versus-reserved GPU memory, unknown/unverified states, and hardware-derived profile recommendation. Real target-machine probe verified without model changes.
+
 ### Added - Phase 1 (P1-07)
 
 - Single typed API boundary, Pydantic-to-TypeScript generator with freshness check, TanStack Query health state and Zustand navigation state.
