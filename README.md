@@ -42,24 +42,24 @@ All edits are non-destructive and stored in a versioned Edit Decision List (EDL)
 
 ## Target hardware (verified)
 
-| | |
-| --- | --- |
-| CPU | AMD Ryzen 5 5500U (6C/12T) |
-| RAM | **~7.3 GB usable** |
-| GPU | AMD integrated — **no CUDA, no dedicated VRAM** |
-| OS | Windows |
-| Storage | ~115 GB free |
+|         |                                                 |
+| ------- | ----------------------------------------------- |
+| CPU     | AMD Ryzen 5 5500U (6C/12T)                      |
+| RAM     | **~7.3 GB usable**                              |
+| GPU     | AMD integrated — **no CUDA, no dedicated VRAM** |
+| OS      | Windows                                         |
+| Storage | ~115 GB free                                    |
 
 This is a **low-resource, CPU-first** design: one heavy processing stage at a time, dynamic memory management, streamed/disk-based media handling, and quantized AI models. See [`docs/technical/RESOURCE_MANAGEMENT.md`](docs/technical/RESOURCE_MANAGEMENT.md).
 
 ## Planned tech stack
 
-| Layer | Choice |
-| --- | --- |
-| Frontend | React · TypeScript · Vite · Tailwind CSS · shadcn/ui · React Router · Zustand · TanStack Query |
-| Backend | Python 3.11 · FastAPI · Pydantic · SQLAlchemy · Alembic · SQLite (WAL) |
+| Layer      | Choice                                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Frontend   | React · TypeScript · Vite · Tailwind CSS · shadcn/ui · React Router · Zustand · TanStack Query                            |
+| Backend    | Python 3.11 · FastAPI · Pydantic · SQLAlchemy · Alembic · SQLite (WAL)                                                    |
 | AI / media | Ollama (Qwen3 1.7B quantized proposed) · Faster-Whisper (`base` INT8) · FFmpeg · OpenCV · MediaPipe · yt-dlp · ASS/libass |
-| Runtime | FastAPI serves the built frontend · one persistent worker · SSE progress · SQLite-backed job queue |
+| Runtime    | FastAPI serves the built frontend · one persistent worker · SSE progress · SQLite-backed job queue                        |
 
 No Docker, Redis, Kubernetes, microservices, or agent frameworks in the MVP.
 
@@ -67,16 +67,16 @@ No Docker, Redis, Kubernetes, microservices, or agent frameworks in the MVP.
 
 **Full index: [`docs/INDEX.md`](docs/INDEX.md)**
 
-| Area | Start with |
-| --- | --- |
-| Vision & goals | [`docs/PROJECT_VISION.md`](docs/PROJECT_VISION.md) · [`docs/PROJECT_GOALS.md`](docs/PROJECT_GOALS.md) |
-| Product requirements | [`docs/PRD.md`](docs/PRD.md) · [`docs/MVP_SCOPE.md`](docs/MVP_SCOPE.md) |
-| Architecture | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/TECH_STACK.md`](docs/TECH_STACK.md) |
-| Decisions | [`docs/decisions/`](docs/decisions/) — ADR 000–010 |
-| Technical specs | [`docs/technical/`](docs/technical/) — pipeline, EDL, AI, rendering, security… |
-| Design | [`docs/design/`](docs/design/) |
-| Development | [`docs/development/`](docs/development/) — setup, standards, testing, DoD |
-| Planning | [`docs/ROADMAP.md`](docs/ROADMAP.md) · [`docs/TASKS.md`](docs/TASKS.md) · [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md) |
+| Area                 | Start with                                                                                                                   |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Vision & goals       | [`docs/PROJECT_VISION.md`](docs/PROJECT_VISION.md) · [`docs/PROJECT_GOALS.md`](docs/PROJECT_GOALS.md)                        |
+| Product requirements | [`docs/PRD.md`](docs/PRD.md) · [`docs/MVP_SCOPE.md`](docs/MVP_SCOPE.md)                                                      |
+| Architecture         | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/TECH_STACK.md`](docs/TECH_STACK.md)                                  |
+| Decisions            | [`docs/decisions/`](docs/decisions/) — ADR 000–010                                                                           |
+| Technical specs      | [`docs/technical/`](docs/technical/) — pipeline, EDL, AI, rendering, security…                                               |
+| Design               | [`docs/design/`](docs/design/)                                                                                               |
+| Development          | [`docs/development/`](docs/development/) — setup, standards, testing, DoD                                                    |
+| Planning             | [`docs/ROADMAP.md`](docs/ROADMAP.md) · [`docs/TASKS.md`](docs/TASKS.md) · [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md) |
 
 ## Repository layout (foundation implemented)
 
@@ -90,18 +90,18 @@ data/        Runtime workspace — gitignored (sources, artifacts, renders)
 
 ## Roadmap at a glance
 
-| Phase | Focus |
-| --- | --- |
-| 0 ✅ | Planning and documentation |
-| 1 complete | Foundation + hardware diagnostics |
-| 2 | Media ingestion |
-| 3 | Transcription |
-| 4 | AI highlight intelligence (+ benchmarks) |
-| 5 | **First end-to-end vertical video** |
-| 6 | Intelligent editing (framing, zooms, cuts) |
-| 7 | Web editing workspace |
-| 8 | Reliability and optimization |
-| 9 | MVP release |
+| Phase      | Focus                                      |
+| ---------- | ------------------------------------------ |
+| 0 ✅       | Planning and documentation                 |
+| 1 complete | Foundation + hardware diagnostics          |
+| 2          | Media ingestion                            |
+| 3          | Transcription                              |
+| 4          | AI highlight intelligence (+ benchmarks)   |
+| 5          | **First end-to-end vertical video**        |
+| 6          | Intelligent editing (framing, zooms, cuts) |
+| 7          | Web editing workspace                      |
+| 8          | Reliability and optimization               |
+| 9          | MVP release                                |
 
 Full detail with exit criteria: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
@@ -109,7 +109,7 @@ Full detail with exit criteria: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 - No benchmarks have been run. **Every performance figure in the docs is an estimate.**
 - The media editing MVP is not built. The verified foundation includes diagnostics and system/job infrastructure; media workflows remain future work.
-- Existing Ollama models on the machine (`qwen3:8b`, `qwen3-coder`) are *not* defaults for this project.
+- Existing Ollama models on the machine (`qwen3:8b`, `qwen3-coder`) are _not_ defaults for this project.
 
 ## Licensing
 
