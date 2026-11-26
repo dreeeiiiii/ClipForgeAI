@@ -84,7 +84,7 @@ Temporary backend-only startup from the repository root (P1-02):
 backend/venv/Scripts/python.exe -m uvicorn app.main:create_app --factory --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-`GET http://127.0.0.1:8000/api/v1/health` returns process liveness. The frontend, database, and worker are added in subsequent tasks. If changing `CLIPFORGE_PORT`, pass the matching Uvicorn port so host validation remains consistent.
+`GET http://127.0.0.1:8000/api/v1/health` returns process liveness. P1-03 now requires an initialized database before startup. Explicit migration is exposed by `app.database.migrate_database(engine)`; the setup script will invoke it in P1-12. Frontend and worker remain subsequent tasks. If changing `CLIPFORGE_PORT`, pass the matching Uvicorn port so host validation remains consistent.
 
 ## 4. Daily startup (planned `scripts/dev.ps1`)
 

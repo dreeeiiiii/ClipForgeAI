@@ -1,5 +1,7 @@
 """Composition root: dependencies are constructed once per application instance."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Annotated
@@ -7,24 +9,41 @@ from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Request
 from pydantic import BaseModel
+from sqlalchemy import Engine, text
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import JSONResponse, Response
 
 from app.config import Settings
+from app.database import create_database, verify_database
 
 
 @dataclass(frozen=True)
 class Services:
     settings: Settings
+    database: Engine
 
 
 class HealthResponse(BaseModel):
     status: str
+    database: str
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    services = Services(settings=settings if settings is not None else Settings())
-    app = FastAPI(title="ClipForge AI", version="0.1.0")
+    config = settings if settings is not None else Settings()
+    config.data_dir.mkdir(parents=True, exist_ok=True)
+    services = Services(
+        settings=config, database=create_database(config.data_dir / "clipforge.db")
+    )
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        try:
+            verify_database(services.database)
+            yield
+        finally:
+            services.database.dispose()
+
+    app = FastAPI(title="ClipForge AI", version="0.1.0", lifespan=lifespan)
     app.state.services = services
     port = services.settings.port
     hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
@@ -72,6 +91,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/v1/health", response_model=HealthResponse)
     def health(deps: Annotated[Services, Depends(get_services)]) -> HealthResponse:
-        return HealthResponse(status="ok")
+        with deps.database.connect() as connection:
+            connection.execute(text("SELECT 1"))
+        return HealthResponse(status="ok", database="ok")
 
     return app

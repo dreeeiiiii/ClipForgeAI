@@ -9,15 +9,15 @@
 | Field | Value |
 | --- | --- |
 | **Phase** | **Phase 1 — Project Foundation (owner-approved)** |
-| **Milestone** | M1: Foundation in progress; P1-01/P1-02 complete |
-| **Overall progress** | Phase 0 of 9 complete · 13 of 128 tasks done (10.2%) |
+| **Milestone** | M1: Foundation in progress; P1-01 through P1-03 complete |
+| **Overall progress** | Phase 0 of 9 complete · 14 of 128 tasks done (10.9%) |
 | **Runnable software** | Backend health/config skeleton; frontend and processing not implemented. |
 | **Repository** | Initialized on main; local checkpoint authorized; no remote push |
 | **Next phase entry** | Phase 1 approved 2026-11-26; Phase 2 requires approval |
 
 ## Next recommended task
 
-> **P1-03 — Database bootstrap: SQLAlchemy + Alembic + WAL + first migration.**
+> **P1-04 — Job state machine and atomic claim.**
 > P1-01 verified; no Phase 1 approval blocker.
 
 ## Completed work
@@ -35,7 +35,7 @@
 
 ## Work in progress
 
-Phase 1 foundation. P1-01/P1-02 complete; P1-03 next. Health/config/security boundary verified.
+Phase 1 foundation. P1-01 through P1-03 complete; P1-04 next. Database bootstrap and database-backed health verified (17 tests, Ruff, mypy).
 
 ## Verified hardware profile
 
@@ -90,7 +90,8 @@ No blocker affects documentation.
 
 ## Explicitly not done (do not assume otherwise)
 
-- No models downloaded, database, migrations, frontend, or media processing.
+- No models downloaded, frontend, or media processing.
+- Database schema/migrations implemented; tests use isolated temporary databases. Daily setup remains P1-12.
 - P1-02: 15 tests, Ruff, mypy and real HTTP health smoke passed.
 - Isolated backend dependencies installed and verified; Git initialized.
 - No benchmark results of any kind.

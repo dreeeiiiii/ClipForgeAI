@@ -3,11 +3,11 @@ from app.main import create_app
 from fastapi.testclient import TestClient
 
 
-def test_health_and_security_boundaries() -> None:
+def test_health_and_security_boundaries(app_settings: Settings) -> None:
     with TestClient(
-        create_app(Settings(_env_file=None)), base_url="http://127.0.0.1:8000"
+        create_app(app_settings), base_url="http://127.0.0.1:8000"
     ) as client:
-        assert client.get("/api/v1/health").json() == {"status": "ok"}
+        assert client.get("/api/v1/health").json() == {"status": "ok", "database": "ok"}
         assert (
             client.get("/api/v1/health", headers={"Host": "localhost:8000"}).status_code
             == 200
@@ -31,8 +31,8 @@ def test_health_and_security_boundaries() -> None:
         )
 
 
-def test_separate_composition_roots() -> None:
-    first = create_app(Settings(_env_file=None, port=8001))
-    second = create_app(Settings(_env_file=None, port=8002))
+def test_separate_composition_roots(app_settings: Settings) -> None:
+    first = create_app(app_settings.model_copy(update={"port": 8001}))
+    second = create_app(app_settings.model_copy(update={"port": 8002}))
     assert first.state.services.settings.port == 8001
     assert second.state.services.settings.port == 8002

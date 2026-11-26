@@ -9,6 +9,11 @@ This project is in **Phase 1: Project Foundation** (owner-approved). Backend hea
 
 ## [Unreleased]
 
+### Added - Phase 1 (P1-03)
+
+- Forward-only Alembic foundation schema (projects/jobs/artifacts), per-connection WAL/FK verification, startup integrity/schema checks, and database-backed health.
+- Migration, restart, foreign-key and corruption-preservation integration tests.
+
 ### Added - Phase 1 (P1-02)
 
 - FastAPI factory with per-application dependency composition, typed environment settings, health endpoint, and host/origin/header controls.

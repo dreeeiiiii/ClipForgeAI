@@ -7,6 +7,8 @@ Related: [ADR-003](../decisions/003-sqlite-database.md) · [ADR-004](../decision
 
 ---
 
+P1-03 implements `001_foundation` (projects/jobs/artifacts) with explicit programmatic migration via `app.database.migrate_database`. Runtime verifies integrity and schema; it does not auto-migrate. Migration refuses an active job lease. Timestamps in SQLite are UTC epoch seconds; API boundaries convert them to ISO-8601. Remaining tables arrive with their owning tasks.
+
 ## 1. Purpose
 
 Single system of record for projects, sources, transcripts, clips, EDL versions, jobs, artifacts, and events. SQLite in WAL mode, accessed through SQLAlchemy 2.x with Alembic migrations.
