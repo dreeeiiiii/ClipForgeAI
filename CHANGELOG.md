@@ -9,6 +9,11 @@ This project is in **Phase 1: Project Foundation** (owner-approved). Backend hea
 
 ## [Unreleased]
 
+### Added - Phase 1 (P1-13)
+
+- Fail-fast `scripts/check.ps1` runs all backend/frontend gates, generated-contract freshness and production build. Benchmarks excluded by default.
+- Default setup and all gates verified from a clean source snapshot with fresh Python/npm installations.
+
 ### Added - Phase 1 (P1-12)
 
 - Windows setup/start/doctor scripts with explicit dependency installation, preserved local configuration, migrations, real hardware report, and API/worker supervision with bounded shutdown.

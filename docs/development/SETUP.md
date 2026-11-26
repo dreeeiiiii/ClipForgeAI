@@ -134,7 +134,7 @@ npm -v
 git --version
 ```
 
-Run the backend and frontend quality gates with the isolated environment (see the definition of done); unified `scripts/check.ps1` is the P1-13 task.
+Run `.\scripts\check.ps1` from the repository root. It checks dependencies, Ruff lint/format, strict mypy, pytest (benchmarks excluded), generated frontend types, ESLint, tsc, Vitest and production build. Verified in a clean source snapshot with a fresh venv and npm ci.
 
 ## 8. Troubleshooting
 

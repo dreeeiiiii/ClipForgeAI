@@ -2,7 +2,7 @@
 
 `STATUS: ACTIVE` · `Last updated: 2026-11-26`
 
-Task backlog by phase. Phase 1 approved 2026-11-26. P1-01: `done`; P1-02: `done`; P1-03: `done`; P1-04: `done`; P1-05: `done`; P1-06: `done`; P1-07: `done`; P1-08: `done`; P1-09: `done`; P1-10: `done`; P1-11: `done`; P1-12: `done`.
+Task backlog by phase. Phase 1 approved 2026-11-26. P1-01: `done`; P1-02: `done`; P1-03: `done`; P1-04: `done`; P1-05: `done`; P1-06: `done`; P1-07: `done`; P1-08: `done`; P1-09: `done`; P1-10: `done`; P1-11: `done`; P1-12: `done`; P1-13: `done`.
 
 **ID scheme:** `P<phase>-<nn>`. **Priority:** `H` critical path · `M` important · `L` nice-to-have.
 **Status:** `pending` · `in_progress` · `blocked` · `done`.
@@ -43,7 +43,7 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | [x] | P1-10 | SSE endpoint + job event plumbing | H | P1-04 | Events persist-then-push; reconnect replays current state |
 | [x] | P1-11 | Static frontend serving from FastAPI (SPA fallback) | H | P1-06 | App reachable at `127.0.0.1:8000` with no Vite process |
 | [x] | P1-12 | Startup scripts: `setup.ps1`, `start.ps1`, `doctor.ps1` | H | P1-08 | One command boots app; doctor prints hardware report |
-| [ ] | P1-13 | Quality gates wired: pytest, ruff, mypy, vitest, eslint, tsc | M | P1-02, P1-06 | All gates run and pass from clean checkout |
+| [x] | P1-13 | Quality gates wired: pytest, ruff, mypy, vitest, eslint, tsc | M | P1-02, P1-06 | All gates run and pass from clean checkout |
 | [ ] | P1-14 | Storage layout + workspace path resolver + tmp cleanup | H | P1-02 | `data/` tree created; traversal/symlink tests pass; sources never touched |
 
 **P1-01 verification (2026-11-26):** dependency resolver dry run, isolated install, `pip check`, exact direct-pin/import checks, and Git ignore assertions passed. Ruff lint/format passed with specifications excluded. No application or frontend exists yet; mypy/pytest/npm gates become applicable in subsequent tasks. Direct Phase 1 backend/test pins only; frontend pins arrive with P1-06 and feature dependencies with their owning phase.
@@ -69,6 +69,8 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 **P1-11 verification (2026-11-26):** 98 backend tests, Ruff/mypy passed. SPA navigation/assets, API/data/hidden-file isolation, method rejection and missing-build guidance tested on Windows. Browser smoke remains phase-exit work.
 
 **P1-12 verification (2026-11-26):** 99 backend tests, Ruff/mypy and PowerShell syntax checks passed. `setup.ps1 -SkipInstall` built/migrated/reported hardware. Real supervisor smoke verified API+worker startup, real diagnostics, SPA navigation and SSE over HTTP, then graceful shutdown and lock release; no Vite/models changed. Default dependency install path is validated again at phase exit.
+
+**P1-13 verification (2026-11-26):** `scripts/check.ps1` passed in the working repository and a clean source snapshot with a fresh venv and npm ci: 100 backend / 6 frontend tests, dependency checks, Ruff format/lint, mypy, generated-type freshness, ESLint/tsc/build. Full default setup completed in the clean snapshot. No models downloaded.
 
 **Phase 1 exit:** `start.ps1` boots the app, diagnostics show real detected values, all gates pass.
 

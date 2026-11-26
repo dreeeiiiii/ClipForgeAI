@@ -6,6 +6,8 @@
 
 ---
 
+P1-13 provides `.\scripts\check.ps1` as the local gate runner. Default pytest excludes the benchmark marker; run `pytest -m benchmark` explicitly for future opt-in measurements. Frontend tests use a single worker. Generated boundary contracts are checked against Pydantic. Browser smoke is performed separately at phase exit using an installed browser; no browser/model download is part of setup.
+
 ## 1. Test tiers
 
 | Tier | Tool | Scope | Runtime target |
