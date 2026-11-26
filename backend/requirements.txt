@@ -1,5 +1,5 @@
 # ClipForge AI — pinned runtime dependencies (docs/TECH_STACK.md §8).
-# Install: backend\venv\Scripts\python.exe -m pip install -r requirements.txt
+# Install: backend\venv\Scripts\python.exe -m pip install -r backend/requirements.txt
 # Direct dependencies only; transitive versions resolve from these pins.
 
 fastapi==0.165.0

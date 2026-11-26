@@ -28,6 +28,8 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Frontend tests failed.' }
         npm run build
         if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
+        npm run test:e2e
+        if ($LASTEXITCODE -ne 0) { throw 'Browser E2E tests failed.' }
     } finally { Pop-Location }
     Write-Host 'All ClipForge quality gates passed.'
 } finally { Pop-Location }

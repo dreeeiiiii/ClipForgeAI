@@ -2,7 +2,7 @@
 
 `STATUS: ACTIVE` · `Last updated: 2026-11-26`
 
-Task backlog by phase. Phase 1 approved 2026-11-26. P1-01: `done`; P1-02: `done`; P1-03: `done`; P1-04: `done`; P1-05: `done`; P1-06: `done`; P1-07: `done`; P1-08: `done`; P1-09: `done`; P1-10: `done`; P1-11: `done`; P1-12: `done`; P1-13: `done`; P1-14: `done`; Phase 1 exit verification: `in_progress`.
+Task backlog by phase. Phases 0 and 1 complete (25/128 tasks). Phase 1 exit verified (including automated E2E); STOP before Phase 2 owner approval.
 
 **ID scheme:** `P<phase>-<nn>`. **Priority:** `H` critical path · `M` important · `L` nice-to-have.
 **Status:** `pending` · `in_progress` · `blocked` · `done`.
@@ -72,7 +72,11 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 
 **P1-13 verification (2026-11-26):** `scripts/check.ps1` passed in the working repository and a clean source snapshot with a fresh venv and npm ci: 100 backend / 6 frontend tests, dependency checks, Ruff format/lint, mypy, generated-type freshness, ESLint/tsc/build. Full default setup completed in the clean snapshot. No models downloaded.
 
-**P1-14 verification (2026-11-26):** 121 backend / 6 frontend tests and every `check.ps1` gate passed. Real Windows junction/hard-link tests, traversal/ADS/device-name inputs, protected sources, TTL cleanup, worker startup/shutdown cleanup and late-expiring orphan recovery verified. Browser/exit review remains in progress.
+**P1-14 verification (2026-11-26):** 121 backend / 6 frontend tests and every `check.ps1` gate passed. Real Windows junction/hard-link tests, traversal/ADS/device-name inputs, protected sources, TTL cleanup, worker startup/shutdown cleanup and late-expiring orphan recovery verified. Browser/exit review subsequently passed (see exit verification below).
+
+**Final automated E2E verification (2026-11-26):** expanded `scripts/check.ps1` passed in the working repository and clean source with npm ci: 128 backend tests, 6 Vitest tests, 2 Playwright tests using installed Edge, all lint/type/format/contract/build gates. Test server stopped.
+
+**Phase 1 exit VERIFIED (2026-11-26):** final clean-source and working-repository gates passed (128 backend / 6 frontend tests). Real supervisor/HTTP/SSE, Vite origin controls, Edge browser render/visual inspection and clean shutdown passed. No Phase 2 work authorized or started.
 
 **Phase 1 exit:** `start.ps1` boots the app, diagnostics show real detected values, all gates pass.
 
@@ -247,7 +251,7 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | Phase | Tasks | Done |
 | --- | --- | --- |
 | P0 Documentation | 11 | **11** |
-| P1 Foundation | 14 | 0 |
+| P1 Foundation | 14 | **14** |
 | P2 Ingestion | 10 | 0 |
 | P3 Transcription | 10 | 0 |
 | P4 AI intelligence | 14 | 0 |
@@ -257,4 +261,4 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | P8 Reliability | 14 | 0 |
 | P9 Release | 8 | 0 |
 | Future | 8 | 0 |
-| **Total** | **128** | **11** |
+| **Total** | **128** | **25** |

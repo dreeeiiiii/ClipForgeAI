@@ -2,17 +2,28 @@
 
 A **local-first AI video editing application** that turns long-form video (podcasts, interviews, lectures) into publication-ready vertical short clips — using **Ollama** for editorial intelligence and **FFmpeg** for all media work, entirely on your own machine.
 
-> ## Project status: Phase 1 - Project Foundation (approved)
+> ## Project status: Phase 1 - Project Foundation complete
 >
-> **Phase 1 is in progress.** Backend health/configuration is implemented and tested.
-> Media features and the frontend remain planned; no performance benchmarks exist.
-> See the setup guide for the temporary backend-only startup command.
+> **The foundation is runnable and verified.** FastAPI serves the frontend, diagnostics,
+> database-backed health and SSE alongside a worker skeleton. Media processing comes
+> in later phases; Phase 2 awaits owner approval. No pipeline performance benchmarks exist.
 >
 > - Current status: [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md)
 > - Task backlog: [`docs/TASKS.md`](docs/TASKS.md)
 > - Start here if you're an AI agent: [`AGENTS.md`](AGENTS.md)
 
 ---
+
+## Run the foundation
+
+From the repository root in PowerShell:
+
+```powershell
+.\scripts\setup.ps1
+.\scripts\start.ps1
+```
+
+Open `http://127.0.0.1:8000`. Run `.\scripts\doctor.ps1` for hardware diagnostics and `.\scripts\check.ps1` for all quality gates. Setup preserves an existing `.env` and never downloads models. See [SETUP](docs/development/SETUP.md) for details.
 
 ## Why
 
@@ -67,7 +78,7 @@ No Docker, Redis, Kubernetes, microservices, or agent frameworks in the MVP.
 | Development | [`docs/development/`](docs/development/) — setup, standards, testing, DoD |
 | Planning | [`docs/ROADMAP.md`](docs/ROADMAP.md) · [`docs/TASKS.md`](docs/TASKS.md) · [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md) |
 
-## Repository layout (target — not yet created)
+## Repository layout (foundation implemented)
 
 ```
 backend/     FastAPI app, worker, adapters, migrations, tests
@@ -82,7 +93,7 @@ data/        Runtime workspace — gitignored (sources, artifacts, renders)
 | Phase | Focus |
 | --- | --- |
 | 0 ✅ | Planning and documentation |
-| 1 | Foundation + hardware diagnostics |
+| 1 complete | Foundation + hardware diagnostics |
 | 2 | Media ingestion |
 | 3 | Transcription |
 | 4 | AI highlight intelligence (+ benchmarks) |
@@ -97,7 +108,7 @@ Full detail with exit criteria: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 ## Status honesty
 
 - No benchmarks have been run. **Every performance figure in the docs is an estimate.**
-- The MVP is not built. No feature from the MVP scope is implemented.
+- The media editing MVP is not built. The verified foundation includes diagnostics and system/job infrastructure; media workflows remain future work.
 - Existing Ollama models on the machine (`qwen3:8b`, `qwen3-coder`) are *not* defaults for this project.
 
 ## Licensing

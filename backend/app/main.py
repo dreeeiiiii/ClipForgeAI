@@ -1,16 +1,17 @@
 """Composition root: dependencies are constructed once per application instance."""
 
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
-from uuid import uuid4
 
 from fastapi import Depends, FastAPI, Header, Request
+from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel
 from sqlalchemy import Engine, text
+from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import JSONResponse, Response, StreamingResponse
 
@@ -18,10 +19,12 @@ from app.adapters.diagnostics import WindowsResourceMonitor
 from app.adapters.events import SqliteEventStore
 from app.adapters.snapshots import SqliteSnapshotStore
 from app.adapters.workspace import Workspace
+from app.api.errors import error_response
 from app.api.events import stream_events
 from app.api.static import SpaStaticFiles
 from app.config import REPOSITORY_ROOT, Settings
 from app.database import create_database, verify_database
+from app.domain.errors.codes import ErrorCode
 from app.modules.system.models import Diagnostics, ResourceSnapshot
 from app.modules.system.service import SystemService
 from app.ports.events import EventStore
@@ -76,39 +79,20 @@ def create_app(
     def get_services() -> Services:
         return services
 
-    def rejected(code: str, message: str) -> JSONResponse:
-        return JSONResponse(
-            status_code=400,
-            content={
-                "error": {
-                    "code": code,
-                    "class": "Validation",
-                    "message": message,
-                    "hint": "Use the local ClipForge application origin.",
-                    "retryable": False,
-                    "trace_id": uuid4().hex,
-                    "at": datetime.now(UTC).isoformat(),
-                }
-            },
-        )
-
     @app.middleware("http")
     async def local_requests(
         request: Request, call_next: RequestResponseEndpoint
     ) -> Response:
         if request.headers.get("host", "").lower() not in hosts:
-            return rejected("INVALID_HOST", "Request host is not allowed.")
+            return error_response(ErrorCode.INVALID_HOST)
         origin = request.headers.get("origin")
         if origin is not None and origin not in origins:
-            return rejected("INVALID_ORIGIN", "Request origin is not allowed.")
+            return error_response(ErrorCode.INVALID_ORIGIN)
         if (
             request.method not in {"GET", "HEAD", "OPTIONS"}
             and request.headers.get("x-requested-with") != "clipforge"
         ):
-            return rejected(
-                "INVALID_ORIGIN",
-                "State-changing requests require the ClipForge header.",
-            )
+            return error_response(ErrorCode.INVALID_ORIGIN)
         return await call_next(request)
 
     @app.get("/api/v1/health", response_model=HealthResponse)
@@ -127,26 +111,53 @@ def create_app(
 
     @app.exception_handler(OSError)
     async def measurement_error(request: Request, error: OSError) -> JSONResponse:
-        return JSONResponse(
-            status_code=503,
-            content={
-                "error": {
-                    "code": "MEMORY_UNAVAILABLE",
-                    "class": "Resource",
-                    "message": "System resources could not be measured.",
-                    "hint": "Retry diagnostics before processing media.",
-                    "retryable": True,
-                    "trace_id": uuid4().hex,
-                    "at": datetime.now(UTC).isoformat(),
-                }
-            },
+        return error_response(ErrorCode.MEMORY_UNAVAILABLE)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(
+        request: Request, error: RequestValidationError
+    ) -> JSONResponse:
+        details = [
+            {
+                "location": list(item["loc"]),
+                "message": item["msg"],
+                "type": item["type"],
+            }
+            for item in error.errors()
+        ]
+        return error_response(ErrorCode.VALIDATION_ERROR, detail=details)
+
+    @app.exception_handler(HTTPException)
+    async def http_error(request: Request, error: HTTPException) -> JSONResponse:
+        code = {404: ErrorCode.NOT_FOUND, 405: ErrorCode.METHOD_NOT_ALLOWED}.get(
+            error.status_code,
+            ErrorCode.VALIDATION_ERROR
+            if error.status_code < 500
+            else ErrorCode.INTERNAL_ERROR,
         )
+        response = error_response(code)
+        response.status_code = error.status_code
+        if error.headers:
+            response.headers.update(error.headers)
+        return response
+
+    @app.exception_handler(Exception)
+    async def internal_error(request: Request, error: Exception) -> JSONResponse:
+        response = error_response(ErrorCode.INTERNAL_ERROR)
+        logging.getLogger(__name__).error(
+            "Unhandled API error (trace response %s)",
+            bytes(response.body).decode(),
+            exc_info=error,
+        )
+        return response
 
     @app.get("/api/v1/events")
     async def events(
         request: Request,
         deps: Annotated[Services, Depends(get_services)],
-        last_event_id: Annotated[int | None, Header(ge=0)] = None,
+        last_event_id: Annotated[
+            int | None, Header(ge=0, le=9223372036854775807)
+        ] = None,
     ) -> StreamingResponse:
         return StreamingResponse(
             stream_events(deps.events, last_event_id, request.is_disconnected),
@@ -167,16 +178,6 @@ def create_app(
 
         @app.get("/", include_in_schema=False)
         def frontend_missing() -> JSONResponse:
-            return JSONResponse(
-                status_code=503,
-                content={
-                    "error": {
-                        "code": "FRONTEND_NOT_BUILT",
-                        "class": "Capability",
-                        "message": "Build the frontend with npm run build in frontend/.",
-                        "retryable": False,
-                    }
-                },
-            )
+            return error_response(ErrorCode.FRONTEND_NOT_BUILT)
 
     return app

@@ -2,7 +2,7 @@
 
 **Read this file before any development work.** It applies to every AI coding session in this repository.
 
-Current project state: **Phase 0 complete. Phase 1 (Project Foundation) owner-approved on 2026-11-26.** Stop after Phase 1; see docs/PROJECT_STATUS.md for live progress.
+Current project state: **Phase 0 and Phase 1 complete (owner approved Phase 1 on 2026-11-26).** Stop here; Phase 2 requires explicit owner approval. See docs/PROJECT_STATUS.md for verified functionality and limitations.
 
 ---
 

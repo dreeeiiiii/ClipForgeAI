@@ -41,6 +41,15 @@ class Settings(BaseSettings):
         "INFO", alias="LOG_LEVEL"
     )
 
+    @field_validator("ai_model")
+    @classmethod
+    def safe_default_model(cls, value: str) -> str:
+        if value.lower().startswith(("qwen3:8b", "qwen3-coder")):
+            raise ValueError(
+                "8B and qwen3-coder cannot be configured as default models on this hardware"
+            )
+        return value
+
     @field_validator("data_dir")
     @classmethod
     def absolute_data_dir(cls, value: Path) -> Path:

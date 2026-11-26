@@ -7,6 +7,8 @@ Related: [JOB_QUEUE.md](JOB_QUEUE.md) · [API.md](API.md) · [SECURITY.md](SECUR
 
 ---
 
+Phase 1 implements the used-code registry in `domain/errors/codes.py` and typed envelope in `api/errors.py`. Host/origin, validation, missing resource/method, resource measurement, missing build and unexpected-error responses share the contract. Request validation exposes field location/message/type only, not raw input; unexpected exceptions return a generic message with trace ID and local logging. Other taxonomy codes arrive with their owning features.
+
 ## 1. Principles
 
 1. **Classify, don't dump.** Every error gets a stable code, a class, and a recommended action — never a raw traceback to the user.

@@ -5,9 +5,24 @@ All notable changes to the ClipForge AI project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 Version numbers are assigned starting at `0.1.0` with the first runnable build.
 
-This project is in **Phase 1: Project Foundation** (owner-approved). Backend health/configuration skeleton implemented; media features remain unimplemented.
+**Phase 1: Project Foundation is complete and verified.** Media processing remains later-phase work; Phase 2 requires owner approval.
 
 ## [Unreleased]
+
+### Verified - Phase 1 complete (2026-11-26)
+
+- All P1-01 through P1-14 tasks completed; final gates passed in the working repository and clean-source environment: 128 backend tests, 6 frontend unit tests, 2 Playwright E2E tests, lint/format/types/contracts/build.
+- Real API/worker startup, hardware diagnostics, SSE, development-proxy origin controls, production Edge browser render and clean shutdown verified. Screenshots visually inspected.
+- Phase 2 not started; models/source media preserved; no remote pushes.
+
+### Added - Automated browser gate
+
+- Pinned approved Playwright tooling drives installed Edge with one worker; live navigation, resource-bar scrolling and API errors are tested against isolated runtime data. Included in check.ps1 and verified from clean source.
+
+### Fixed - Final foundation contract review
+
+- Unified typed API error envelopes/registry and redacted unexpected errors; bounded SSE cursor and prohibited 8B/coder default configuration.
+- Vite forwards only matching local development origins; foreign origins still rejected. Resource status remains visible while long reports scroll.
 
 ### Added - Phase 1 (P1-14)
 
@@ -112,6 +127,6 @@ This project is in **Phase 1: Project Foundation** (owner-approved). Backend hea
 
 ## [0.1.0] — Unreleased
 
-Reserved for the first runnable build (Phase 1: Project Foundation).
+Runnable foundation verified in Phase 1. This is not an MVP release; media workflows and release approval remain future work.
 
 [Keep a Changelog]: https://keepachangelog.com/en/1.1.0/

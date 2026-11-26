@@ -7,6 +7,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
+from app.api.errors import ErrorEnvelope
 from app.main import HealthResponse
 from app.modules.system.models import Diagnostics, ResourceSnapshot
 
@@ -54,7 +55,7 @@ def ts_type(schema: dict[str, Any]) -> str:
 
 def generate() -> str:
     schemas: dict[str, Any] = {}
-    for model in [HealthResponse, Diagnostics, ResourceSnapshot]:
+    for model in [HealthResponse, Diagnostics, ResourceSnapshot, ErrorEnvelope]:
         schema = model.model_json_schema()
         schemas.update(schema.pop("$defs", {}))
         schemas[model.__name__] = schema

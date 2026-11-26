@@ -2,9 +2,12 @@ from pathlib import PurePosixPath
 
 from starlette.datastructures import Headers
 from starlette.exceptions import HTTPException
-from starlette.responses import JSONResponse, Response
+from starlette.responses import Response
 from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
+
+from app.api.errors import error_response
+from app.domain.errors.codes import ErrorCode
 
 
 class SpaStaticFiles(StaticFiles):
@@ -20,17 +23,7 @@ class SpaStaticFiles(StaticFiles):
                 for part in PurePosixPath(clean).parts
             )
         ):
-            return JSONResponse(
-                {
-                    "error": {
-                        "code": "NOT_FOUND",
-                        "class": "NotFound",
-                        "message": "Resource not found.",
-                        "retryable": False,
-                    }
-                },
-                status_code=404,
-            )
+            return error_response(ErrorCode.NOT_FOUND)
         try:
             response = await super().get_response(path, scope)
         except HTTPException as error:

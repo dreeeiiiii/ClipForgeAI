@@ -82,6 +82,8 @@ Setup requires Python 3.11 and npm already on PATH. It creates an isolated venv,
 
 `setup.ps1 -SkipInstall` reuses installed dependencies while rebuilding/verifying/migrating; it is for an existing checkout. `start.ps1` requires setup to have completed and runs one API plus one worker. Ctrl+C requests shutdown, with bounded termination if a child does not exit. A child failure stops its sibling.
 
+The Vite development proxy reads CLIPFORGE_PORT from the root environment configuration, forwards the local development origin safely and leaves foreign origins for API rejection. Normal use runs no Vite process. `AI_MODEL` refuses qwen3:8b/qwen3-coder as defaults; diagnostics still list existing installations.
+
 ## 4. Daily startup (`scripts/start.ps1`)
 
 **Normal use (lowest RAM — default):**
@@ -135,7 +137,7 @@ npm -v
 git --version
 ```
 
-Run `.\scripts\check.ps1` from the repository root. It checks dependencies, Ruff lint/format, strict mypy, pytest (benchmarks excluded), generated frontend types, ESLint, tsc, Vitest and production build. Verified in a clean source snapshot with a fresh venv and npm ci.
+Run `.\scripts\check.ps1` from the repository root. It checks dependencies, Ruff lint/format, strict mypy, pytest (benchmarks excluded), generated frontend types, ESLint, tsc, Vitest, production build and Playwright E2E. Browser tests use installed Microsoft Edge with one worker; setup does not download a browser. Verified in a clean source snapshot with a fresh venv and npm ci.
 
 ## 8. Troubleshooting
 

@@ -27,7 +27,7 @@ Work is gated by phase; see [ROADMAP.md](../ROADMAP.md).
 | --- | --- |
 | 0 Planning & documentation | Owner approval (done) |
 | 1 Foundation | **Explicit owner approval** |
-| 2+ | Prior phase meets its exit criteria |
+| 2+ | Prior phase accepted; Phase 2 explicitly requires owner approval after the Phase 1 stop |
 
 Never start a phase before the previous one is accepted. Never implement out-of-scope features without approval.
 
@@ -45,7 +45,7 @@ pending → in_progress → verification → done
 
 ## 4. Branching and commits
 
-Repository is initialized in Phase 1 (none exists yet).
+Repository initialized in Phase 1; owner-authorized verified local checkpoints are on main. Future task branches follow the naming convention below.
 
 | Topic | Convention |
 | --- | --- |
@@ -87,7 +87,7 @@ Next ADR number: **011** (000–010 used).
 | Frontend types | `npm run typecheck` |
 | Frontend lint | `npm run lint` |
 | Frontend tests | `npm test` |
-| E2E | `npx playwright test` |
+| E2E | `npm run test:e2e` in frontend (runs the installed Playwright test command) |
 
 All must pass before a task is `done`. If a gate can't be run, say so explicitly — **never fabricate results**.
 

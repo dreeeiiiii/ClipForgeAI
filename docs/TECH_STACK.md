@@ -41,7 +41,7 @@ Established by direct inspection of the target machine (see [PROJECT_STATUS.md](
 | --- | --- | --- |
 | Python | 3.11.9 | ✅ matches required 3.11 |
 | Node / npm | installed (`C:\nvm4w\nodejs`) | ✅ |
-| Git | installed | ✅ (repo init deferred to Phase 1) |
+| Git | installed | ✅ (repository initialized in Phase 1) |
 | FFmpeg | **9.0.1 full build** (Gyan via WinGet) | ✅ `libass`, `libx264`, `libx265`, `libvpx` present |
 | ffprobe | same build | ✅ |
 | Ollama | installed | ✅ running service |
@@ -141,6 +141,8 @@ LangChain, CrewAI, AutoGen, and any autonomous multi-agent framework — [ADR 00
 
 **Explicitly not used in MVP:** Docker, Redis, Kubernetes, microservices, message brokers, cloud services.
 
+P1-13 adds the approved Playwright E2E tool as exact dev pin `@playwright/test==1.65.1` (npm syntax uses @1.65.1). It drives installed Microsoft Edge with one worker and an isolated API; no browser download is performed. It is not an application runtime dependency.
+
 ## 6. Testing and quality
 
 `STATUS: APPROVED`
@@ -177,7 +179,7 @@ Test tiering must account for hardware: small fixtures in CI-equivalent runs, be
 
 ## 8. Version pinning policy
 
-P1-01 pins are in `backend/requirements.txt` and `backend/requirements-dev.txt`. The existing FastAPI 0.165.0 selection supersedes the initial 0.11x version target, without changing the approved architecture. Dependency resolution and installation were verified on Python 3.11/Windows, including native wheels; runtime API compatibility is tested in P1-02. Alternatives: retain 0.11x or choose a newer stack only after contract tests. Direct dependencies are pinned; transitives currently resolve from those pins. P1-06 frontend pins are in package.json/package-lock.json (Vite 6.4.1, React 18.3.1, strict TypeScript 5.9.3, Tailwind 3.4.18). Radix Slot/cva/clsx/tailwind-merge support the approved shadcn button; Vite React plugin, type packages, PostCSS/autoprefixer, ESLint and TypeScript ESLint support the approved build/quality gates. Vitest runs without a browser DOM dependency. npm notes ESLint 9 is unsupported upstream; the pinned ESLint/TypeScript plugin combination passes current gates and can be upgraded together in a focused maintenance task. Media/AI pins remain deferred; media/AI dependencies to their owning phases. Uvicorn supplies the server, pydantic-settings typed environment configuration, and httpx in-process API tests; the remaining packages implement the already approved ORM, migrations and quality gates. No new service or model is installed.
+P1-01 pins are in `backend/requirements.txt` and `backend/requirements-dev.txt`. The existing FastAPI 0.165.0 selection supersedes the initial 0.11x version target, without changing the approved architecture. Dependency resolution and installation were verified on Python 3.11/Windows, including native wheels; runtime API compatibility is verified by Phase 1 contract and browser tests. Alternatives: retain 0.11x or choose a newer stack only after contract tests. Direct dependencies are pinned; transitives currently resolve from those pins. P1-06 frontend pins are in package.json/package-lock.json (Vite 6.4.1, React 18.3.1, strict TypeScript 5.9.3, Tailwind 3.4.18). Radix Slot/cva/clsx/tailwind-merge support the approved shadcn button; Vite React plugin, type packages, PostCSS/autoprefixer, ESLint and TypeScript ESLint support the approved build/quality gates. Vitest runs without a browser DOM dependency. npm notes ESLint 9 is unsupported upstream; the pinned ESLint/TypeScript plugin combination passes current gates and can be upgraded together in a focused maintenance task. Media/AI pins remain deferred; media/AI dependencies to their owning phases. Uvicorn supplies the server, pydantic-settings typed environment configuration, and httpx in-process API tests; the remaining packages implement the already approved ORM, migrations and quality gates. No new service or model is installed.
 
 - Pin exact versions in `requirements.txt` / `package-lock.json` once Phase 1 initializes.
 - Record any upgrade that changes an approved decision as a new ADR.

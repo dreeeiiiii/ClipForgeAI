@@ -25,7 +25,6 @@ Unresolved technical and product questions. Each has an ID, impact, and the phas
 | ID | Question | Impact | Status |
 | --- | --- | --- | --- |
 | **Q-08** | What license will the project use? | Distribution, derivative works | `OPEN` — owner decision |
-| **Q-09** | Is Facebook Reels metadata generation still in MVP scope, or YouTube-First? | Metadata work in Phase 4 | `OPEN` — appears in PRD/MVP as in-scope |
 | **Q-10** | Should the ~60 s default duration allow per-project overrides in the MVP settings UI, or only global config? | Settings UI scope | `OPEN` — spec says configurable; UI extent undecided |
 | **Q-11** | Is manual reordering/ranking of highlights by the user in the MVP, or only AI ordering? | Editor/gallery scope | `OPEN` — not in MVP list; defaulting to no |
 | **Q-12** | Should project deletion be soft-only in the MVP (with a separate purge action)? | Data safety | `OPEN` — proposed in [DATABASE](technical/DATABASE.md) as soft delete |
@@ -61,6 +60,7 @@ Unresolved technical and product questions. Each has an ID, impact, and the phas
 | Q-C | Should Qwen3 8B be the default model? | **No** — non-default; leaves insufficient headroom. Existing installs untouched | 2026-11-26 |
 | Q-D | Where does hardware diagnostics live? | Moved from Phase 8 → **Phase 1** | 2026-11-26 |
 | Q-E | Run Vite dev server daily? | **No** — FastAPI serves the built frontend; Vite only during UI development | 2026-11-26 |
+| Q-09 | Facebook and YouTube metadata in the MVP? | **Approved by owner**: both metadata generation paths included; automatic posting/scheduling excluded | 2026-11-26 |
 | Q-F | Default export resolution? | **1080 × 1920** target with 720 × 1280 option; preview default **480p** | 2026-11-26 |
 
 ---

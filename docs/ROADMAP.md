@@ -45,6 +45,8 @@ flowchart LR
 
 **Goal:** runnable skeleton with health checks and hardware awareness.
 
+**Status:** COMPLETE (2026-11-26); all 14 tasks and exit verification passed. Phase 2 remains unapproved.
+
 - Initialize repository, `.gitignore`, `.env.example`, pinned deps.
 - Backend skeleton: FastAPI app, config, DI composition root, health endpoint.
 - Database: Alembic, initial schema (projects/jobs/artifacts), WAL config.
@@ -55,7 +57,7 @@ flowchart LR
 - Test harness: pytest/vitest/eslint/ruff/tsc wired; CI-equivalent local command.
 - Static frontend serving from FastAPI.
 
-**Exit criteria:** `start.ps1` boots the app; diagnostics page renders real detected values; all quality gates pass.
+**Exit criteria:** VERIFIED: API/worker startup, real diagnostics in the browser, 128 backend / 6 frontend tests, all quality gates and clean-source setup. `start.ps1` uses the verified supervisor; no Vite process is needed for normal use.
 
 ## Phase 2 — Media ingestion
 

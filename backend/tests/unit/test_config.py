@@ -16,6 +16,8 @@ def test_environment_template_and_relative_storage() -> None:
     "overrides",
     [
         {"host": "0.0.0.0"},
+        {"ai_model": "qwen3:8b"},
+        {"ai_model": "qwen3-coder:latest"},
         {"port": 0},
         {"port": 65536},
         {"ollama_host": "http://evil.example"},

@@ -1,107 +1,92 @@
 # Project Status
 
-`Last updated: 2026-11-26` · **Updated by: Phase 1 foundation session**
-
----
+`Last updated: 2026-11-26` - **Updated by: Phase 1 development and verification session**
 
 ## Current state
 
 | Field | Value |
 | --- | --- |
-| **Phase** | **Phase 1 — Project Foundation (owner-approved)** |
-| **Milestone** | M1: Foundation in progress; P1-01 through P1-14 complete; exit verification in progress |
-| **Overall progress** | Phase 0 of 9 complete · 25 of 128 tasks done (19.5%) |
-| **Runnable software** | Backend health/config skeleton; frontend shell built; media processing not implemented. |
-| **Repository** | Initialized on main; local checkpoint authorized; no remote push |
-| **Next phase entry** | Phase 1 approved 2026-11-26; Phase 2 requires approval |
+| **Phase** | **Phase 1 - Project Foundation COMPLETE** |
+| **Milestone** | M1: Runnable foundation with real hardware diagnostics; exit criteria verified |
+| **Progress** | Phases 0 and 1 complete; 25 of 128 tasks done (19.5%); all 14 Phase 1 tasks done |
+| **Runnable software** | FastAPI-served frontend, database, worker skeleton, diagnostics/resources, durable SSE |
+| **Repository** | Local checkpoints on main; no remote push |
+| **Next phase entry** | **STOPPED at Phase 1. Phase 2 requires explicit owner approval.** |
 
-## Next recommended task
+## Next task (after approval only)
 
-> **Phase 1 exit verification only: browser and final contract review.**
-> Phase 2 implementation remains unapproved.
-> P1-01 verified; no Phase 1 approval blocker.
+**P2-01 - Project CRUD and soft delete.** No Phase 2 implementation has begun.
 
-## Completed work
+## Owner decisions recorded
 
-- 2026-11-26: Owner approved Phase 1 and ADR-010. P1-01 verified: dependency dry run/install, pip check, direct pins/imports, Git ignore assertions, Ruff checks. Configuration remains a template until P1-02.
+- Phase 0 approved; Phase 1 explicitly authorized on 2026-11-26.
+- ADR-010 approved: one heavy stage at a time, CPU-first, live memory gating; numeric thresholds/model choices remain benchmark-dependent.
+- Facebook and YouTube metadata generation remain in the MVP; automatic posting/scheduling remain excluded (Q-09 closed).
+- Hardware diagnostics implemented early. Existing models preserved; no model downloads/deletions.
+- Local Git checkpoints authorized; remote pushes were not performed.
 
-| When | What |
+## Implemented foundation
+
+- Pinned dependency/configuration baseline, ignore rules and local Git history.
+- FastAPI composition root, typed settings, loopback host/origin/header controls and uniform error envelope/registry.
+- Explicit Alembic migrations, per-connection WAL/FKs and startup integrity/schema verification.
+- Persistent job states/events, bounded enqueue, atomic global claim, ownership/heartbeat leases and orphan recovery.
+- Windows worker lock, cooperative shutdown, scratch cleanup and explicit refusal of unsupported pipeline work.
+- Vite/React/TypeScript/Tailwind/shadcn-style shell, router, generated boundary types, TanStack Query and Zustand.
+- Real Windows diagnostics, persisted snapshots, live memory/disk/queue/resident-model bar and diagnostics page.
+- Durable SSE snapshots/replay; FastAPI static serving with safe Windows SPA fallback.
+- Windows setup/start/doctor/check commands and confined storage/project layout with source-write protection.
+
+## Verification evidence
+
+| Check | Actual result |
 | --- | --- |
-| 2026-11-26 | Workspace inspected: empty directory; only pre-existing file is `.vscode/settings.json` (user theme customization — **preserved untouched**) |
-| 2026-11-26 | Hardware probed and recorded (supersedes the incorrect 32 GB / 8–12 GB VRAM assumption) |
-| 2026-11-26 | 50 documentation files created: 3 root, 12 project, 14 technical, 4 design, 6 development, 11 ADRs |
-| 2026-11-26 | ADR-010 recorded: low-resource sequential processing architecture |
-| 2026-11-26 | Task backlog created: 128 tasks across 10 phases + future backlog |
-| 2026-11-26 | Documentation consistency and link audit performed |
+| `scripts/check.ps1` | PASS: dependency check, Ruff lint/format, strict mypy, pytest, generated-type freshness, ESLint, tsc, Vitest, production build and Playwright E2E |
+| Backend | **128 tests passed**; no GPU/model/inference dependency in the test suite |
+| Frontend | **6 Vitest tests and 2 Playwright E2E tests passed**; one worker each; installed Edge |
+| Clean source | Fresh venv + npm ci + default setup verified; final source also passes all gates, including Playwright, using those fresh dependencies |
+| Windows filesystem | Real junction and hard-link escape/write tests pass; source fixtures survive TTL/startup/shutdown cleanup |
+| Worker | Competing claims, lease ownership, late-expiring orphan recovery, heartbeat, lock exclusion and shutdown verified |
+| Real HTTP | API/worker supervisor, health, native diagnostics, SPA navigation and SSE frame verified |
+| Vite development | Local-origin proxy request succeeds; foreign origin rejected; Vite stopped before production browser checks |
+| Production browser | Installed Edge rendered dashboard and real diagnostics from FastAPI without Vite; screenshots inspected; resource bar stays visible on a long page |
+| Shutdown | Verification API/worker processes stopped; lock released and scratch empty |
 
-## Work in progress
+Browser evidence is local/ignored under `data/verification/browser/` (`dashboard.png`, `diagnostics-final.png`). Clean-source verification data is ignored under `data/verification/phase1-clean/`.
 
-Phase 1 foundation. P1-01 through P1-14 complete; exit verification in progress; Phase 1 exit verification. All 14 foundation tasks implemented; 121 backend / 6 frontend tests pass. No Phase 2 implementation. System endpoints and status bar connected; 95 backend / 6 frontend tests pass. Worker skeleton verified (88 tests, Ruff, mypy); pipeline handlers remain future-phase work.
+## Verified hardware and toolchain
 
-Real P1-08 probe at 2026-11-26T13:22:27Z: total usable physical RAM 7,866,085,376 bytes; available 943,218,688 bytes; DXGI AMD adapter reports 519,634,944 reserved bytes and 3,933,042,688 shared-capacity bytes. Dedicated physical VRAM remains zero for the integrated adapter. `libx264` tiny encode succeeded; hardware encode remains unverified. Ollama 0.40.16 reported the existing models and no resident models. These are observations, not processing benchmarks.
-
-## Verified hardware profile
-
-Recorded from direct inspection (authoritative — see [TECH_STACK](TECH_STACK.md)):
-
-| Item | Value |
+| Item | Observed value |
 | --- | --- |
-| CPU | AMD Ryzen 5 5500U — 6 physical / 12 logical |
-| RAM | 8 GB installed → **~7.3 GB usable** (observed **~0.7 GB free** during inspection) |
-| GPU | AMD Radeon Graphics **integrated** — shared memory, **no CUDA, no dedicated VRAM** |
-| Storage | ~115 GB free on C: |
-| OS | Windows, 64-bit |
-| Python | 3.11.9 ✅ |
-| Node/npm | ✅ |
-| Git | ✅ |
-| FFmpeg | 9.0.1 full build — `libass` ✅ `libx264` ✅ (`nvenc`/`amf` present-but-unverified) |
-| Ollama | ✅ installed; models present: `qwen3:8b` (5.2 GB), `qwen3-coder` (18 GB) |
-| Qwen3 1.7B | ❌ **not installed** (manual download deferred to Phase 4) |
-| yt-dlp | ❌ **not installed** (Phase 2 prerequisite) |
+| CPU | AMD Ryzen 5 5500U, 6 physical cores / 12 logical threads |
+| RAM | 8 GB installed; 7,866,085,376 usable bytes (~7.3 GiB); availability varies with other apps |
+| GPU | AMD Radeon(TM) integrated graphics; no CUDA or separate physical VRAM |
+| GPU allocations | DXGI reports 519,634,944 reserved bytes and 3,933,042,688 shared-capacity bytes; neither establishes dedicated VRAM |
+| Python | 3.11.9; isolated backend/venv |
+| Node/npm/Git | Installed and used for clean setup/build/checkpoints |
+| FFmpeg | 9.0.1 full build; libass present; tiny CPU libx264 encode verified |
+| Ollama | 0.40.16 reachable; existing qwen3:8b and qwen3-coder:latest inventoried; no resident models during verification |
+| Models | Qwen3 1.7B not installed; 8B/coder cannot be configured as defaults; existing model files preserved |
 
-## Known issues
+These are detected observations/capability checks, **not pipeline performance benchmarks**. No benchmark defaults were locked.
 
-Starlette test client emits an httpx deprecation warning. Tests pass; no replacement dependency added.
+## Known limits and pending decisions
 
-| # | Issue | Impact |
-| --- | --- | --- |
-| K1 | Only ~0.7 GB RAM free while a browser is open | Preflight will frequently refuse to start heavy stages until memory is freed |
-| K2 | `qwen3-coder` (18 GB) is installed but cannot fit in RAM | Must never be selectable as a default; recommend cleanup (owner decision only) |
-| K3 | No render/transcription/AI benchmarks exist yet | All performance figures in the docs are `ESTIMATE` |
-| K4 | FFmpeg hardware encoders unverified on the iGPU | CPU `libx264` is the only assumed encode path |
-| K5 | Model and renderer defaults are provisional | Locked only after Phase 4/5 benchmarks |
+- Media import, transcription, AI selection, rendering and editor workflows remain later-phase work. Production worker has no pipeline stage handlers and never fabricates completion.
+- Stage memory estimates, model choices, encoder settings and pipeline performance remain unbenchmarked. Hardware encoders remain present-but-unverified.
+- Page-file capacity and current shared-GPU usage are unknown (null), distinct from commit limit and shared capacity. Integrated classification uses the detected adapter model; unknown adapters remain unclassified.
+- Starlette TestClient emits an httpx deprecation warning; npm notes ESLint 9 is unsupported upstream. Current pinned combinations pass gates; follow-ups are in OPEN_QUESTIONS.
+- License, detector choice, caption/model quality and other future decisions remain in [OPEN_QUESTIONS](OPEN_QUESTIONS.md).
+- Qwen3 1.7B installation is a manual Phase 4 preflight, never automatic. yt-dlp installation belongs to approved Phase 2 work.
 
-## Blockers
+## Workspace preservation
 
-| # | Blocker | Blocks | Resolution |
-| --- | --- | --- | --- |
-| B2 | Qwen3 1.7B not downloaded | Phase 4 AI work | Manual `ollama pull` at Phase 4 preflight (never automatic) |
-| B3 | yt-dlp not installed | Phase 2 URL import | Install during Phase 2 setup |
-
-No blocker affects documentation.
-
-## Pending decisions
-
-| # | Decision | Status | Where |
-| --- | --- | --- | --- |
-| D1 | Qwen3 1.7B vs 4B as default | `PROPOSED` → benchmark-gated | [OPEN_QUESTIONS](OPEN_QUESTIONS.md) Q-01 |
-| D2 | Whisper `base` vs `small` for Taglish | `PROPOSED` → benchmark-gated | Q-02 |
-| D3 | Preferred face detector (MediaPipe vs OpenCV) | `PROPOSED` → benchmark-gated | Q-03 |
-| D4 | Encoder defaults (preset/CRF/threads) | `ESTIMATE` → benchmark-gated | Q-04 |
-| D5 | Project license | **Unresolved** | Q-08 |
-| D6 | AMF hardware encoder viability | **Unresolved** | Q-05 |
-
-## Explicitly not done (do not assume otherwise)
-
-- No models downloaded or media processing. Frontend shell exists; system reporting is connected.
-- Database schema/migrations implemented; tests use isolated temporary databases. Daily setup/start/doctor scripts are implemented and verified.
-- P1-02: 15 tests, Ruff, mypy and real HTTP health smoke passed.
-- Isolated backend dependencies installed and verified; Git initialized.
-- No benchmark results of any kind.
-- No feature from [MVP_SCOPE](MVP_SCOPE.md) §1 is implemented.
+The user theme settings were not edited by development commands. A separate `.vscode/settings.json` addition (`python.terminal.useEnvFile`) appeared during the session; it is preserved and excluded from the development checkpoints. Runtime data, local .env, dependencies and browser profiles are ignored.
 
 ## Change history
 
 | Date | Change |
 | --- | --- |
-| 2026-11-26 | Initial status record; Phase 0 opened and completed; hardware baseline corrected from 32 GB/VRAM assumption to verified 7.3 GB / iGPU profile |
+| 2026-11-26 | Phase 0 documentation completed and hardware baseline corrected |
+| 2026-11-26 | Owner approved Phase 1/ADR-010; P1-01 through P1-14 implemented and checkpointed |
+| 2026-11-26 | Clean setup, final gates, real diagnostics/HTTP/SSE/browser and shutdown checks passed; stopped before Phase 2 |

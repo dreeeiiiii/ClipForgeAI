@@ -6,7 +6,7 @@
 
 ---
 
-P1-13 provides `.\scripts\check.ps1` as the local gate runner. Default pytest excludes the benchmark marker; run `pytest -m benchmark` explicitly for future opt-in measurements. Frontend tests use a single worker. Generated boundary contracts are checked against Pydantic. Browser smoke is performed separately at phase exit using an installed browser; no browser/model download is part of setup.
+P1-13 provides `.\scripts\check.ps1` as the local gate runner. Default pytest excludes the benchmark marker; run `pytest -m benchmark` explicitly for future opt-in measurements. Frontend tests use a single worker. Generated boundary contracts are checked against Pydantic. Two automated foundation E2E flows run through `npm run test:e2e` (included in check.ps1), using installed Edge, one worker and an isolated API workspace. Browser/model downloads are not part of setup. Separate production browser screenshots were also inspected at phase exit.
 
 ## 1. Test tiers
 

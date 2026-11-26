@@ -1,8 +1,8 @@
 # Repository Structure
 
-`STATUS: APPROVED (target layout) · NOT YET CREATED — Phase 1 initializes this tree`
+`STATUS: APPROVED target layout; Phase 1 foundation exists; future feature modules remain planned`
 
-P1-02 creates `backend/app/` and unit/contract tests. Root `pyproject.toml` owns pytest/mypy configuration so checks work from the repository root; `.ruff.toml` owns lint/format configuration. Other directories below remain targets. This document defines the target so that Phase 1 creates it deliberately rather than accumulating organically.
+P1-02 creates `backend/app/` and unit/contract tests. Root `pyproject.toml` owns pytest/mypy configuration so checks work from the repository root; `.ruff.toml` owns lint/format configuration. Other directories below remain targets. The rest of this tree remains the approved target for later phases.
 
 ---
 
@@ -60,7 +60,7 @@ AIVideoEditor/
 │
 ├── scripts/                      # Windows-first startup + maintenance scripts
 │   ├── setup.ps1
-│   ├── dev.ps1
+│   ├── start.ps1
 │   └── doctor.ps1                # hardware/system diagnostics entry
 │
 └── data/                         # runtime workspace — GITIGNORED
@@ -70,6 +70,8 @@ AIVideoEditor/
 ```
 
 **Existing file preserved:** `.vscode/settings.json` (user editor theming) stays at the repository root and is never modified by the project.
+
+Current tooling at the root: `pyproject.toml`, `.ruff.toml`; Windows commands: `scripts/setup.ps1`, `start.ps1`, `doctor.ps1`, `check.ps1`; boundary generator: `scripts/generate_types.py`.
 
 ## 2. Ownership rules
 

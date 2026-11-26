@@ -1,5 +1,5 @@
 # ClipForge AI — pinned development/quality-gate dependencies.
-# Install: backend\venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+# Install: backend\venv\Scripts\python.exe -m pip install -r backend/requirements-dev.txt
 
 -r requirements.txt
 

@@ -29,6 +29,8 @@ This is a local application, not a public service — but "local" does not mean 
 | T14 | Worker crashes | Orphaned processes, half-written files |
 | T15 | Copyright / permissions | Importing content the user may not use |
 
+Phase 1 verification covers loopback host/origin/header controls, bounded SSE cursor and redacted errors, plus Windows workspace traversal/junction/hard-link defenses. Vite development proxy rewrites Host and only its own matching loopback browser origin; foreign origins are preserved for API rejection. Production API allow-lists are unchanged. Later media threats remain unimplemented until their owning phases.
+
 ## 2. Network exposure
 
 | Control | Requirement |
