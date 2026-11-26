@@ -7,18 +7,21 @@ from datetime import UTC, datetime
 from typing import Annotated
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, Header, Request
 from pydantic import BaseModel
 from sqlalchemy import Engine, text
 from starlette.middleware.base import RequestResponseEndpoint
-from starlette.responses import JSONResponse, Response
+from starlette.responses import JSONResponse, Response, StreamingResponse
 
 from app.adapters.diagnostics import WindowsResourceMonitor
+from app.adapters.events import SqliteEventStore
 from app.adapters.snapshots import SqliteSnapshotStore
+from app.api.events import stream_events
 from app.config import Settings
 from app.database import create_database, verify_database
 from app.modules.system.models import Diagnostics, ResourceSnapshot
 from app.modules.system.service import SystemService
+from app.ports.events import EventStore
 
 
 @dataclass(frozen=True)
@@ -26,6 +29,7 @@ class Services:
     settings: Settings
     database: Engine
     system: SystemService
+    events: EventStore
 
 
 class HealthResponse(BaseModel):
@@ -40,6 +44,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     services = Services(
         settings=config,
         database=engine,
+        events=SqliteEventStore(engine),
         system=SystemService(
             WindowsResourceMonitor(config), SqliteSnapshotStore(engine)
         ),
@@ -129,6 +134,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     "at": datetime.now(UTC).isoformat(),
                 }
             },
+        )
+
+    @app.get("/api/v1/events")
+    async def events(
+        request: Request,
+        deps: Annotated[Services, Depends(get_services)],
+        last_event_id: Annotated[int | None, Header(ge=0)] = None,
+    ) -> StreamingResponse:
+        return StreamingResponse(
+            stream_events(deps.events, last_event_id, request.is_disconnected),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
 
     return app

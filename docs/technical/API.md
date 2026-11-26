@@ -23,7 +23,7 @@ Related: [JOB_QUEUE.md](JOB_QUEUE.md) · [SECURITY.md](SECURITY.md) · [ERROR_HA
 
 **Static frontend:** FastAPI serves the built SPA at `/`, with SPA fallback to `index.html` for client routes.
 
-P1-03 implements `GET /api/v1/health` returning `{ "status": "ok", "database": "ok" }` after a live database query. Startup verifies schema and integrity. P1-09 adds diagnostics/resources endpoints with typed snapshots and actionable measurement failures. Other inventory endpoints remain planned.
+P1-03 implements `GET /api/v1/health` returning `{ "status": "ok", "database": "ok" }` after a live database query. Startup verifies schema and integrity. P1-09 adds diagnostics/resources endpoints with typed snapshots and actionable measurement failures. P1-10 adds `GET /api/v1/events`: first frame is `job_snapshot` (latest 100 jobs, current state); integer `Last-Event-ID` replays committed events in batches of 100. The resumed snapshot has no ID so it cannot skip replay. Poll interval is 1 second, keep-alive 15 seconds; unknown future cursors reset to the current sequence. Other inventory endpoints remain planned.
 
 ## 2. Endpoint inventory
 

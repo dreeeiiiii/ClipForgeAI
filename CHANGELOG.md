@@ -9,6 +9,10 @@ This project is in **Phase 1: Project Foundation** (owner-approved). Backend hea
 
 ## [Unreleased]
 
+### Added - Phase 1 (P1-10)
+
+- SSE endpoint backed by committed SQLite job events, ordered replay, reconnect state snapshot, bounded polling and keep-alive comments. No message broker or new service.
+
 ### Added - Phase 1 (P1-09)
 
 - Typed diagnostics/resources endpoints, startup snapshot, live memory/disk/queue/model status bar, diagnostic report and retry/error states.
