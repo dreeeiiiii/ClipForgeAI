@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
 
@@ -17,7 +18,8 @@ from app.adapters.diagnostics import WindowsResourceMonitor
 from app.adapters.events import SqliteEventStore
 from app.adapters.snapshots import SqliteSnapshotStore
 from app.api.events import stream_events
-from app.config import Settings
+from app.api.static import SpaStaticFiles
+from app.config import REPOSITORY_ROOT, Settings
 from app.database import create_database, verify_database
 from app.modules.system.models import Diagnostics, ResourceSnapshot
 from app.modules.system.service import SystemService
@@ -37,7 +39,9 @@ class HealthResponse(BaseModel):
     database: str
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, *, frontend_dir: Path | None = None
+) -> FastAPI:
     config = settings if settings is not None else Settings()
     config.data_dir.mkdir(parents=True, exist_ok=True)
     engine = create_database(config.data_dir / "clipforge.db")
@@ -147,5 +151,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             media_type="text/event-stream",
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
+
+    dist = (
+        frontend_dir if frontend_dir is not None else REPOSITORY_ROOT / "frontend/dist"
+    )
+    if (dist / "index.html").is_file():
+        app.mount(
+            "/",
+            SpaStaticFiles(directory=dist, html=True, follow_symlink=False),
+            name="frontend",
+        )
+    else:
+
+        @app.get("/", include_in_schema=False)
+        def frontend_missing() -> JSONResponse:
+            return JSONResponse(
+                status_code=503,
+                content={
+                    "error": {
+                        "code": "FRONTEND_NOT_BUILT",
+                        "class": "Capability",
+                        "message": "Build the frontend with npm run build in frontend/.",
+                        "retryable": False,
+                    }
+                },
+            )
 
     return app

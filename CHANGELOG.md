@@ -9,6 +9,10 @@ This project is in **Phase 1: Project Foundation** (owner-approved). Backend hea
 
 ## [Unreleased]
 
+### Added - Phase 1 (P1-11)
+
+- FastAPI serves the production frontend and client routes without Vite; missing assets/API/data/hidden paths stay isolated from SPA fallback. Windows separators and method rejection covered by tests.
+
 ### Added - Phase 1 (P1-10)
 
 - SSE endpoint backed by committed SQLite job events, ordered replay, reconnect state snapshot, bounded polling and keep-alive comments. No message broker or new service.
