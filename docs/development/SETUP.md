@@ -2,7 +2,7 @@
 
 `STATUS: PROPOSED — scripts and steps are the Phase 1 target, not yet implemented`
 
-Windows-first instructions for the verified machine. P1-01 has created the environment template and backend requirement files. Application startup scripts and typed settings are still planned.
+Windows-first instructions for the verified machine. P1-01 has created the environment template and backend requirement files. Typed settings and the backend health skeleton are implemented; startup scripts remain planned.
 
 Verified backend dependency setup from the repository root:
 
@@ -77,6 +77,14 @@ Values are validated by typed settings on startup; invalid values fail fast with
 5. Create `data/` directories.
 6. Run Alembic migration `upgrade head`.
 7. Print a hardware summary and the recommended profile (never downloads models).
+
+Temporary backend-only startup from the repository root (P1-02):
+
+```powershell
+backend/venv/Scripts/python.exe -m uvicorn app.main:create_app --factory --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+`GET http://127.0.0.1:8000/api/v1/health` returns process liveness. The frontend, database, and worker are added in subsequent tasks. If changing `CLIPFORGE_PORT`, pass the matching Uvicorn port so host validation remains consistent.
 
 ## 4. Daily startup (planned `scripts/dev.ps1`)
 

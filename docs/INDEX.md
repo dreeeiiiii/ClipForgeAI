@@ -1,6 +1,6 @@
 # ClipForge AI — Documentation Index
 
-> **Status of this index:** Phase 1 (Project Foundation) approved; P1-01 complete. No application code exists yet.
+> **Status of this index:** Phase 1 (Project Foundation) approved; P1-01/P1-02 complete; backend health/config skeleton exists. Other features remain specifications.
 > Every page below describes a **specification or plan**, not a working feature.
 
 This is the central navigation page for all ClipForge AI documentation. Each subject has exactly **one authoritative document**; other pages link to it instead of restating it.

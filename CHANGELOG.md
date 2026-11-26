@@ -5,9 +5,14 @@ All notable changes to the ClipForge AI project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 Version numbers are assigned starting at `0.1.0` with the first runnable build.
 
-This project is in **Phase 1: Project Foundation** (owner-approved). Application features remain unimplemented.
+This project is in **Phase 1: Project Foundation** (owner-approved). Backend health/configuration skeleton implemented; media features remain unimplemented.
 
 ## [Unreleased]
+
+### Added - Phase 1 (P1-02)
+
+- FastAPI factory with per-application dependency composition, typed environment settings, health endpoint, and host/origin/header controls.
+- Backend validation and HTTP contract tests, root pytest/mypy configuration; real loopback HTTP smoke verified.
 
 ### Added - Phase 1 (P1-01)
 

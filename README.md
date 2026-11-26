@@ -4,9 +4,9 @@ A **local-first AI video editing application** that turns long-form video (podca
 
 > ## Project status: Phase 1 - Project Foundation (approved)
 >
-> **No application code exists yet.** This repository currently contains the complete
-> specification, architecture, roadmap, and task backlog. Nothing described here has been
-> implemented or benchmarked. Backend foundation dependencies are installed and verified.
+> **Phase 1 is in progress.** Backend health/configuration is implemented and tested.
+> Media features and the frontend remain planned; no performance benchmarks exist.
+> See the setup guide for the temporary backend-only startup command.
 >
 > - Current status: [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md)
 > - Task backlog: [`docs/TASKS.md`](docs/TASKS.md)

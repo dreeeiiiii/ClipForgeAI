@@ -2,7 +2,7 @@
 
 `STATUS: APPROVED (target layout) · NOT YET CREATED — Phase 1 initializes this tree`
 
-No source directories exist yet. This document defines the target so that Phase 1 creates it deliberately rather than accumulating organically.
+P1-02 creates `backend/app/` and unit/contract tests. Root `pyproject.toml` owns pytest/mypy configuration so checks work from the repository root; `.ruff.toml` owns lint/format configuration. Other directories below remain targets. This document defines the target so that Phase 1 creates it deliberately rather than accumulating organically.
 
 ---
 
@@ -17,7 +17,7 @@ AIVideoEditor/
 ├── .env.example                  # documented configuration keys (no secrets)
 │
 ├── backend/
-│   ├── pyproject.toml            # tooling config (ruff, pytest, mypy)
+│   ├── requirements-dev.txt      # pinned testing/quality tools (tool config at root)
 │   ├── requirements.txt          # pinned runtime dependencies
 │   ├── app/
 │   │   ├── main.py               # FastAPI composition root, static mount

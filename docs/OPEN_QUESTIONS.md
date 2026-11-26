@@ -66,3 +66,7 @@ Unresolved technical and product questions. Each has an ID, impact, and the phas
 ---
 
 **Adding a question:** append to the appropriate table with the next `Q-nn` ID, an impact statement, and a status of `OPEN`. Update this file's date.
+
+## Foundation verification notes
+
+- P1-02: Starlette TestClient deprecates httpx in favor of httpx2. Current tests pass. Keep the existing approved test dependency until migration is needed.
