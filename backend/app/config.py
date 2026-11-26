@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     system_safety_reserve_bytes: int = Field(
         1610612736, gt=0, alias="SYSTEM_SAFETY_RESERVE_BYTES"
     )
+    tmp_ttl_minutes: int = Field(60, ge=1, le=10080, alias="TMP_TTL_MINUTES")
     max_queued_jobs: int = Field(5, ge=1, le=100, alias="MAX_QUEUED_JOBS")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = Field(
         "INFO", alias="LOG_LEVEL"
@@ -43,7 +44,7 @@ class Settings(BaseSettings):
     @field_validator("data_dir")
     @classmethod
     def absolute_data_dir(cls, value: Path) -> Path:
-        return (REPOSITORY_ROOT / value).resolve()
+        return Path(os.path.abspath(REPOSITORY_ROOT / value))
 
     @field_validator("ollama_host")
     @classmethod

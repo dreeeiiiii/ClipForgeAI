@@ -9,15 +9,16 @@
 | Field | Value |
 | --- | --- |
 | **Phase** | **Phase 1 — Project Foundation (owner-approved)** |
-| **Milestone** | M1: Foundation in progress; P1-01 through P1-13 complete |
-| **Overall progress** | Phase 0 of 9 complete · 24 of 128 tasks done (18.8%) |
+| **Milestone** | M1: Foundation in progress; P1-01 through P1-14 complete; exit verification in progress |
+| **Overall progress** | Phase 0 of 9 complete · 25 of 128 tasks done (19.5%) |
 | **Runnable software** | Backend health/config skeleton; frontend shell built; media processing not implemented. |
 | **Repository** | Initialized on main; local checkpoint authorized; no remote push |
 | **Next phase entry** | Phase 1 approved 2026-11-26; Phase 2 requires approval |
 
 ## Next recommended task
 
-> **P1-14 — Confined storage paths and temporary cleanup.**
+> **Phase 1 exit verification only: browser and final contract review.**
+> Phase 2 implementation remains unapproved.
 > P1-01 verified; no Phase 1 approval blocker.
 
 ## Completed work
@@ -35,7 +36,7 @@
 
 ## Work in progress
 
-Phase 1 foundation. P1-01 through P1-13 complete; P1-14 next. Full setup and all quality gates passed from a clean source snapshot; 100 backend / 6 frontend tests pass. System endpoints and status bar connected; 95 backend / 6 frontend tests pass. Worker skeleton verified (88 tests, Ruff, mypy); pipeline handlers remain future-phase work.
+Phase 1 foundation. P1-01 through P1-14 complete; exit verification in progress; Phase 1 exit verification. All 14 foundation tasks implemented; 121 backend / 6 frontend tests pass. No Phase 2 implementation. System endpoints and status bar connected; 95 backend / 6 frontend tests pass. Worker skeleton verified (88 tests, Ruff, mypy); pipeline handlers remain future-phase work.
 
 Real P1-08 probe at 2026-11-26T13:22:27Z: total usable physical RAM 7,866,085,376 bytes; available 943,218,688 bytes; DXGI AMD adapter reports 519,634,944 reserved bytes and 3,933,042,688 shared-capacity bytes. Dedicated physical VRAM remains zero for the integrated adapter. `libx264` tiny encode succeeded; hardware encode remains unverified. Ollama 0.40.16 reported the existing models and no resident models. These are observations, not processing benchmarks.
 

@@ -10,6 +10,7 @@ from threading import Event, Thread
 from uuid import uuid4
 
 from app.adapters.jobs import SqliteJobStore
+from app.adapters.workspace import Workspace
 from app.config import Settings
 from app.database import create_database, verify_database
 from app.domain.jobs import ACTIVE, Job, JobStatus
@@ -50,6 +51,8 @@ class Worker:
         poll_seconds: float = 1,
         lease_seconds: float = 30,
         heartbeat_seconds: float = 5,
+        cleanup: Callable[[int], int] | None = None,
+        tmp_ttl_minutes: int = 60,
     ) -> None:
         if not 0 < heartbeat_seconds < lease_seconds or poll_seconds <= 0:
             raise ValueError(
@@ -61,18 +64,28 @@ class Worker:
         self.poll_seconds = poll_seconds
         self.lease_seconds = lease_seconds
         self.heartbeat_seconds = heartbeat_seconds
+        self.cleanup = cleanup
+        self.tmp_ttl_minutes = tmp_ttl_minutes
         self.worker_id = "worker_" + uuid4().hex
         self.stop = Event()
 
     def run(self) -> None:
         with worker_lock(self.lock_path):
             self.store.reconcile()
-            while not self.stop.is_set():
-                job = self.store.claim(self.worker_id, ttl=self.lease_seconds)
-                if job is None:
-                    self.stop.wait(self.poll_seconds)
-                    continue
-                self._run_job(job)
+            if self.cleanup is not None:
+                self.cleanup(self.tmp_ttl_minutes)
+            try:
+                while not self.stop.is_set():
+                    job = self.store.claim(self.worker_id, ttl=self.lease_seconds)
+                    if job is None:
+                        # A crashed worker's lease may expire after this worker starts.
+                        self.store.reconcile()
+                        self.stop.wait(self.poll_seconds)
+                        continue
+                    self._run_job(job)
+            finally:
+                if self.cleanup is not None:
+                    self.cleanup(0)
 
     def _run_job(self, job: Job) -> None:
         finished = Event()
@@ -135,13 +148,16 @@ class Worker:
 def main() -> None:
     settings = Settings()
     logging.basicConfig(level=settings.log_level)
-    settings.data_dir.mkdir(parents=True, exist_ok=True)
-    engine = create_database(settings.data_dir / "clipforge.db")
+    workspace = Workspace(settings.data_dir)
+    workspace.initialize()
+    engine = create_database(workspace.resolve("clipforge.db", write=True))
     try:
         verify_database(engine)
         worker = Worker(
             SqliteJobStore(engine, settings.max_queued_jobs),
-            settings.data_dir / "worker.lock",
+            workspace.resolve("worker.lock", write=True),
+            cleanup=lambda ttl: workspace.cleanup_tmp(ttl),
+            tmp_ttl_minutes=settings.tmp_ttl_minutes,
         )
 
         def shutdown(signum: int, frame: object) -> None:

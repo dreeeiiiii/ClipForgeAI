@@ -2,14 +2,16 @@ import sys
 
 from app.adapters.diagnostics import WindowsResourceMonitor
 from app.adapters.snapshots import SqliteSnapshotStore
+from app.adapters.workspace import Workspace
 from app.config import Settings
 from app.database import create_database, verify_database
 
 
 def main() -> None:
     settings = Settings()
+    workspace = Workspace(settings.data_dir)
     report = WindowsResourceMonitor(settings).snapshot()
-    database = settings.data_dir / "clipforge.db"
+    database = workspace.resolve("clipforge.db", write=True)
     if database.exists():
         engine = create_database(database)
         try:

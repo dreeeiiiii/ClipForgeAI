@@ -1,10 +1,12 @@
+from app.adapters.workspace import Workspace
 from app.config import Settings
 from app.database import create_database, migrate_database
 
 
 def initialize(settings: Settings) -> None:
-    settings.data_dir.mkdir(parents=True, exist_ok=True)
-    engine = create_database(settings.data_dir / "clipforge.db")
+    workspace = Workspace(settings.data_dir)
+    workspace.initialize()
+    engine = create_database(workspace.resolve("clipforge.db", write=True))
     try:
         migrate_database(engine)
     finally:

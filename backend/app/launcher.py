@@ -6,6 +6,7 @@ import subprocess
 import sys
 from threading import Event
 
+from app.adapters.workspace import Workspace
 from app.config import REPOSITORY_ROOT, Settings
 from app.database import create_database, verify_database
 
@@ -31,7 +32,8 @@ def commands(settings: Settings) -> list[list[str]]:
 def supervise(settings: Settings, stop: Event) -> None:
     if not (REPOSITORY_ROOT / "frontend/dist/index.html").is_file():
         raise RuntimeError("Frontend build missing; run scripts/setup.ps1 first")
-    engine = create_database(settings.data_dir / "clipforge.db")
+    workspace = Workspace(settings.data_dir)
+    engine = create_database(workspace.resolve("clipforge.db", write=True))
     try:
         verify_database(engine)
     finally:

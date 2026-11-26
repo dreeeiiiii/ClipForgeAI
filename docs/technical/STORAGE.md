@@ -7,6 +7,8 @@ Related: [ADR-007](../decisions/007-non-destructive-editing.md) · [DATABASE.md]
 
 ---
 
+P1-14 implements `Workspace` for startup/bootstrap/doctor/worker paths. It validates unresolved components and reparse points before canonicalization (including the root), rejects absolute/UNC/drive/ADS/device-name paths and hard-linked writes, and treats source paths as read-only. It creates projects/tmp and project containers without media writes. Scratch cleanup streams metadata, validates an entire candidate subtree before deleting, preserves fresh descendants and protected/link subtrees, logs removals, and never scans project source contents. `TMP_TTL_MINUTES=60` applies at worker startup; graceful shutdown removes ordinary scratch entries. Refused unsafe entries remain with warnings. Derived-artifact retention, media I/O and source acquisition remain later-phase work.
+
 ## 1. Principles
 
 1. **Everything is disk-based and streamed** — no whole media files in memory.

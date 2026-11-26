@@ -90,3 +90,59 @@ def test_unknown_pipeline_never_reports_false_completion(tmp_path: Path) -> None
             ).scalar_one()
         )
     store.engine.dispose()
+
+
+def test_worker_recovers_lease_that_expires_after_startup(tmp_path: Path) -> None:
+    store = seeded_store(tmp_path)
+    job = store.enqueue("prj_test", "test_late_recovery")
+    store.claim("crashed", ttl=0.15)
+    observed = Event()
+
+    def handler(current: Job, stopped: Event) -> None:
+        assert current.worker_id != "crashed"
+        observed.set()
+        stopped.set()
+
+    worker = Worker(
+        store,
+        tmp_path / "worker.lock",
+        handlers={"test_late_recovery": handler},
+        poll_seconds=0.02,
+    )
+    thread = Thread(target=worker.run)
+    thread.start()
+    try:
+        assert observed.wait(3)
+    finally:
+        worker.stop.set()
+        thread.join(timeout=3)
+    assert not thread.is_alive()
+    assert store.get(job.id).status == JobStatus.CANCELLED
+    store.engine.dispose()
+
+
+def test_worker_cleanup_is_scratch_only_at_start_and_stop(tmp_path: Path) -> None:
+    from app.adapters.workspace import Workspace
+
+    store = seeded_store(tmp_path)
+    workspace = Workspace(tmp_path / "data")
+    workspace.initialize()
+    project = workspace.initialize_project("prj_fixture")
+    source = project / "sources/source.mp4"
+    source.write_bytes(b"protected fixture")
+    workspace.resolve("tmp/scratch.part", write=True).write_bytes(b"scratch")
+    calls: list[int] = []
+
+    def cleanup(ttl: int) -> int:
+        calls.append(ttl)
+        return workspace.cleanup_tmp(ttl)
+
+    worker = Worker(
+        store, workspace.resolve("worker.lock", write=True), cleanup=cleanup
+    )
+    worker.stop.set()
+    worker.run()
+    assert calls == [60, 0]
+    assert list((workspace.root / "tmp").iterdir()) == []
+    assert source.read_bytes() == b"protected fixture"
+    store.engine.dispose()

@@ -17,6 +17,7 @@ from starlette.responses import JSONResponse, Response, StreamingResponse
 from app.adapters.diagnostics import WindowsResourceMonitor
 from app.adapters.events import SqliteEventStore
 from app.adapters.snapshots import SqliteSnapshotStore
+from app.adapters.workspace import Workspace
 from app.api.events import stream_events
 from app.api.static import SpaStaticFiles
 from app.config import REPOSITORY_ROOT, Settings
@@ -43,8 +44,9 @@ def create_app(
     settings: Settings | None = None, *, frontend_dir: Path | None = None
 ) -> FastAPI:
     config = settings if settings is not None else Settings()
-    config.data_dir.mkdir(parents=True, exist_ok=True)
-    engine = create_database(config.data_dir / "clipforge.db")
+    workspace = Workspace(config.data_dir)
+    workspace.initialize()
+    engine = create_database(workspace.resolve("clipforge.db", write=True))
     services = Services(
         settings=config,
         database=engine,

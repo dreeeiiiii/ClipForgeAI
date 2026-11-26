@@ -9,6 +9,15 @@ This project is in **Phase 1: Project Foundation** (owner-approved). Backend hea
 
 ## [Unreleased]
 
+### Added - Phase 1 (P1-14)
+
+- Confined workspace/project layout; traversal, Windows device-name/ADS, junction/reparse and hard-link write defenses. Sources remain read-only; cleanup touches scratch data only.
+- TTL cleanup at worker startup and scratch cleanup on shutdown, with source-preservation tests.
+
+### Fixed - Foundation recovery
+
+- Replacement workers now reconcile leases that expire after startup, preventing a stalled queue after an early restart.
+
 ### Added - Phase 1 (P1-13)
 
 - Fail-fast `scripts/check.ps1` runs all backend/frontend gates, generated-contract freshness and production build. Benchmarks excluded by default.
