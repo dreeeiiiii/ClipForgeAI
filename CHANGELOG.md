@@ -9,6 +9,11 @@ This project is in **Phase 1: Project Foundation** (owner-approved). Backend hea
 
 ## [Unreleased]
 
+### Added - Phase 1 (P1-04)
+
+- Pure validated job transitions, persistent state events, queue admission limit, atomic global single-job claim, lease ownership/heartbeat and expired-lease checkpoint recovery.
+- Real SQLite concurrency tests and exhaustive state-transition tests.
+
 ### Added - Phase 1 (P1-03)
 
 - Forward-only Alembic foundation schema (projects/jobs/artifacts), per-connection WAL/FK verification, startup integrity/schema checks, and database-backed health.

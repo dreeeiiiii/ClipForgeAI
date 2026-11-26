@@ -7,6 +7,8 @@ Related: [ADR-004](../decisions/004-persistent-job-queue.md) · [ADR-009](../dec
 
 ---
 
+P1-04 implements state validation, bounded enqueue, atomic claim, leases and recovery in `SqliteJobStore` behind the `JobStore` port. Claims refuse while any active job exists, including waiting-memory jobs. Every mutation commits with an event. Recovery is a system-only validated exception from expired active states to queued, retaining `checkpoint_stage`; queued/preflight/checkpointing may cancel/fail to support safe lifecycle errors. Pipeline stage execution remains unimplemented.
+
 ## 1. Purpose
 
 Run long pipeline work durably in a dedicated Python worker, with real-time progress, cancellation, retry, and crash recovery — using SQLite as the coordination store and SSE as the delivery channel.

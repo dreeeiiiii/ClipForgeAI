@@ -14,6 +14,7 @@ def test_migration_wal_foreign_keys_and_restart(tmp_path: Path) -> None:
         "projects",
         "jobs",
         "artifacts",
+        "job_events",
         "alembic_version",
     }
     for _ in range(2):

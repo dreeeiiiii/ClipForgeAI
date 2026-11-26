@@ -1,6 +1,7 @@
 """SQLite connection policy and explicit, forward-only migration entrypoint."""
 
 import sqlite3
+import time
 from pathlib import Path
 
 from alembic import command
@@ -9,7 +10,7 @@ from sqlalchemy import Engine, create_engine, event, text
 
 from app.config import REPOSITORY_ROOT
 
-REVISION = "001_foundation"
+REVISION = "002_job_events"
 
 
 def create_database(path: Path) -> Engine:
@@ -71,7 +72,7 @@ def migrate_database(engine: Engine) -> None:
         if "jobs" in inspect(connection).get_table_names():
             active = connection.execute(
                 text("SELECT COUNT(*) FROM jobs WHERE lease_expires_at > :now"),
-                {"now": __import__("time").time()},
+                {"now": time.time()},
             ).scalar_one()
             if active:
                 raise RuntimeError(

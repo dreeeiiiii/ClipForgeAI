@@ -2,7 +2,7 @@
 
 `STATUS: ACTIVE` · `Last updated: 2026-11-26`
 
-Task backlog by phase. Phase 1 approved 2026-11-26. P1-01: `done`; P1-02: `done`; P1-03: `done`.
+Task backlog by phase. Phase 1 approved 2026-11-26. P1-01: `done`; P1-02: `done`; P1-03: `done`; P1-04: `done`.
 
 **ID scheme:** `P<phase>-<nn>`. **Priority:** `H` critical path · `M` important · `L` nice-to-have.
 **Status:** `pending` · `in_progress` · `blocked` · `done`.
@@ -34,7 +34,7 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | [x] | P1-01 | Initialize git repo, `.gitignore`, `.env.example`, pinned deps | H | P0 | Repo created; `data/`, `.env`, venv, `node_modules` ignored; nothing committed without owner instruction |
 | [x] | P1-02 | Backend skeleton: FastAPI app, typed settings, DI composition root | H | P1-01 | `GET /api/v1/health` returns status; invalid config fails fast with a clear message |
 | [x] | P1-03 | Database bootstrap: SQLAlchemy + Alembic + WAL + first migration | H | P1-02 | WAL verified at connection; FKs on; `integrity_check` runs at startup |
-| [ ] | P1-04 | Job table + state-machine helper + atomic claim | H | P1-03 | Illegal transitions rejected; claim test passes under concurrency |
+| [x] | P1-04 | Job table + state-machine helper + atomic claim | H | P1-03 | Illegal transitions rejected; claim test passes under concurrency |
 | [ ] | P1-05 | Worker entrypoint: claim loop, heartbeat/lease, graceful shutdown | H | P1-04 | Starts/stops cleanly; orphan reconciliation runs before claiming |
 | [ ] | P1-06 | Frontend skeleton: Vite + React + TS + Tailwind + shadcn + router | M | P1-01 | `npm run lint|typecheck|test` pass; layout shell renders |
 | [ ] | P1-07 | API client + TanStack Query + Zustand wiring | M | P1-06 | Single network module; typed responses |
@@ -51,6 +51,8 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 **P1-02 verification (2026-11-26):** 15 pytest tests passed; Ruff lint/format and `mypy backend/app` passed; a real temporary Uvicorn process served health over loopback. Starlette emits an httpx deprecation warning (non-failing). Frontend gates not yet applicable.
 
 **P1-03 verification (2026-11-26):** 17 pytest tests passed; Ruff and mypy passed. Real temporary SQLite files verify migrations, per-connection WAL/FKs, startup integrity, and corrupt-file preservation. Frontend gates not yet applicable.
+
+**P1-04 verification (2026-11-26):** 85 pytest tests passed, including the complete transition matrix, 12 competing claims on real SQLite, queue limits, lease ownership, expired-lease recovery, and migration refusal while leased; Ruff/mypy passed.
 
 **Phase 1 exit:** `start.ps1` boots the app, diagnostics show real detected values, all gates pass.
 
