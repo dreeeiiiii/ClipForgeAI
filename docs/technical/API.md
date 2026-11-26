@@ -23,7 +23,7 @@ Related: [JOB_QUEUE.md](JOB_QUEUE.md) · [SECURITY.md](SECURITY.md) · [ERROR_HA
 
 **Static frontend:** FastAPI serves the built SPA at `/`, with SPA fallback to `index.html` for client routes.
 
-P1-03 implements `GET /api/v1/health` returning `{ "status": "ok", "database": "ok" }` after a live database query. Startup verifies schema and integrity. Other inventory endpoints remain planned.
+P1-03 implements `GET /api/v1/health` returning `{ "status": "ok", "database": "ok" }` after a live database query. Startup verifies schema and integrity. P1-09 adds diagnostics/resources endpoints with typed snapshots and actionable measurement failures. Other inventory endpoints remain planned.
 
 ## 2. Endpoint inventory
 

@@ -1,4 +1,4 @@
-import type { HealthResponse } from "./generated";
+import type { HealthResponse, Diagnostics, ResourceSnapshot } from "./generated";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); this.name = "ApiError"; }
@@ -15,4 +15,4 @@ async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
   return await response.json() as T;
 }
 
-export const api = { health: (signal?: AbortSignal) => request<HealthResponse>("/health", signal) };
+export const api = { health: (signal?: AbortSignal) => request<HealthResponse>("/health", signal), diagnostics: (signal?: AbortSignal) => request<Diagnostics>("/system/diagnostics", signal), resources: (signal?: AbortSignal) => request<ResourceSnapshot>("/system/resources", signal) };

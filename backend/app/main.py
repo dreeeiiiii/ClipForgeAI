@@ -13,14 +13,19 @@ from sqlalchemy import Engine, text
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import JSONResponse, Response
 
+from app.adapters.diagnostics import WindowsResourceMonitor
+from app.adapters.snapshots import SqliteSnapshotStore
 from app.config import Settings
 from app.database import create_database, verify_database
+from app.modules.system.models import Diagnostics, ResourceSnapshot
+from app.modules.system.service import SystemService
 
 
 @dataclass(frozen=True)
 class Services:
     settings: Settings
     database: Engine
+    system: SystemService
 
 
 class HealthResponse(BaseModel):
@@ -31,14 +36,20 @@ class HealthResponse(BaseModel):
 def create_app(settings: Settings | None = None) -> FastAPI:
     config = settings if settings is not None else Settings()
     config.data_dir.mkdir(parents=True, exist_ok=True)
+    engine = create_database(config.data_dir / "clipforge.db")
     services = Services(
-        settings=config, database=create_database(config.data_dir / "clipforge.db")
+        settings=config,
+        database=engine,
+        system=SystemService(
+            WindowsResourceMonitor(config), SqliteSnapshotStore(engine)
+        ),
     )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         try:
             verify_database(services.database)
+            services.system.diagnostics()
             yield
         finally:
             services.database.dispose()
@@ -94,5 +105,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         with deps.database.connect() as connection:
             connection.execute(text("SELECT 1"))
         return HealthResponse(status="ok", database="ok")
+
+    @app.get("/api/v1/system/diagnostics", response_model=Diagnostics)
+    def diagnostics(deps: Annotated[Services, Depends(get_services)]) -> Diagnostics:
+        return deps.system.diagnostics()
+
+    @app.get("/api/v1/system/resources", response_model=ResourceSnapshot)
+    def resources(deps: Annotated[Services, Depends(get_services)]) -> ResourceSnapshot:
+        return deps.system.resources()
+
+    @app.exception_handler(OSError)
+    async def measurement_error(request: Request, error: OSError) -> JSONResponse:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "error": {
+                    "code": "MEMORY_UNAVAILABLE",
+                    "class": "Resource",
+                    "message": "System resources could not be measured.",
+                    "hint": "Retry diagnostics before processing media.",
+                    "retryable": True,
+                    "trace_id": uuid4().hex,
+                    "at": datetime.now(UTC).isoformat(),
+                }
+            },
+        )
 
     return app

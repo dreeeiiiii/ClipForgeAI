@@ -2,7 +2,7 @@
 
 `STATUS: ACTIVE` · `Last updated: 2026-11-26`
 
-Task backlog by phase. Phase 1 approved 2026-11-26. P1-01: `done`; P1-02: `done`; P1-03: `done`; P1-04: `done`; P1-05: `done`; P1-06: `done`; P1-07: `done`; P1-08: `done`.
+Task backlog by phase. Phase 1 approved 2026-11-26. P1-01: `done`; P1-02: `done`; P1-03: `done`; P1-04: `done`; P1-05: `done`; P1-06: `done`; P1-07: `done`; P1-08: `done`; P1-09: `done`.
 
 **ID scheme:** `P<phase>-<nn>`. **Priority:** `H` critical path · `M` important · `L` nice-to-have.
 **Status:** `pending` · `in_progress` · `blocked` · `done`.
@@ -39,7 +39,7 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | [x] | P1-06 | Frontend skeleton: Vite + React + TS + Tailwind + shadcn + router | M | P1-01 | `npm run lint|typecheck|test` pass; layout shell renders |
 | [x] | P1-07 | API client + TanStack Query + Zustand wiring | M | P1-06 | Single network module; typed responses |
 | [x] | P1-08 | **Hardware diagnostics module (moved from P8)** | H | P1-02 | Detects CPU, cores, RAM total/available, GPU **dedicated vs shared**, disk, FFmpeg caps, encoders (available/unverified/absent), Ollama connectivity + models; recommends profile; **downloads nothing** |
-| [ ] | P1-09 | System resource endpoint + Status bar indicator | M | P1-08 | Live available memory/disk/model state visible during work |
+| [x] | P1-09 | System resource endpoint + Status bar indicator | M | P1-08 | Live available memory/disk/model state visible during work |
 | [ ] | P1-10 | SSE endpoint + job event plumbing | H | P1-04 | Events persist-then-push; reconnect replays current state |
 | [ ] | P1-11 | Static frontend serving from FastAPI (SPA fallback) | H | P1-06 | App reachable at `127.0.0.1:8000` with no Vite process |
 | [ ] | P1-12 | Startup scripts: `setup.ps1`, `start.ps1`, `doctor.ps1` | H | P1-08 | One command boots app; doctor prints hardware report |
@@ -61,6 +61,8 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 **P1-07 verification (2026-11-26):** frontend lint/typecheck, 6 Vitest tests and build passed. API success/error/abort forwarding, UI state toggle and routed shell tested. Pydantic-generated frontend types checked for freshness.
 
 **P1-08 verification (2026-11-26):** 93 backend tests, Ruff/mypy passed. Real Windows CPU/memory/DXGI/disk/FFmpeg/Ollama probe succeeded; snapshot persistence tested. Read-only Ollama endpoints only; native memory failure remains fatal to resource checks. No models changed.
+
+**P1-09 verification (2026-11-26):** 95 backend / 6 frontend tests, Ruff/mypy, frontend lint/types/build passed. Startup snapshot and typed system endpoints tested; resource failures return actionable 503. Status bar polls every 5 seconds while visible. Browser/live verification remains phase-exit work.
 
 **Phase 1 exit:** `start.ps1` boots the app, diagnostics show real detected values, all gates pass.
 

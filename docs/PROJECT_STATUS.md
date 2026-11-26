@@ -9,15 +9,15 @@
 | Field | Value |
 | --- | --- |
 | **Phase** | **Phase 1 — Project Foundation (owner-approved)** |
-| **Milestone** | M1: Foundation in progress; P1-01 through P1-08 complete |
-| **Overall progress** | Phase 0 of 9 complete · 19 of 128 tasks done (14.8%) |
+| **Milestone** | M1: Foundation in progress; P1-01 through P1-09 complete |
+| **Overall progress** | Phase 0 of 9 complete · 20 of 128 tasks done (15.6%) |
 | **Runnable software** | Backend health/config skeleton; frontend shell built; media processing not implemented. |
 | **Repository** | Initialized on main; local checkpoint authorized; no remote push |
 | **Next phase entry** | Phase 1 approved 2026-11-26; Phase 2 requires approval |
 
 ## Next recommended task
 
-> **P1-09 — System endpoints and resource status bar.**
+> **P1-10 — Durable SSE job events.**
 > P1-01 verified; no Phase 1 approval blocker.
 
 ## Completed work
@@ -35,7 +35,7 @@
 
 ## Work in progress
 
-Phase 1 foundation. P1-01 through P1-08 complete; P1-09 next. Real hardware diagnostics verified; 93 backend tests and 6 frontend tests pass. Worker skeleton verified (88 tests, Ruff, mypy); pipeline handlers remain future-phase work.
+Phase 1 foundation. P1-01 through P1-09 complete; P1-10 next. System endpoints and status bar connected; 95 backend / 6 frontend tests pass. Worker skeleton verified (88 tests, Ruff, mypy); pipeline handlers remain future-phase work.
 
 Real P1-08 probe at 2026-11-26T13:22:27Z: total usable physical RAM 7,866,085,376 bytes; available 943,218,688 bytes; DXGI AMD adapter reports 519,634,944 reserved bytes and 3,933,042,688 shared-capacity bytes. Dedicated physical VRAM remains zero for the integrated adapter. `libx264` tiny encode succeeded; hardware encode remains unverified. Ollama 0.40.16 reported the existing models and no resident models. These are observations, not processing benchmarks.
 
@@ -92,7 +92,7 @@ No blocker affects documentation.
 
 ## Explicitly not done (do not assume otherwise)
 
-- No models downloaded or media processing. Frontend shell exists; system reporting is not connected yet.
+- No models downloaded or media processing. Frontend shell exists; system reporting is connected.
 - Database schema/migrations implemented; tests use isolated temporary databases. Daily setup remains P1-12.
 - P1-02: 15 tests, Ruff, mypy and real HTTP health smoke passed.
 - Isolated backend dependencies installed and verified; Git initialized.

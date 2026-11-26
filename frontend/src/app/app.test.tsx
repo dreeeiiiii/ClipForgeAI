@@ -14,7 +14,7 @@ describe("foundation layout", () => {
   });
   it("routes to diagnostics", () => {
     const html = renderToStaticMarkup(<StaticRouter location="/settings/diagnostics"><Providers><App /></Providers></StaticRouter>);
-    expect(html).toContain("Hardware reporting");
+    expect(html).toContain("Reading hardware");
     expect(html).not.toContain("Your local editing workspace");
   });
 });

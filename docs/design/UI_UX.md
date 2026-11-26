@@ -7,6 +7,8 @@ Related: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [USER_FLOWS.md](USER_FLOWS.md) 
 
 ---
 
+P1-09 implements the foundation dashboard, diagnostics report and live status bar. Resource snapshots poll every 5 seconds while visible; diagnostics refresh on request. Settings and media workflows remain planned.
+
 ## 1. Direction
 
 A **professional, modern, desktop-first video editing experience** — dark-mode, purple accent, clean typography, video-focused workspaces, real-time progress.

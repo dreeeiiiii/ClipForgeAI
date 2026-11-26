@@ -1,4 +1,6 @@
 import { Link, NavLink, Route, Routes } from "react-router-dom";
+import { DiagnosticsPage } from "../features/diagnostics/page";
+import { ResourceStatus } from "../components/shared/resource-status";
 import { Button } from "../components/ui/button";
 
 export function Dashboard() {
@@ -23,8 +25,8 @@ export function App() {
     </nav><p className="text-sm text-muted">Windows first<br />CPU first</p></aside>
     <main id="content" className="content" tabIndex={-1}><Routes>
       <Route path="/" element={<Dashboard />} />
-      <Route path="/settings/diagnostics" element={<section><h1>System diagnostics</h1><p className="mt-4 text-muted">Hardware reporting is being connected in this foundation phase.</p></section>} />
+      <Route path="/settings/diagnostics" element={<DiagnosticsPage />} />
       <Route path="/settings" element={<section><h1>Settings</h1><p className="mt-4 text-muted">Configuration currently lives in your local environment file. Settings controls arrive in a later phase.</p></section>} />
       <Route path="*" element={<section><h1>Page not found</h1><Link to="/">Return to dashboard</Link></section>} />
-    </Routes></main><footer className="statusbar">System measurements have not been connected yet.</footer></div>;
+    </Routes></main><footer className="statusbar"><ResourceStatus /></footer></div>;
 }
