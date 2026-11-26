@@ -9,6 +9,13 @@ Version numbers are assigned starting at `0.1.0` with the first runnable build.
 
 ## [Unreleased]
 
+### Phase 1 finalization audit (2026-11-26)
+
+- Confirmed all 14 Phase 1 acceptance criteria and 25/128 overall completed entries against the implemented/tested baseline at `7989bad`.
+- Matched 82 runtime/test/tooling files to the final clean-source verification archive; retained full-gate results (128 backend, 6 Vitest, 2 Playwright). Reran 25 focused shutdown/recovery, SSE and Windows storage tests; all passed.
+- Traced the final timeout to a short closed-port cleanup probe, not an application failure. Reconfirmed no orphaned project API/worker/Playwright/browser process or verification listener remains.
+- Preserved the unrelated VS Code setting; closure changes are documentation only. Phase 2 remains unapproved.
+
 ### Verified - Phase 1 complete (2026-11-26)
 
 - All P1-01 through P1-14 tasks completed; final gates passed in the working repository and clean-source environment: 128 backend tests, 6 frontend unit tests, 2 Playwright E2E tests, lint/format/types/contracts/build.

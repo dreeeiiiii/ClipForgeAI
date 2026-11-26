@@ -1,6 +1,6 @@
 # Project Status
 
-`Last updated: 2026-11-26` - **Updated by: Phase 1 development and verification session**
+`Last updated: 2026-11-26` - **Updated by: Phase 1 finalization audit**
 
 ## Current state
 
@@ -54,6 +54,12 @@
 
 Browser evidence is local/ignored under `data/verification/browser/` (`dashboard.png`, `diagnostics-final.png`). Clean-source verification data is ignored under `data/verification/phase1-clean/`.
 
+## Closure recheck
+
+The previous interruption was in the post-test count/process-cleanup audit. Its short 0.5-second connection probe to stopped test port 18765 raised `TimeoutError`; this was not an application failure. A 3-second probe returns `ConnectionRefusedError`, and Windows process/listener checks confirm no project API, worker, Playwright or verification-browser processes remain. The previous session subsequently completed local checkpoint `7989bad` (2026-11-26T22:19:42+08:00).
+
+This finalization verified all 14 acceptance-criteria rows against existing implementation/test evidence (see [TASKS](TASKS.md)), confirmed 82 runtime/test/tooling files exactly match the final clean-source archive, and reran 25 focused worker/SSE/storage tests: all passed. No runtime code changed after the successful full gates. No dependency installation or clean setup was repeated. The total is 128 backlog entries (120 phased tasks plus 8 future items); 25 are done (11 Phase 0 + 14 Phase 1). No Phase 1 application blocker remains; the existing tooling warnings and benchmark-dependent limits below remain recorded.
+
 ## Verified hardware and toolchain
 
 | Item | Observed value |
@@ -90,3 +96,4 @@ The user theme settings were not edited by development commands. A separate `.vs
 | 2026-11-26 | Phase 0 documentation completed and hardware baseline corrected |
 | 2026-11-26 | Owner approved Phase 1/ADR-010; P1-01 through P1-14 implemented and checkpointed |
 | 2026-11-26 | Clean setup, final gates, real diagnostics/HTTP/SSE/browser and shutdown checks passed; stopped before Phase 2 |
+| 2026-11-26 | Finalization audit reconciled timeout/interruption, task counts, exact verified source and process cleanup; 25 targeted tests passed; documentation-only closure checkpoint |

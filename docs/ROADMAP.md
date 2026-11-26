@@ -47,6 +47,8 @@ flowchart LR
 
 **Status:** COMPLETE (2026-11-26); all 14 tasks and exit verification passed. Phase 2 remains unapproved.
 
+**Finalization recheck:** acceptance evidence, task totals and process cleanup reconfirmed; the short closed-port diagnostic timeout is resolved as a verification-probe outcome. See [PROJECT_STATUS](PROJECT_STATUS.md) and the acceptance audit in [TASKS](TASKS.md). No Phase 2 entry is authorized.
+
 - Initialize repository, `.gitignore`, `.env.example`, pinned deps.
 - Backend skeleton: FastAPI app, config, DI composition root, health endpoint.
 - Database: Alembic, initial schema (projects/jobs/artifacts), WAL config.
@@ -57,7 +59,7 @@ flowchart LR
 - Test harness: pytest/vitest/eslint/ruff/tsc wired; CI-equivalent local command.
 - Static frontend serving from FastAPI.
 
-**Exit criteria:** VERIFIED: API/worker startup, real diagnostics in the browser, 128 backend / 6 frontend tests, all quality gates and clean-source setup. `start.ps1` uses the verified supervisor; no Vite process is needed for normal use.
+**Exit criteria:** VERIFIED: API/worker startup, real diagnostics in the browser, 128 backend / 6 Vitest / 2 Playwright tests, all quality gates and clean-source setup. `start.ps1` uses the verified supervisor; no Vite process is needed for normal use.
 
 ## Phase 2 — Media ingestion
 

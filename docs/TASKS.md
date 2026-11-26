@@ -46,6 +46,29 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | [x] | P1-13 | Quality gates wired: pytest, ruff, mypy, vitest, eslint, tsc | M | P1-02, P1-06 | All gates run and pass from clean checkout |
 | [x] | P1-14 | Storage layout + workspace path resolver + tmp cleanup | H | P1-02 | `data/` tree created; traversal/symlink tests pass; sources never touched |
 
+**Finalization acceptance audit (2026-11-26, base checkpoint `7989bad`):** all 14 tasks remain complete. The 82 tracked runtime/test/tooling files exactly match the final clean-source verification archive; backend dependency declarations also match (only install-command comments differ). Existing full-run evidence remains applicable: 128 backend tests, 6 Vitest tests, 2 Playwright tests and all quality gates passed in working/clean source. This closure reran only the 25 relevant worker, SSE and storage tests; all passed. No setup or dependency reinstall was repeated.
+
+| Task | Acceptance criteria confirmed | Existing implementation/test evidence |
+| --- | --- | --- |
+| P1-01 | Repository, exact dependency pins, environment template and runtime exclusions | Git history; `.gitignore`/`.env.example`; pinned requirements/package lock; closure ignore checks |
+| P1-02 | Health response, typed fail-fast settings and application-scoped DI | [Health contracts](../backend/tests/contract/test_health.py), [configuration tests](../backend/tests/unit/test_config.py) |
+| P1-03 | Alembic bootstrap, per-connection WAL/FKs and startup integrity | [Database integration](../backend/tests/integration/test_database.py); migrations 001-003 |
+| P1-04 | Illegal transitions rejected; globally atomic claim under contention | [Job integration](../backend/tests/integration/test_jobs.py), [state matrix](../backend/tests/unit/test_job_states.py) |
+| P1-05 | Claim/heartbeat/lease loop, recovery before claim and clean stop | [Worker integration](../backend/tests/integration/test_worker.py); prior real supervisor smoke; closure rerun passed |
+| P1-06 | Approved frontend skeleton, routed layout and frontend gates | [Layout tests](../frontend/src/app/app.test.tsx); saved Vitest/build/gate results; browser render |
+| P1-07 | Single network module and generated typed responses; Query/Zustand wiring | [API tests](../frontend/src/lib/api.test.ts), [navigation tests](../frontend/src/stores/navigation.test.ts), generated-type gate |
+| P1-08 | CPU/RAM/disk/GPU separation, tool/model inventory and profile; no downloads | [Diagnostic tests](../backend/tests/unit/test_diagnostics.py), [snapshot integration](../backend/tests/integration/test_diagnostics.py); recorded real Windows report |
+| P1-09 | Resource endpoint and live memory/disk/model status | [System contracts](../backend/tests/contract/test_system.py), [browser navigation/scroll test](../frontend/e2e/foundation.spec.ts); inspected production screenshots |
+| P1-10 | Persist-before-stream events and reconnect state replay | [SSE contract](../backend/tests/contract/test_events.py); prior real HTTP frame; closure rerun passed |
+| P1-11 | FastAPI serves built SPA without Vite; API/assets remain isolated | [Static contracts](../backend/tests/contract/test_static.py); production Edge evidence; saved E2E pass |
+| P1-12 | Setup/start/doctor entrypoints and real hardware report | [Scripts](../scripts/), [launcher test](../backend/tests/unit/test_launcher.py); previous setup/doctor/supervisor startup and shutdown evidence |
+| P1-13 | All gates pass from clean source | [Unified check command](../scripts/check.ps1); saved working/clean Playwright runs both passed; exact source/archive comparison |
+| P1-14 | Confined storage layout, traversal/link defenses and source-safe scratch cleanup | [Windows workspace tests](../backend/tests/security/test_workspace.py), worker cleanup tests; closure rerun passed |
+
+**Timeout/interruption resolution:** the final `TimeoutError` was raised by a standalone `socket.create_connection(('127.0.0.1', 18765), timeout=0.5)` cleanup probe after the full gates had passed. It was not a pytest/Playwright/application timeout. A 3-second probe returns `ConnectionRefusedError`; Windows listener/process checks confirm no project API/worker/Playwright process remains. The subsequent final checkpoint `7989bad` was successfully created at 2026-11-26T22:19:42+08:00. There is no interrupted implementation to resume. The separate user/editor setting remains uncommitted.
+
+**Historical implementation checks (progressive counts below are not new closure runs):**
+
 **P1-01 verification (2026-11-26):** dependency resolver dry run, isolated install, `pip check`, exact direct-pin/import checks, and Git ignore assertions passed. Ruff lint/format passed with specifications excluded. No application or frontend exists yet; mypy/pytest/npm gates become applicable in subsequent tasks. Direct Phase 1 backend/test pins only; frontend pins arrive with P1-06 and feature dependencies with their owning phase.
 
 **P1-02 verification (2026-11-26):** 15 pytest tests passed; Ruff lint/format and `mypy backend/app` passed; a real temporary Uvicorn process served health over loopback. Starlette emits an httpx deprecation warning (non-failing). Frontend gates not yet applicable.
