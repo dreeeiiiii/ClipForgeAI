@@ -9,6 +9,11 @@ This project is in **Phase 1: Project Foundation** (owner-approved). Backend hea
 
 ## [Unreleased]
 
+### Added - Phase 1 (P1-06)
+
+- Pinned Vite/React/TypeScript frontend with Tailwind tokens, shadcn-style Radix button, client routing, accessible navigation and honest foundation empty states.
+- ESLint/TypeScript/Vitest checks and production build; one test worker for low-memory development.
+
 ### Added - Phase 1 (P1-05)
 
 - Dedicated Windows worker entrypoint, crash-released workspace lock, recovery-before-claim, periodic lease heartbeat and cooperative signal shutdown.

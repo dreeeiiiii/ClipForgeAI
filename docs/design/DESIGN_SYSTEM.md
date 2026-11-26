@@ -7,6 +7,8 @@ Related: [UI_UX.md](UI_UX.md) · [EDITOR_WORKSPACE.md](EDITOR_WORKSPACE.md)
 
 ---
 
+P1-06 creates the shell tokens and shadcn-style button only. Primary action color is tuned to #7440D8 for readable white button text; other components remain planned. No remote fonts/assets are loaded.
+
 ## 1. Foundations
 
 Implemented with **Tailwind CSS + shadcn/ui** (Radix primitives). Tokens live as CSS variables and Tailwind theme entries so a token change propagates everywhere.

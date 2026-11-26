@@ -1,0 +1,25 @@
+import { Link, NavLink, Route, Routes } from "react-router-dom";
+import { Button } from "../components/ui/button";
+
+export function Dashboard() {
+  return <section className="max-w-3xl"><p className="eyebrow">PROJECT FOUNDATION</p>
+    <h1>Your local editing workspace</h1>
+    <p className="mt-4 text-muted">ClipForge runs on your machine. The foundation is being built; importing, editing and exporting video arrive in later phases.</p>
+    <div className="panel mt-8"><h2>Check your system first</h2><p className="mb-6 mt-2 text-muted">Review hardware and installed tools before processing media.</p>
+      <Button asChild><Link to="/settings/diagnostics">System diagnostics</Link></Button></div>
+  </section>;
+}
+
+export function App() {
+  return <div className="app-shell"><a className="skip-link" href="#content">Skip to content</a>
+    <header className="topbar"><Link to="/" className="brand">ClipForge <span className="text-muted">AI</span></Link><span className="text-muted">Local workspace</span></header>
+    <aside className="sidebar"><nav aria-label="Main navigation">
+      <NavLink to="/" end>Dashboard</NavLink><NavLink to="/settings/diagnostics">Diagnostics</NavLink><NavLink to="/settings" end>Settings</NavLink>
+    </nav><p className="text-sm text-muted">Windows first<br />CPU first</p></aside>
+    <main id="content" className="content" tabIndex={-1}><Routes>
+      <Route path="/" element={<Dashboard />} />
+      <Route path="/settings/diagnostics" element={<section><h1>System diagnostics</h1><p className="mt-4 text-muted">Hardware reporting is being connected in this foundation phase.</p></section>} />
+      <Route path="/settings" element={<section><h1>Settings</h1><p className="mt-4 text-muted">Configuration currently lives in your local environment file. Settings controls arrive in a later phase.</p></section>} />
+      <Route path="*" element={<section><h1>Page not found</h1><Link to="/">Return to dashboard</Link></section>} />
+    </Routes></main><footer className="statusbar">System measurements have not been connected yet.</footer></div>;
+}

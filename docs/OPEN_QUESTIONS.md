@@ -70,3 +70,5 @@ Unresolved technical and product questions. Each has an ID, impact, and the phas
 ## Foundation verification notes
 
 - P1-02: Starlette TestClient deprecates httpx in favor of httpx2. Current tests pass. Keep the existing approved test dependency until migration is needed.
+
+- P1-06: npm flags ESLint 9 as unsupported upstream. Existing pinned ESLint/TypeScript ESLint pair passes gates; assess a compatible supported upgrade separately.

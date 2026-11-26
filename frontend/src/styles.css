@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; --background: #0b0b12; --surface-1: #12121c; --surface-2: #1a1a28; --border: #3a3a52; --foreground: #f5f5fa; --muted-foreground: #a0a0b8; --primary: #7440d8; --radius: 12px; font-family: Inter, system-ui, sans-serif; color: var(--foreground); background: var(--background); }
+body { margin: 0; font-size: 14px; line-height: 1.6; }
+a { text-decoration: none; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+h1 { font-size: 32px; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; }
+h2 { font-size: 18px; font-weight: 600; }
+.app-shell { display: grid; grid-template: 72px 1fr auto / 208px 1fr; min-height: 100vh; }
+.topbar { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; border-bottom: 1px solid var(--border); }
+.brand { font-size: 21px; font-weight: 700; letter-spacing: -0.03em; }
+.sidebar { border-right: 1px solid var(--border); padding: 32px 20px; display: flex; flex-direction: column; justify-content: space-between; }
+.sidebar nav { display: grid; gap: 8px; }
+.sidebar nav a { padding: 12px; border-radius: 8px; color: var(--muted-foreground); }
+.sidebar nav a.active { color: var(--foreground); background: var(--surface-2); }
+.content { padding: 48px; min-width: 0; }
+.panel { padding: 24px; background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); }
+.eyebrow { color: var(--muted-foreground); font-size: 12px; letter-spacing: 0.14em; margin-bottom: 16px; }
+.statusbar { grid-column: 1 / -1; border-top: 1px solid var(--border); padding: 12px 32px; color: var(--muted-foreground); font-size: 12px; font-variant-numeric: tabular-nums; }
+.skip-link { position: absolute; left: 16px; top: -60px; padding: 8px; background: var(--surface-1); }
+.skip-link:focus { top: 8px; }
+@media (max-width: 1200px) { .app-shell { grid-template-columns: 160px 1fr; } .content { padding: 32px; } }
+@media (max-width: 700px) { .app-shell { grid-template: auto auto 1fr auto / 1fr; } .sidebar { border-right: 0; border-bottom: 1px solid var(--border); padding: 12px; } .sidebar nav { display: flex; flex-wrap: wrap; } .sidebar > p { display: none; } .content { padding: 24px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
