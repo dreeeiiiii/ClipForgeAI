@@ -9,6 +9,11 @@ This project is in **Phase 1: Project Foundation** (owner-approved). Backend hea
 
 ## [Unreleased]
 
+### Added - Phase 1 (P1-12)
+
+- Windows setup/start/doctor scripts with explicit dependency installation, preserved local configuration, migrations, real hardware report, and API/worker supervision with bounded shutdown.
+- Real startup/HTTP/SSE/shutdown smoke verified without Vite or model changes.
+
 ### Added - Phase 1 (P1-11)
 
 - FastAPI serves the production frontend and client routes without Vite; missing assets/API/data/hidden paths stay isolated from SPA fallback. Windows separators and method rejection covered by tests.

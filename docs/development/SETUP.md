@@ -1,8 +1,8 @@
 # Setup
 
-`STATUS: PROPOSED — scripts and steps are the Phase 1 target, not yet implemented`
+`STATUS: IMPLEMENTED for Phase 1 foundation; media/AI setup remains deferred`
 
-Windows-first instructions for the verified machine. P1-01 has created the environment template and backend requirement files. Typed settings and the backend health skeleton are implemented; startup scripts remain planned.
+Windows-first instructions for the verified machine. P1-01 has created the environment template and backend requirement files. Typed settings, database migrations and Windows setup/start/doctor scripts are implemented.
 
 Verified backend dependency setup from the repository root:
 
@@ -68,25 +68,20 @@ LOG_LEVEL=INFO
 
 Values are validated by typed settings on startup; invalid values fail fast with a clear message.
 
-## 3. First-time setup (planned `scripts/setup.ps1`)
+## 3. First-time setup (`scripts/setup.ps1`)
 
-1. Verify prerequisites (Python ≥3.11, Node, `ffmpeg -version`, `libass` present, Ollama reachable).
-2. Create `backend/venv` and install pinned `requirements.txt`.
-3. `npm ci` in `frontend/`.
-4. Copy `.env.example` → `.env` if missing.
-5. Create `data/` directories.
-6. Run Alembic migration `upgrade head`.
-7. Print a hardware summary and the recommended profile (never downloads models).
-
-Temporary backend-only startup from the repository root (P1-02):
+From the repository root:
 
 ```powershell
-backend/venv/Scripts/python.exe -m uvicorn app.main:create_app --factory --app-dir backend --host 127.0.0.1 --port 8000
+.\scripts\setup.ps1
+.\scripts\start.ps1
 ```
 
-`GET http://127.0.0.1:8000/api/v1/health` returns process liveness. P1-03 now requires an initialized database before startup. Explicit migration is exposed by `app.database.migrate_database(engine)`; the setup script will invoke it in P1-12. Frontend and worker remain subsequent tasks. If changing `CLIPFORGE_PORT`, pass the matching Uvicorn port so host validation remains consistent.
+Setup requires Python 3.11 and npm already on PATH. It creates an isolated venv, installs the pinned development/backend dependencies, runs `npm ci` and builds the frontend, preserves an existing `.env` (copies the example only if missing), and explicitly initializes/migrates the database. Stop the worker before setup; an active job lease blocks migrations. It prints the real hardware report and never downloads models or installs services.
 
-## 4. Daily startup (planned `scripts/dev.ps1`)
+`setup.ps1 -SkipInstall` reuses installed dependencies while rebuilding/verifying/migrating; it is for an existing checkout. `start.ps1` requires setup to have completed and runs one API plus one worker. Ctrl+C requests shutdown, with bounded termination if a child does not exit. A child failure stops its sibling.
+
+## 4. Daily startup (`scripts/start.ps1`)
 
 **Normal use (lowest RAM — default):**
 ```powershell
@@ -109,7 +104,7 @@ cd frontend; npm run dev
 
 Vite is **not** part of normal daily use — it costs RAM and the built app is served by FastAPI ([ARCHITECTURE](../ARCHITECTURE.md)).
 
-**Diagnostics:** `.\scripts\doctor.ps1` prints the hardware/capability report.
+**Diagnostics:** `.\scripts\doctor.ps1` prints the hardware/capability report; add `-Json` for the structured snapshot. It persists the report if an initialized database exists. Optional tools may be unavailable; diagnostic warnings explain what is unknown.
 
 ## 5. Resource guidance for this machine
 
@@ -139,7 +134,7 @@ npm -v
 git --version
 ```
 
-Then `pytest`, `npm run lint`, and `npm run typecheck` must all pass (Phase 1 definition of done).
+Run the backend and frontend quality gates with the isolated environment (see the definition of done); unified `scripts/check.ps1` is the P1-13 task.
 
 ## 8. Troubleshooting
 
