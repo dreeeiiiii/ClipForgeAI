@@ -9,15 +9,15 @@
 | Field | Value |
 | --- | --- |
 | **Phase** | **Phase 1 — Project Foundation (owner-approved)** |
-| **Milestone** | M1: Foundation in progress; P1-01 through P1-04 complete |
-| **Overall progress** | Phase 0 of 9 complete · 15 of 128 tasks done (11.7%) |
+| **Milestone** | M1: Foundation in progress; P1-01 through P1-05 complete |
+| **Overall progress** | Phase 0 of 9 complete · 16 of 128 tasks done (12.5%) |
 | **Runnable software** | Backend health/config skeleton; frontend and processing not implemented. |
 | **Repository** | Initialized on main; local checkpoint authorized; no remote push |
 | **Next phase entry** | Phase 1 approved 2026-11-26; Phase 2 requires approval |
 
 ## Next recommended task
 
-> **P1-05 — Worker entrypoint and lifecycle.**
+> **P1-06 — Frontend skeleton.**
 > P1-01 verified; no Phase 1 approval blocker.
 
 ## Completed work
@@ -35,7 +35,7 @@
 
 ## Work in progress
 
-Phase 1 foundation. P1-01 through P1-04 complete; P1-05 next. Job persistence/state/claim verified (85 tests, Ruff, mypy).
+Phase 1 foundation. P1-01 through P1-05 complete; P1-06 next. Worker skeleton verified (88 tests, Ruff, mypy); pipeline handlers remain future-phase work.
 
 ## Verified hardware profile
 

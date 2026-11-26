@@ -9,6 +9,11 @@ This project is in **Phase 1: Project Foundation** (owner-approved). Backend hea
 
 ## [Unreleased]
 
+### Added - Phase 1 (P1-05)
+
+- Dedicated Windows worker entrypoint, crash-released workspace lock, recovery-before-claim, periodic lease heartbeat and cooperative signal shutdown.
+- Unsupported pipeline jobs fail with an explicit capability reason; no media work or fabricated completion.
+
 ### Added - Phase 1 (P1-04)
 
 - Pure validated job transitions, persistent state events, queue admission limit, atomic global single-job claim, lease ownership/heartbeat and expired-lease checkpoint recovery.
