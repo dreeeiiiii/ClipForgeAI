@@ -9,6 +9,11 @@ This project is in **Phase 1: Project Foundation** (owner-approved). Backend hea
 
 ## [Unreleased]
 
+### Added - Phase 1 (P1-07)
+
+- Single typed API boundary, Pydantic-to-TypeScript generator with freshness check, TanStack Query health state and Zustand navigation state.
+- Network-error/abort-forwarding and UI state tests.
+
 ### Added - Phase 1 (P1-06)
 
 - Pinned Vite/React/TypeScript frontend with Tailwind tokens, shadcn-style Radix button, client routing, accessible navigation and honest foundation empty states.

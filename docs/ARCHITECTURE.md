@@ -199,6 +199,8 @@ Full detail: [RESOURCE_MANAGEMENT.md](technical/RESOURCE_MANAGEMENT.md).
 
 Everything is disk-based and streamed; no whole video in RAM. Layout, artifact contracts, and retention rules are owned by [STORAGE.md](technical/STORAGE.md). Database schema is owned by [DATABASE.md](technical/DATABASE.md).
 
+P1-07 implements the frontend network boundary and providers. `scripts/generate_types.py` derives HTTP boundary types directly from Pydantic models; `--check` detects drift. Queries own server state; Zustand currently owns navigation visibility only.
+
 ## 9. Frontend architecture
 
 Feature-based folders; one folder per feature containing its components, hooks, store slices, and types. Server state lives in TanStack Query; UI state in Zustand; routing in React Router. The API client is the only module allowed to call `fetch`.

@@ -10,10 +10,15 @@ export function Dashboard() {
   </section>;
 }
 
+import { HealthStatus } from "../components/shared/health-status";
+import { useNavigation } from "../stores/navigation";
+
 export function App() {
-  return <div className="app-shell"><a className="skip-link" href="#content">Skip to content</a>
-    <header className="topbar"><Link to="/" className="brand">ClipForge <span className="text-muted">AI</span></Link><span className="text-muted">Local workspace</span></header>
-    <aside className="sidebar"><nav aria-label="Main navigation">
+  const expanded = useNavigation((state) => state.expanded);
+  const toggle = useNavigation((state) => state.toggle);
+  return <div className={`app-shell ${expanded ? "" : "nav-collapsed"}`}><a className="skip-link" href="#content">Skip to content</a>
+    <header className="topbar"><Link to="/" className="brand">ClipForge <span className="text-muted">AI</span></Link><div className="flex items-center gap-4"><HealthStatus /><Button variant="outline" aria-expanded={expanded} aria-controls="sidebar" onClick={toggle}>Navigation</Button></div></header>
+    <aside id="sidebar" className="sidebar" hidden={!expanded}><nav aria-label="Main navigation">
       <NavLink to="/" end>Dashboard</NavLink><NavLink to="/settings/diagnostics">Diagnostics</NavLink><NavLink to="/settings" end>Settings</NavLink>
     </nav><p className="text-sm text-muted">Windows first<br />CPU first</p></aside>
     <main id="content" className="content" tabIndex={-1}><Routes>
