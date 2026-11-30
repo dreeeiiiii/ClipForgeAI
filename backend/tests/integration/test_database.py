@@ -16,6 +16,7 @@ def test_migration_wal_foreign_keys_and_restart(tmp_path: Path) -> None:
         "artifacts",
         "job_events",
         "system_snapshots",
+        "sources",
         "alembic_version",
     }
     for _ in range(2):
@@ -52,3 +53,37 @@ def test_missing_and_corrupt_databases_fail_without_deletion(tmp_path: Path) -> 
         verify_database(engine)
     engine.dispose()
     assert path.read_bytes() == original
+
+
+def test_upload_migration_preserves_existing_project(tmp_path: Path) -> None:
+    from alembic import command
+    from alembic.config import Config
+    from app.config import REPOSITORY_ROOT
+
+    engine = create_database(tmp_path / "upgrade.db")
+    config = Config()
+    config.set_main_option(
+        "script_location", str(REPOSITORY_ROOT / "backend/migrations")
+    )
+    with engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.upgrade(config, "003_system_snapshots")
+        connection.execute(
+            text(
+                "INSERT INTO projects(id,name,settings,created_at,updated_at) "
+                "VALUES('prj_existing','Keep me','{}',0,0)"
+            )
+        )
+    migrate_database(engine)
+    with engine.connect() as connection:
+        assert (
+            connection.execute(
+                text("SELECT name FROM projects WHERE id='prj_existing'")
+            ).scalar_one()
+            == "Keep me"
+        )
+        assert (
+            connection.execute(text("SELECT COUNT(*) FROM sources")).scalar_one() == 0
+        )
+        assert not connection.exec_driver_sql("PRAGMA foreign_key_check").all()
+    engine.dispose()

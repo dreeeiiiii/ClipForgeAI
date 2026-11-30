@@ -49,7 +49,17 @@ P2-01 implemented and verified (2026-12-01; API contracts and full quality gates
 - `DELETE /projects/{id}` returns 204 and sets `deleted_at` without touching files; repeated soft deletion is idempotent. Missing/hidden detail or rename returns `404 PROJECT_NOT_FOUND`.
 - `DELETE /projects/{id}?purge=true&confirmation={id}` permanently removes **database metadata only**, including terminal jobs/events/artifact rows. Requires an already soft-deleted project and exact ID confirmation; otherwise `409 PROJECT_CONFLICT`. All disk files remain, including sources; this action does not reclaim disk space. Physical retention/cleanup remains separate work.
 - Both delete modes refuse nonterminal project jobs or live leases with `409 PROJECT_CONFLICT`. Enqueue refuses deleted/missing projects atomically. SQLite locked writes retry at most three attempts (50/100 ms delay after the configured SQLite busy timeout); no automatic HTTP/action retry. These short metadata operations are synchronous, not media background jobs. No job/progress/cancel/retry endpoints are introduced here.
-- Project DTOs and error codes are generated for TypeScript; generated-type freshness and frontend gates pass. Source/import endpoints below remain planned.
+- Project DTOs and error codes are generated for TypeScript; generated-type freshness and frontend gates pass. The upload contract follows; source detail/list and URL import remain planned.
+
+P2-02 implements the upload form of `POST /api/v1/projects/{id}/sources?filename=recording.mp4`:
+
+- Send the **raw binary request body**, with `X-Requested-With: clipforge` and a matching `Content-Type`. Multipart and JSON import bodies are not accepted. This keeps receipt streaming independent of a multipart parser or new dependency. URL import remains P2-03/P2-04; project ingestion UI remains P2-09.
+- Allowed extension/MIME pairs: `.mp4` / `video/mp4`, `.mov` / `video/quicktime`, `.avi` / `video/x-msvideo`, `.mkv` / `video/x-matroska`, `.webm` / `video/webm`. Extension matching is case-insensitive. Bounded container signatures are checked, including ISO-BMFF video/QuickTime brands, RIFF AVI and EBML document types. This is a container-signature check, **not a decodability or video-stream inspection**; full `ffprobe` validation belongs to P2-05.
+- `filename` is required, bounded to 255 characters, and rejects control characters. It is display metadata only; even client paths are never used as storage paths. Generated source IDs determine the stored name.
+- `MAX_UPLOAD_BYTES=2147483648` is configurable. Declared oversize is rejected before receiving the body. Streamed bytes are counted independently, including chunked requests and forged lengths; exceeding the cap returns `413 UPLOAD_TOO_LARGE`. A malformed or mismatching Content-Length, mismatched MIME/signature or empty upload returns `400 UPLOAD_INVALID`.
+- Writes and hashing use at most 64 KiB slices; only the first 4096 bytes are retained for signature checking. Uploads first write to exclusive `tmp/upload_<uuid>.part` files. Scratch is removed on validation failure, receive exception, disconnect or cancellation. Disk-floor checks run before creation and before each write; `503 DISK_LOW` is retryable. Other filesystem failures return redacted `503 UPLOAD_STORAGE_ERROR`.
+- Success returns **201 `UploadResponse`**: `id`, `project_id`, `kind: "upload"`, `original_ref` (client filename), workspace-relative `path`, `sha256`, `size_bytes`, `media_type`, `ingest_status: "uploaded"`, and UTC `created_at`. This is a durable upload receipt; it does not claim media inspection or enqueue processing. Source detail/list APIs remain later work.
+- Missing or soft-deleted projects return `404 PROJECT_NOT_FOUND`. Final publication checks the project again under the SQLite writer lock shared with deletion. Publication never replaces existing files; all source-write and metadata-only purge protections remain in force.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -58,7 +68,7 @@ P2-01 implemented and verified (2026-12-01; API contracts and full quality gates
 | GET | `/api/v1/projects/{id}` | Project detail |
 | PATCH | `/api/v1/projects/{id}` | Rename / update settings |
 | DELETE | `/api/v1/projects/{id}?purge=` | Soft delete or purge (confirm required for purge) |
-| POST | `/api/v1/projects/{id}/sources` | Import: `{kind:"youtube", url}` or `{kind:"upload"}` |
+| POST | `/api/v1/projects/{id}/sources` | Raw binary upload with `?filename=` (implemented); URL import planned |
 | GET | `/api/v1/projects/{id}/sources` | List sources with metadata |
 | GET | `/api/v1/sources/{id}` | Source detail (`ffprobe` metadata, status) |
 | DELETE | `/api/v1/sources/{id}` | Remove source (confirmed) |

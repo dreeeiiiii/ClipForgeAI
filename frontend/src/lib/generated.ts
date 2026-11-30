@@ -2,7 +2,7 @@
 export type CpuInfo = { "model": string; "physical_cores": number | null; "logical_threads": number; "architecture": string; };
 export type Diagnostics = { "captured_at": string; "memory": MemoryInfo; "storage": Array<StorageInfo>; "ollama": OllamaInfo; "queued_jobs"?: number; "warnings": Array<string>; "cpu": CpuInfo; "gpu": Array<GpuInfo>; "ffmpeg": FfmpegInfo; "os": string; "recommended_profile": "low-resource" | "balanced" | "performance"; };
 export type ErrorBody = { "code": ErrorCode; "class": string; "message": string; "hint": string; "retryable": boolean; "trace_id": string; "at": string; "detail"?: Array<Record<string, unknown>> | null; };
-export type ErrorCode = "INVALID_HOST" | "INVALID_ORIGIN" | "VALIDATION_ERROR" | "NOT_FOUND" | "PROJECT_NOT_FOUND" | "PROJECT_CONFLICT" | "METHOD_NOT_ALLOWED" | "MEMORY_UNAVAILABLE" | "FRONTEND_NOT_BUILT" | "INTERNAL_ERROR";
+export type ErrorCode = "INVALID_HOST" | "INVALID_ORIGIN" | "VALIDATION_ERROR" | "NOT_FOUND" | "PROJECT_NOT_FOUND" | "PROJECT_CONFLICT" | "METHOD_NOT_ALLOWED" | "MEMORY_UNAVAILABLE" | "FRONTEND_NOT_BUILT" | "INTERNAL_ERROR" | "UPLOAD_TOO_LARGE" | "UPLOAD_INVALID" | "DISK_LOW" | "UPLOAD_STORAGE_ERROR";
 export type ErrorEnvelope = { "error": ErrorBody; };
 export type FfmpegInfo = { "path": string | null; "version": string | null; "build_configuration": string | null; "libass": boolean; "libx264": boolean; "libx265": boolean; "hwaccels": Array<string>; "encoders": Record<string, "available" | "present_unverified" | "absent">; };
 export type GpuInfo = { "name": string; "memory_kind": string; "adapter_reported_dedicated_bytes": number | null; "dedicated_vram_bytes": number | null; "shared_memory_bytes": number | null; "note": string; };
@@ -16,3 +16,4 @@ export type ProjectPage = { "items": Array<ProjectResponse>; "next_cursor": stri
 export type ProjectResponse = { "id": string; "name": string; "status": string; "settings": Record<string, JsonValue>; "created_at": string; "updated_at": string; "deleted_at": string | null; };
 export type ResourceSnapshot = { "captured_at": string; "memory": MemoryInfo; "storage": Array<StorageInfo>; "ollama": OllamaInfo; "queued_jobs"?: number; "warnings": Array<string>; };
 export type StorageInfo = { "path": string; "free_bytes": number; "total_bytes": number; };
+export type UploadResponse = { "id": string; "project_id": string; "kind": string; "original_ref": string; "path": string; "sha256": string; "size_bytes": number; "media_type": string; "ingest_status": string; "created_at": string; };

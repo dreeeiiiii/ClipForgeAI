@@ -61,6 +61,7 @@ For every user-supplied URL:
 - Upload filenames are **never** used as-is: generate a safe name; keep the original only as metadata.
 - Allow-list extensions/MIME for uploads; verify magic bytes rather than trusting the extension.
 - Streaming upload with a **size cap** (configurable) → `413 UPLOAD_TOO_LARGE`.
+- P2-02 implements raw-body upload with extension/MIME/container-signature agreement, independently counted streamed bytes, bounded writes, incremental hashing, generated publication names, disk-floor checks and failure/disconnect/cancellation cleanup. Source publication rejects reparse paths and existing destinations; general source writes remain forbidden. Full media parsing remains P2-05. See the [upload contract](API.md#projects-and-sources) and [publication rules](STORAGE.md#7-streaming-io-rules).
 - Cleanup and delete operations are allow-listed to `data/` prefixes.
 
 ## 5. Safe subprocess execution

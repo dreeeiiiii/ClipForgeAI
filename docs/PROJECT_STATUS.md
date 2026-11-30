@@ -1,21 +1,31 @@
 # Project Status
 
-`Last updated: 2026-12-01` - **Updated by: P2-01 finalization**
+`Last updated: 2026-12-01` - **Updated by: P2-02 finalization**
 
 ## Current state
 
 | Field | Value |
 | --- | --- |
-| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 complete** |
-| **Milestone** | M1 verified; P2-01 project CRUD and soft delete verified |
-| **Progress** | Phases 0 and 1 complete; 26 of 128 tasks done (20.3%); P2-01 counted done |
-| **Runnable software** | Phase 1 foundation and project metadata API verified with existing runtimes |
+| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 and P2-02 complete** |
+| **Milestone** | M1 verified; project CRUD, soft delete and streamed upload verified |
+| **Progress** | Phases 0 and 1 complete; 27 of 128 tasks done (21.1%); P2-01 and P2-02 counted done |
+| **Runnable software** | Foundation, project metadata and upload APIs verified; media processing remains later work |
 | **Repository** | Local checkpoints on main; no remote push |
 | **Next phase entry** | Phase 2 authorized; one task/session, stop for `/resume`; Phase 3 not authorized |
 
 ## Next task
 
-**P2-01 complete. Stop for owner `/resume` before P2-02.** No upload or ingestion work has begun.
+**P2-02 complete. Stop for owner `/resume` before P2-03.** URL validation/import, media inspection, processing and ingestion UI have not begun.
+
+## P2-02 finalization (2026-12-01)
+
+- Implemented raw-body `POST /api/v1/projects/{id}/sources?filename=` with extension/MIME/signature agreement, independently counted streamed-byte limits and disk-floor checks. Writes are bounded to 64 KiB; signature storage is bounded to 4096 bytes; SHA-256 is incremental.
+- Exclusive scratch files are cleaned on validation/stream failure, disconnect and cancellation. Generated source names are published without replacing existing files; normal source writes remain forbidden. Final publication and receipt insertion serialize with project deletion. Purge remains confirmed, metadata-only and source-preserving.
+- Added forward-only migration `004_uploaded_sources` for durable upload receipts. Upgrade from the P2-01 schema and preservation of existing project data are tested. Existing installations need an explicit migration with API/worker stopped; see [SETUP](development/SETUP.md#existing-installation-schema-update).
+- **PASS: scripts/check.ps1**: dependency check, Ruff lint/format (77 files), strict mypy (46 source files), **190 pytest tests**, generated-type freshness, ESLint, TypeScript, **6 Vitest tests**, production build and **2 Playwright tests** using installed Edge.
+- **PASS: real loopback HTTP smoke** with a generated 64x64 MP4: chunked upload, stored SHA-256, independent ffprobe, chunked oversize 413, empty scratch, confirmation-gated metadata purge, preserved source and foreign-key integrity. Local/ignored script: `data/verification/p2-02-http-smoke.py`; verification server stopped.
+- Signature checks do not establish decodability or video metadata; P2-05 owns ffprobe integration. A rare interruption between filesystem publication and DB commit can leave a complete unreferenced source, which is preserved. Cross-resource crash reconciliation, source artifact retention and UI remain later work.
+- No new dependencies, tool reinstalls, model downloads, heavy-stage work or remote push. P2-03 has not begun.
 
 ## P2-01 finalization (2026-12-01)
 
@@ -92,7 +102,7 @@ These are detected observations/capability checks, **not pipeline performance be
 
 ## Known limits and pending decisions
 
-- Media import, transcription, AI selection, rendering and editor workflows remain later-phase work. Production worker has no pipeline stage handlers and never fabricates completion.
+- URL import, media inspection, transcription, AI selection, rendering and editor workflows remain later-phase work; raw upload receipt is implemented. Production worker has no pipeline stage handlers and never fabricates completion.
 - Stage memory estimates, model choices, encoder settings and pipeline performance remain unbenchmarked. Hardware encoders remain present-but-unverified.
 - Page-file capacity and current shared-GPU usage are unknown (null), distinct from commit limit and shared capacity. Integrated classification uses the detected adapter model; unknown adapters remain unclassified.
 - Starlette TestClient emits an httpx deprecation warning; npm notes ESLint 9 is unsupported upstream. Current pinned combinations pass gates; follow-ups are in OPEN_QUESTIONS.

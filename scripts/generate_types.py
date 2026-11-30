@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 from app.api.errors import ErrorEnvelope
 from app.main import HealthResponse
+from app.modules.ingest.models import UploadResponse
 from app.modules.projects.models import ProjectName, ProjectPage, ProjectResponse
 from app.modules.system.models import Diagnostics, ResourceSnapshot
 
@@ -64,6 +65,7 @@ def generate() -> str:
         ProjectName,
         ProjectPage,
         ProjectResponse,
+        UploadResponse,
     ]:
         schema = model.model_json_schema()
         schemas.update(schema.pop("$defs", {}))

@@ -7,7 +7,7 @@ Related: [ADR-007](../decisions/007-non-destructive-editing.md) · [DATABASE.md]
 
 ---
 
-P1-14 implements `Workspace` for startup/bootstrap/doctor/worker paths. It validates unresolved components and reparse points before canonicalization (including the root), rejects absolute/UNC/drive/ADS/device-name paths and hard-linked writes, and treats source paths as read-only. It creates projects/tmp and project containers without media writes. Scratch cleanup streams metadata, validates an entire candidate subtree before deleting, preserves fresh descendants and protected/link subtrees, logs removals, and never scans project source contents. `TMP_TTL_MINUTES=60` applies at worker startup; graceful shutdown removes ordinary scratch entries. Refused unsafe entries remain with warnings. Derived-artifact retention, media I/O and source acquisition remain later-phase work.
+P1-14 implements `Workspace` for startup/bootstrap/doctor/worker paths. It validates unresolved components and reparse points before canonicalization (including the root), rejects absolute/UNC/drive/ADS/device-name paths and hard-linked writes, and treats source paths as read-only. It creates projects/tmp and project containers without media writes. Scratch cleanup streams metadata, validates an entire candidate subtree before deleting, preserves fresh descendants and protected/link subtrees, logs removals, and never scans project source contents. `TMP_TTL_MINUTES=60` applies at worker startup; graceful shutdown removes ordinary scratch entries. Refused unsafe entries remain with warnings. P2-02 adds initial upload acquisition as described below; derived-artifact retention and processing remain later work.
 
 ## 1. Principles
 
@@ -109,7 +109,10 @@ Applied to: uploads, artifact reads, file streaming endpoints, cleanup targets, 
 
 ## 7. Streaming I/O rules
 
-- Uploads stream in chunks to `tmp/upload_*.part`, then are renamed after validation.
+- P2-02 uploads stream in at most 64 KiB writes to exclusive `tmp/upload_<uuid>.part` files; signature inspection retains at most 4096 bytes and SHA-256 is incremental.
+- After validation, `Workspace.publish_upload` publishes only a new generated `projects/<id>/sources/src_<uuid>.<ext>` name. A same-volume hard link atomically refuses any existing destination, then the scratch name is unlinked. No source is opened for writing or removed; ordinary `resolve(..., write=True)` still refuses all source paths. Client filenames are metadata only.
+- Publication and receipt insertion run under the SQLite writer lock, rechecking that the project is not deleted. Purge removes source receipt rows and leaves all disk files intact. A process/storage failure between filesystem publication and database commit can leave a complete unreferenced source; it is preserved rather than automatically deleted. Cross-resource crash reconciliation is not implemented by P2-02.
+- Failure, disconnect and cancellation remove the upload's scratch file. Unsafe or inaccessible scratch cleanup is refused and logged; existing TTL cleanup remains available. No failure path deletes an existing source.
 - FFmpeg/ffprobe read/write files; never `read()` a whole media file into Python.
 - Large JSON artifacts (transcripts) may be fully loaded — they are text and bounded.
 - Range requests supported for preview streaming.
@@ -118,6 +121,7 @@ Applied to: uploads, artifact reads, file streaming endpoints, cleanup targets, 
 
 - Free-space checks run at job preflight, before render, and periodically during long jobs.
 - Refuse a stage whose projected output would drop free space below `DISK_FLOOR_BYTES` (default ≈ 5 GB `ESTIMATE`).
+- P2-02 enforces `DISK_FLOOR_BYTES=5368709120` (5 GiB, initial `ESTIMATE`) before upload creation and each bounded write. The upload cap is separately configurable with `MAX_UPLOAD_BYTES=2147483648` (2 GiB). Actual streamed bytes enforce the cap even without Content-Length. These are policy defaults, not throughput/memory benchmarks; later job/render preflights remain separate work.
 - Report per-project size in the UI (sources vs derived vs exports) so users can reclaim space knowingly.
 
 ## 9. Failure scenarios

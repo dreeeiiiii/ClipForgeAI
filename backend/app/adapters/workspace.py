@@ -107,6 +107,26 @@ class Workspace:
                 newest = max(newest, child_time)
         return count, newest
 
+    def publish_upload(
+        self, scratch_name: str, project_id: str, source_id: str, extension: str
+    ) -> str:
+        """Publish a new acquisition only; ordinary source writes remain forbidden."""
+        if (
+            not re.fullmatch(r"upload_[0-9a-f]{32}\.part", scratch_name)
+            or not re.fullmatch(r"src_[0-9a-f]{32}", source_id)
+            or extension not in {".mp4", ".mov", ".avi", ".mkv", ".webm"}
+        ):
+            raise PathValidationError("Invalid upload publication path")
+        scratch = self.resolve(f"tmp/{scratch_name}", write=True)
+        self.initialize_project(project_id)
+        relative = f"projects/{project_id}/sources/{source_id}{extension}"
+        destination = self.resolve(relative)
+        # A same-volume hard link atomically refuses an existing destination.
+        # Unlink only our scratch name; never open or remove the protected source.
+        os.link(scratch, destination)
+        scratch.unlink()
+        return relative
+
     def _remove_scratch(self, path: Path) -> None:
         relative = path.relative_to(self.root)
         if (

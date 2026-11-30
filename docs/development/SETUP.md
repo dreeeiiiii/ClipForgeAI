@@ -84,6 +84,17 @@ Setup requires Python 3.11 and npm already on PATH. It creates an isolated venv,
 
 The Vite development proxy reads CLIPFORGE_PORT from the root environment configuration, forwards the local development origin safely and leaves foreign origins for API rejection. Normal use runs no Vite process. `AI_MODEL` refuses qwen3:8b/qwen3-coder as defaults; diagnostics still list existing installations.
 
+### Existing installation schema update
+
+P2-02 adds migration `004_uploaded_sources`. With the API and worker stopped, migrate using the existing environment; no reinstall is needed. From the repository root:
+
+```powershell
+Push-Location backend
+try { & .\venv\Scripts\python.exe -m app.bootstrap } finally { Pop-Location }
+```
+
+Startup verifies the schema and refuses an outdated database; it does not migrate automatically. The upgrade preserves existing project data. Upload defaults are `MAX_UPLOAD_BYTES=2147483648` (2 GiB cap) and `DISK_FLOOR_BYTES=5368709120` (5 GiB initial safety-floor `ESTIMATE`). Existing `.env` files may omit these keys to use defaults. The [upload API](../technical/API.md#projects-and-sources) accepts raw video bodies; ingestion UI and full media inspection remain later tasks.
+
 ## 4. Daily startup (`scripts/start.ps1`)
 
 **Normal use (lowest RAM — default):**

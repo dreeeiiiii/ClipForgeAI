@@ -71,6 +71,10 @@ Unresolved technical and product questions. Each has an ID, impact, and the phas
 
 **Adding a question:** append to the appropriate table with the next `Q-nn` ID, an impact statement, and a status of `OPEN`. Update this file's date.
 
+## P2-02 verification limits
+
+- Signature checks are implemented; full media parsing remains P2-05. Upload publication and SQL commit cannot form one atomic cross-resource transaction: a crash in that gap can leave a complete unreferenced source. Such files are preserved, never auto-deleted. Crash reconciliation remains future work; this is not a disk-reclamation feature. No environment blocker remains for the verified P2-02 gates.
+
 ## Foundation verification notes
 
 - P1-02: Starlette TestClient deprecates httpx in favor of httpx2. Current tests pass. Keep the existing approved test dependency until migration is needed.

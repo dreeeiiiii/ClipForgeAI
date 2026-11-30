@@ -25,6 +25,8 @@ def test_environment_template_and_relative_storage() -> None:
         {"ollama_host": "http://localhost/api"},
         {"ollama_host": "http://localhost:99999"},
         {"system_safety_reserve_bytes": -1},
+        {"max_upload_bytes": 0},
+        {"disk_floor_bytes": -1},
         {"ffmpeg_threads": 999},
         {"whisper_compute": "float32"},
         {"preview_height": 853},

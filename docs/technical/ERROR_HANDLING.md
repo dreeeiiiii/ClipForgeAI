@@ -36,6 +36,8 @@ Phase 1 implements the used-code registry in `domain/errors/codes.py` and typed 
 
 Defined in one module (`domain/errors/codes.py`), each with: class, default retryability, user message template, and operator hint. Adding a code is a documentation update too.
 
+P2-02 adds `UPLOAD_TOO_LARGE` (413, Validation), `UPLOAD_INVALID` (400, Validation), `DISK_LOW` (503, Resource, retryable) and `UPLOAD_STORAGE_ERROR` (503, Resource, retryable). All use the same redacted envelope. A disconnected client has no response channel; its partial upload is cleaned. Signature acceptance is not a claim that the media is decodable.
+
 ## 3. Error object
 
 Same shape everywhere (API responses, job errors, UI toasts):

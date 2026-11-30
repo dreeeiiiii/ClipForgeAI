@@ -14,6 +14,10 @@ class ErrorCode(StrEnum):
     MEMORY_UNAVAILABLE = "MEMORY_UNAVAILABLE"
     FRONTEND_NOT_BUILT = "FRONTEND_NOT_BUILT"
     INTERNAL_ERROR = "INTERNAL_ERROR"
+    UPLOAD_TOO_LARGE = "UPLOAD_TOO_LARGE"
+    UPLOAD_INVALID = "UPLOAD_INVALID"
+    DISK_LOW = "DISK_LOW"
+    UPLOAD_STORAGE_ERROR = "UPLOAD_STORAGE_ERROR"
 
 
 @dataclass(frozen=True)
@@ -27,6 +31,32 @@ class ErrorDefinition:
 
 ERRORS = MappingProxyType(
     {
+        ErrorCode.UPLOAD_TOO_LARGE: ErrorDefinition(
+            413,
+            "Validation",
+            "Upload exceeds the configured size limit.",
+            "Choose a smaller video or adjust MAX_UPLOAD_BYTES.",
+        ),
+        ErrorCode.UPLOAD_INVALID: ErrorDefinition(
+            400,
+            "Validation",
+            "Upload type, content or storage path is invalid.",
+            "Send a raw MP4, MOV, AVI, MKV or WebM body with matching filename and Content-Type.",
+        ),
+        ErrorCode.DISK_LOW: ErrorDefinition(
+            503,
+            "Resource",
+            "Not enough free disk space to receive this upload.",
+            "Free disk space and retry; source media is never automatically removed.",
+            True,
+        ),
+        ErrorCode.UPLOAD_STORAGE_ERROR: ErrorDefinition(
+            503,
+            "Resource",
+            "Upload storage is unavailable.",
+            "Check workspace access and retry the upload.",
+            True,
+        ),
         ErrorCode.INVALID_HOST: ErrorDefinition(
             400,
             "Validation",

@@ -133,6 +133,9 @@ class SqliteProjectRepository:
                     text("DELETE FROM jobs WHERE project_id=:id"), {"id": project_id}
                 )
                 connection.execute(
+                    text("DELETE FROM sources WHERE project_id=:id"), {"id": project_id}
+                )
+                connection.execute(
                     text("DELETE FROM projects WHERE id=:id"), {"id": project_id}
                 )
             else:

@@ -19,15 +19,19 @@ from app.adapters.diagnostics import WindowsResourceMonitor
 from app.adapters.events import SqliteEventStore
 from app.adapters.projects import SqliteProjectRepository
 from app.adapters.snapshots import SqliteSnapshotStore
+from app.adapters.uploads import DiskUploadStore
 from app.adapters.workspace import Workspace
 from app.api.errors import error_response
 from app.api.events import stream_events
 from app.api.projects import project_router
 from app.api.static import SpaStaticFiles
+from app.api.uploads import upload_router
 from app.config import REPOSITORY_ROOT, Settings
 from app.database import create_database, verify_database
 from app.domain.errors.codes import ErrorCode
 from app.domain.projects import ProjectConflict, ProjectNotFound
+from app.domain.uploads import UploadError
+from app.modules.ingest.service import UploadService
 from app.modules.projects.service import ProjectService
 from app.modules.system.models import Diagnostics, ResourceSnapshot
 from app.modules.system.service import SystemService
@@ -41,6 +45,7 @@ class Services:
     system: SystemService
     events: EventStore
     projects: ProjectService
+    uploads: UploadService
 
 
 class HealthResponse(BaseModel):
@@ -60,6 +65,12 @@ def create_app(
         database=engine,
         events=SqliteEventStore(engine),
         projects=ProjectService(SqliteProjectRepository(engine)),
+        uploads=UploadService(
+            DiskUploadStore(
+                engine, workspace, config.max_upload_bytes, config.disk_floor_bytes
+            ),
+            config.max_upload_bytes,
+        ),
         system=SystemService(
             WindowsResourceMonitor(config), SqliteSnapshotStore(engine)
         ),
@@ -86,6 +97,11 @@ def create_app(
         return services
 
     app.include_router(project_router(lambda: services.projects))
+    app.include_router(upload_router(lambda: services.uploads))
+
+    @app.exception_handler(UploadError)
+    async def upload_error(request: Request, error: UploadError) -> JSONResponse:
+        return error_response(error.code)
 
     @app.exception_handler(ProjectNotFound)
     async def project_not_found(

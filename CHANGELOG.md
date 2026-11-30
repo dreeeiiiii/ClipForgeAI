@@ -5,9 +5,17 @@ All notable changes to the ClipForge AI project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 Version numbers are assigned starting at `0.1.0` with the first runnable build.
 
-**Phase 1 is complete and previously verified. Phase 2 authorized on 2026-12-01.** P2-01 is complete and verified; media ingestion is not yet implemented.
+**Phase 1 is complete and previously verified. Phase 2 authorized on 2026-12-01.** P2-01 and P2-02 are complete and verified; URL import, media inspection and processing remain later work.
 
 ## [Unreleased]
+
+### Added and verified - Phase 2 (P2-02, 2026-12-01)
+
+- Streamed raw-body video upload with configurable size/disk limits, MIME/extension/container-signature checks, bounded writes, incremental hashing and durable receipts. No multipart dependency.
+- Safe acquisition publishes only new generated source names; interrupted/invalid uploads clean scratch. Deletion/publication serialization and existing confirmation/purge/source safeguards remain intact.
+- Forward-only migration 004 adds upload receipts; explicit migration is required for existing databases, with no tool reinstall.
+- Full quality gates passed: 190 backend, 6 frontend and 2 browser tests, lint/format/types/contracts/build/dependencies. Real chunked HTTP upload of a generated MP4 verified SHA-256, independent ffprobe, 413, cleanup and source preservation through purge.
+- No model downloads, remote push or P2-03 work. Stop for owner `/resume`.
 
 ### Added and verified - Phase 2 (P2-01, 2026-12-01)
 
