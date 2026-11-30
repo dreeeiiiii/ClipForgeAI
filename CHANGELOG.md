@@ -5,9 +5,16 @@ All notable changes to the ClipForge AI project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 Version numbers are assigned starting at `0.1.0` with the first runnable build.
 
-**Phase 1 is complete and previously verified. Phase 2 authorized on 2026-12-01.** P2-01 and P2-02 are complete and verified; URL import, media inspection and processing remain later work.
+**Phase 1 is complete and previously verified. Phase 2 authorized on 2026-12-01.** P2-01 through P2-03 are complete and verified; URL download integration, media inspection and processing remain later work.
 
 ## [Unreleased]
+
+### Added and verified - Phase 2 (P2-03, 2026-12-01)
+
+- Strict source URL/host/port and public-DNS validation; direct numeric IP pinning preserves TLS SNI/certificate hostname and HTTP Host. Every redirect is revalidated, with bounded hops and downgrade refusal.
+- Bounded streaming, independent size caps, shared deadlines, trickle-aborting socket shutdown, and bounded DNS capacity. Source transport ignores environment proxies and does not carry cookies or follow redirects automatically.
+- 123 focused security cases, including real local HTTP/TLS, verified rebinding defense, internal-address rejection, certificate/hostname failures, deadlines and cleanup. Full gates passed: 313 backend, 6 frontend and 2 browser tests, lint/format/types/contracts/build/dependencies.
+- No new dependencies, migrations, model/media changes or remote push. No URL-import endpoint or yt-dlp integration yet; P2-04 must enforce the policy on all downstream requests. Stop for owner `/resume`.
 
 ### Added and verified - Phase 2 (P2-02, 2026-12-01)
 

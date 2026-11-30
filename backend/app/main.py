@@ -19,6 +19,7 @@ from app.adapters.diagnostics import WindowsResourceMonitor
 from app.adapters.events import SqliteEventStore
 from app.adapters.projects import SqliteProjectRepository
 from app.adapters.snapshots import SqliteSnapshotStore
+from app.adapters.source_urls import PinnedSourceTransport, SystemSourceResolver
 from app.adapters.uploads import DiskUploadStore
 from app.adapters.workspace import Workspace
 from app.api.errors import error_response
@@ -30,8 +31,10 @@ from app.config import REPOSITORY_ROOT, Settings
 from app.database import create_database, verify_database
 from app.domain.errors.codes import ErrorCode
 from app.domain.projects import ProjectConflict, ProjectNotFound
+from app.domain.source_urls import SourceUrlError
 from app.domain.uploads import UploadError
 from app.modules.ingest.service import UploadService
+from app.modules.ingest.source_urls import SourceUrlClient
 from app.modules.projects.service import ProjectService
 from app.modules.system.models import Diagnostics, ResourceSnapshot
 from app.modules.system.service import SystemService
@@ -46,6 +49,7 @@ class Services:
     events: EventStore
     projects: ProjectService
     uploads: UploadService
+    source_urls: SourceUrlClient
 
 
 class HealthResponse(BaseModel):
@@ -65,6 +69,9 @@ def create_app(
         database=engine,
         events=SqliteEventStore(engine),
         projects=ProjectService(SqliteProjectRepository(engine)),
+        source_urls=SourceUrlClient(
+            SystemSourceResolver(), PinnedSourceTransport(), config.max_upload_bytes
+        ),
         uploads=UploadService(
             DiskUploadStore(
                 engine, workspace, config.max_upload_bytes, config.disk_floor_bytes
@@ -83,6 +90,7 @@ def create_app(
             services.system.diagnostics()
             yield
         finally:
+            services.source_urls.close()
             services.database.dispose()
 
     app = FastAPI(title="ClipForge AI", version="0.1.0", lifespan=lifespan)
@@ -98,6 +106,10 @@ def create_app(
 
     app.include_router(project_router(lambda: services.projects))
     app.include_router(upload_router(lambda: services.uploads))
+
+    @app.exception_handler(SourceUrlError)
+    async def source_url_error(request: Request, error: SourceUrlError) -> JSONResponse:
+        return error_response(error.code)
 
     @app.exception_handler(UploadError)
     async def upload_error(request: Request, error: UploadError) -> JSONResponse:

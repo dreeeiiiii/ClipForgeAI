@@ -1,21 +1,31 @@
 # Project Status
 
-`Last updated: 2026-12-01` - **Updated by: P2-02 finalization**
+`Last updated: 2026-12-01` - **Updated by: P2-03 finalization**
 
 ## Current state
 
 | Field | Value |
 | --- | --- |
-| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 and P2-02 complete** |
-| **Milestone** | M1 verified; project CRUD, soft delete and streamed upload verified |
-| **Progress** | Phases 0 and 1 complete; 27 of 128 tasks done (21.1%); P2-01 and P2-02 counted done |
-| **Runnable software** | Foundation, project metadata and upload APIs verified; media processing remains later work |
+| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 through P2-03 complete** |
+| **Milestone** | M1 verified; CRUD/upload and the source URL security boundary verified |
+| **Progress** | Phases 0 and 1 complete; 28 of 128 tasks done (21.9%); P2-01 through P2-03 counted done |
+| **Runnable software** | Foundation and CRUD/upload APIs verified; URL request boundary tested; downloader integration and processing remain later work |
 | **Repository** | Local checkpoints on main; no remote push |
 | **Next phase entry** | Phase 2 authorized; one task/session, stop for `/resume`; Phase 3 not authorized |
 
 ## Next task
 
-**P2-02 complete. Stop for owner `/resume` before P2-03.** URL validation/import, media inspection, processing and ingestion UI have not begun.
+**P2-03 complete. Stop for owner `/resume` before P2-04.** URL validation and protected request transport are implemented; yt-dlp integration, URL-import API, media inspection, processing and ingestion UI remain later work.
+
+## P2-03 finalization (2026-12-01)
+
+- Implemented a reusable internal source URL client with strict exact-host/port syntax validation, all-answer public-IP checks, direct numeric-address pinning and connected-peer verification. HTTPS retains default certificate verification and the original hostname for SNI; HTTP Host also remains original.
+- Redirects are manually validated at every hop, including new DNS checks for same-host redirects; five-redirect cap and HTTPS downgrade refusal. Bodies use bounded reads and the configured byte cap; a shared deadline and socket-shutdown watchdog cover trickling peers. DNS capacity is bounded to one pending native resolver call.
+- **PASS: 123 focused security/integration tests**, including real local HTTP/TLS: second DNS lookup forbidden at connect, mixed-address refusal, DNS rebinding, private/link-local/loopback/IPv6 cases, metadata redirects, ignored proxy environment, SNI, certificate trust/hostname mismatch, caps, cleanup and timeout.
+- **PASS: scripts/check.ps1**: dependency check, Ruff lint/format (85 files), strict mypy (50 source files), **313 pytest tests**, generated-type freshness, ESLint, TypeScript, **6 Vitest tests**, production build and **2 Playwright tests**. The initial focused run exposed a post-EOF socket update; it was corrected before these passing runs.
+- Tests use controlled responses and local servers with test-only socket routing; no external source requests or models. Public TLS test fixtures are isolated to injected test trust, never installed in the OS trust store. No dependencies or migrations added; source media and existing purge safeguards are unchanged.
+- P2-03 adds no URL-import endpoint or downloader. P2-04 must protect every yt-dlp/extractor/page/manifest/segment/media request with equivalent validation and pinning; preflight alone is insufficient. Current exact entry-host policy and native DNS timeout limitations are documented in [SECURITY](technical/SECURITY.md#p2-03-implemented-request-boundary) and [OPEN_QUESTIONS](OPEN_QUESTIONS.md).
+- No remote push or P2-04 work. Stop for owner `/resume`.
 
 ## P2-02 finalization (2026-12-01)
 

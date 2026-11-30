@@ -55,6 +55,22 @@ For every user-supplied URL:
 
 `yt-dlp` is invoked only with a validated URL and a hardened argument set (no arbitrary flags from user input).
 
+### P2-03 implemented request boundary
+
+`domain/source_urls.py` owns pure URL/address validation; `SourceUrlClient` in the ingest module orchestrates resolution, redirects and bounded streaming through resolver/transport ports. The composition root supplies `SystemSourceResolver` and `PinnedSourceTransport`. Construction/startup does not contact external source hosts. No URL-import endpoint, download job, yt-dlp invocation or UI is introduced by P2-03.
+
+- The source host allow-list is exact: `youtube.com`, `www.youtube.com`, `m.youtube.com`, `music.youtube.com`, `youtu.be`. Only `http:80` and `https:443` are accepted; explicit default ports normalize away. Credentials, ambiguous/encoded authorities, IP literals, trailing-dot hosts, custom ports, backslashes, controls, malformed percent escapes, non-ASCII raw URLs and URLs over 4096 characters are rejected. Fragments are removed. Percent-encoded path/query data is supported, with encoded controls/backslashes rejected.
+- Every request resolves again, including same-host redirects. Empty, excessive (>64), malformed, scoped or mixed public/nonpublic DNS answer sets are rejected before connection. IPv4 requires globally routable unicast and excludes shared/special ranges; IPv6 is restricted to global unicast `2000::/3`, excluding special `2001::/23` and 6to4. IPv4-mapped IPv6, NAT64, Teredo, private, loopback, link-local, multicast, unspecified, documentation and reserved destinations are refused.
+- The transport connects a numeric IPv4/IPv6 sockaddr directly, rechecks the connected peer, and tries only the already validated answer set. It never performs a second hostname lookup at connect time. HTTPS uses the default verifying SSL context and the **original hostname** for SNI and certificate matching. HTTP Host also remains the original hostname. Environment proxies, automatic redirects, cookies and decompression are not used.
+- Redirects 301/302/303/307/308 are followed manually, with URL/host/DNS checks before each hop and a maximum of five redirects. Relative redirects are supported. HTTPS-to-HTTP downgrade is refused. Missing/unsafe locations fail closed; intermediate response bodies are not consumed.
+- One 30-second default request deadline covers resolution, connection, TLS, headers, redirects and body consumption. Socket timeouts and a socket-shutdown watchdog prevent a trickling peer from extending the connection indefinitely. The OS DNS call runs in one bounded resolver thread; callers time out, and further resolution is refused while a timed-out OS call remains pending. Shutdown cancels queued work without waiting for that OS call; it cannot forcibly interrupt the native resolver itself.
+- Response bodies stream in at most 64 KiB reads and independently enforce `MAX_UPLOAD_BYTES`, including unknown-length/chunked bodies. Declared oversize fails before body reads. Invalid lengths, truncation, unsupported encodings, upstream errors and network/TLS failures are rejected with registered redacted errors. Consumers that stop early must close the iterator (for example with `contextlib.closing`) to release the connection promptly; the deadline remains a backstop.
+- P2-04 must enforce this policy on **every extractor/page/manifest/segment/media request**, including any additional provider/CDN hosts explicitly admitted there. Passing a prevalidated URL to a downloader that resolves or follows redirects independently does not meet this rule. Those integrations are not claimed implemented by P2-03.
+
+Verification uses hostile-input tests and real local HTTP/TLS servers with test-only socket routing; production address restrictions are not relaxed. Tests cover DNS rebinding on same-host redirects, mixed A/AAAA answers, numeric pinning with second lookup forbidden, peer mismatch, proxy bypass, redirect caps, deadlines, bounded bodies, resource closure, SNI, certificate trust and hostname mismatch. No external network or models are required by these tests. TLS fixtures contain an intentionally public test key; no OS trust store is modified.
+
+Implementation references: Python documents that [URL parsing does not itself validate URLs](https://docs.python.org/3.11/library/urllib.parse.html#url-parsing-security), that [numeric socket addresses avoid hostname-selection ambiguity](https://docs.python.org/3.11/library/socket.html), and how [SSL hostname verification and SNI work](https://docs.python.org/3.11/library/ssl.html#ssl.SSLContext.check_hostname).
+
 ## 4. Filesystem validation
 
 - All paths resolve through the workspace check in [STORAGE §6](STORAGE.md): reject `..`, absolute escapes, drive letters outside the workspace, UNC paths, and symlink/junction escapes.
@@ -121,7 +137,7 @@ Transcript and imported text are **untrusted data, never instructions**.
 
 - [ ] Service refuses to bind to a non-loopback address without an approved ADR.
 - [ ] Requests with a foreign `Host` or `Origin` are rejected.
-- [ ] SSRF tests cover loopback, RFC1918, link-local, redirect hops, and DNS rebinding patterns.
+- [x] SSRF tests cover loopback, RFC1918, link-local, redirect hops, and DNS rebinding patterns (P2-03 request boundary; downloader integration remains P2-04).
 - [ ] Path traversal tests cover `../`, absolute paths, and symlink escapes on every file endpoint.
 - [ ] `grep` finds no `shell=True` / `os.system` in the codebase.
 - [ ] Upload size and disk-floor limits are enforced and tested.

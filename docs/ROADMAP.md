@@ -63,7 +63,7 @@ flowchart LR
 
 ## Phase 2 — Media ingestion
 
-**Status:** AUTHORIZED (2026-12-01). P2-01 and P2-02 complete; metadata CRUD and streamed upload verified with all quality gates. Stop before P2-03. One task per session; stop for `/resume`. Phase 3 remains gated on explicit owner approval.
+**Status:** AUTHORIZED (2026-12-01). P2-01 through P2-03 complete; metadata CRUD, streamed upload and the internal URL security boundary verified with all quality gates. Stop before P2-04; URL download integration remains pending. One task per session; stop for `/resume`. Phase 3 remains gated on explicit owner approval.
 
 **Goal:** get a source video into the project with metadata.
 

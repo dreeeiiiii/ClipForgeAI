@@ -2,7 +2,7 @@
 
 `STATUS: ACTIVE` · `Last updated: 2026-12-01`
 
-Task backlog by phase. Phases 0 and 1 complete; P2-01 and P2-02 complete (27/128 tasks). Owner authorized Phase 2 on 2026-12-01. Stop and wait for `/resume` before P2-03.
+Task backlog by phase. Phases 0 and 1 complete; P2-01 through P2-03 complete (28/128 tasks). Owner authorized Phase 2 on 2026-12-01. Stop and wait for `/resume` before P2-04.
 
 **ID scheme:** `P<phase>-<nn>`. **Priority:** `H` critical path · `M` important · `L` nice-to-have.
 **Status:** `pending` · `in_progress` · `blocked` · `done`.
@@ -109,7 +109,7 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | --- | --- | --- | --- | --- | --- |
 | [x] | P2-01 | Project CRUD + soft delete (**done**) | H | P1-03 | Create/list/rename/delete works; purge requires confirmation |
 | [x] | P2-02 | Upload endpoint: streamed, size/type limits (**done**) | H | P1-14 | No whole-file buffering; `413` on oversize; magic-byte check |
-| [ ] | P2-03 | URL validation + SSRF protections (host allow-list, redirect re-check, rebinding defense) | H | P1-14 | Loopback/RFC1918/link-local/redirect tests pass |
+| [x] | P2-03 | URL validation + SSRF protections (host allow-list, redirect re-check, rebinding defense) (**done**) | H | P1-14 | Loopback/RFC1918/link-local/redirect tests pass |
 | [ ] | P2-04 | yt-dlp adapter + authorization notice | H | P2-03 | Authorized URL imports; malformed/forbidden URLs rejected with clear reasons |
 | [ ] | P2-05 | `ffprobe` metadata extraction | H | P2-02 | Duration, resolution, codec, fps, audio layout persisted |
 | [ ] | P2-06 | Audio extraction (normalized, ASR-ready) | H | P2-05 | Artifact written + hashed; cache key prevents re-extraction |
@@ -123,6 +123,8 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 **P2-01 complete (2026-12-01):** Existing Python/Node tools, Git metadata writes and gate script verified through approved execution outside the sandbox. Regenerated API types; full scripts/check.ps1 passed: dependency check, Ruff lint/format, mypy, 152 pytest tests, contract freshness, ESLint, tsc, 6 Vitest tests, production build and 2 Playwright tests. CRUD/soft delete, confirmation-gated metadata purge, active-job/lease guards, enqueue/delete serialization, FK integrity and source preservation verified. No disk deletion, dependency change or P2-02 work. Stop for owner /resume.
 
 **P2-02 complete (2026-12-01):** Raw-body upload streams through bounded writes to exclusive scratch files, with incremental SHA-256, configurable byte cap/disk floor, extension/MIME/container-signature checks, generated publication names and durable upload receipts. Migration 004 preserves existing projects. Failure/disconnect/cancellation cleanup, deletion during upload, no-overwrite publication, source junction rejection and metadata-only purge verified. Full scripts/check.ps1 passed: 190 backend, 6 Vitest and 2 Playwright tests, lint/format/types/contracts/build/dependency check. A real loopback chunked HTTP smoke uploaded a generated 64x64 MP4, verified stored SHA-256 and independent ffprobe, rejected chunked oversize with 413, confirmed scratch cleanup and source preservation through purge. No dependency/model changes; no processing jobs or upload UI. Stop for owner `/resume` before P2-03.
+
+**P2-03 complete (2026-12-01):** Implemented exact YouTube host/port validation, public-only DNS answer policy, direct numeric-address connection pinning with original TLS SNI/hostname and HTTP Host, per-hop redirect revalidation, bounded response streaming, byte caps and shared deadlines. No proxy/cookie/automatic-redirect path. 123 focused cases include hostile URLs/IPs, mixed DNS answers, same-host DNS rebinding, real local HTTP/TLS, certificate/hostname rejection, internal redirects and trickle timeout. Full scripts/check.ps1 passed: 313 backend, 6 Vitest and 2 Playwright tests, dependency check/lint/format/types/contracts/build. No external-network tests, new dependency, model/media changes or migration. Reusable internal boundary only; every yt-dlp/extractor/media request still needs protected integration in P2-04. Stop for owner `/resume` before P2-04.
 
 ## Phase 3 — Transcription
 
@@ -279,7 +281,7 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | --- | --- | --- |
 | P0 Documentation | 11 | **11** |
 | P1 Foundation | 14 | **14** |
-| P2 Ingestion | 10 | **2** |
+| P2 Ingestion | 10 | **3** |
 | P3 Transcription | 10 | 0 |
 | P4 AI intelligence | 14 | 0 |
 | P5 Rendering | 13 | 0 |
@@ -288,4 +290,4 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | P8 Reliability | 14 | 0 |
 | P9 Release | 8 | 0 |
 | Future | 8 | 0 |
-| **Total** | **128** | **27** |
+| **Total** | **128** | **28** |

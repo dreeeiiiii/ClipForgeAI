@@ -31,6 +31,8 @@ Unresolved technical and product questions. Each has an ID, impact, and the phas
 
 ## Operational questions
 
+**P2-04 integration requirement from P2-03:** the source URL request boundary is implemented and tested, but yt-dlp integration is not. Every extractor/page/manifest/segment/media request must use equivalent host/address/redirect validation and IP pinning. A preflight-only URL check is insufficient. Current allowed hosts are the five explicit YouTube entry hosts in [SECURITY](technical/SECURITY.md#p2-03-implemented-request-boundary); necessary CDN/provider host additions and downloader transport enforcement belong to P2-04. Native DNS work can outlive a caller timeout; one bounded resolver slot prevents accumulation while it finishes. No tools/models were installed for P2-03.
+
 **P2-01 environment blockers resolved (2026-12-01):** Approved execution outside the sandbox accesses the existing Python 3.11.9 venv, Node 22.23.1 and npm 10.9.8, permits a Git metadata write probe, and runs the reviewed gate script. No reinstall or policy/ACL changes. API types regenerated; all established gates passed (152 backend, 6 Vitest and 2 Playwright tests). Earlier runtime/Git/script restrictions were execution-context limitations. See [verification evidence](PROJECT_STATUS.md#p2-01-finalization-2026-12-01).
 
 **Q-12 implementation boundary:** approved P2-01 explicitly calls for soft delete and confirmation-gated purge. The checkpoint implements metadata purge only and preserves every disk file. Physical source deletion/disk reclamation is not authorized or implemented by this task; the broader cleanup UX question remains open.

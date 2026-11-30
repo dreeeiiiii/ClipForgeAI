@@ -18,6 +18,11 @@ class ErrorCode(StrEnum):
     UPLOAD_INVALID = "UPLOAD_INVALID"
     DISK_LOW = "DISK_LOW"
     UPLOAD_STORAGE_ERROR = "UPLOAD_STORAGE_ERROR"
+    INVALID_URL = "INVALID_URL"
+    SSRF_BLOCKED = "SSRF_BLOCKED"
+    URL_FETCH_FAILED = "URL_FETCH_FAILED"
+    URL_REDIRECT_LIMIT = "URL_REDIRECT_LIMIT"
+    URL_TOO_LARGE = "URL_TOO_LARGE"
 
 
 @dataclass(frozen=True)
@@ -31,6 +36,37 @@ class ErrorDefinition:
 
 ERRORS = MappingProxyType(
     {
+        ErrorCode.INVALID_URL: ErrorDefinition(
+            400,
+            "Validation",
+            "Source URL is malformed or unsupported.",
+            "Use an HTTP or HTTPS YouTube URL without credentials or custom ports.",
+        ),
+        ErrorCode.SSRF_BLOCKED: ErrorDefinition(
+            400,
+            "Validation",
+            "Source URL destination is not allowed.",
+            "Use an allowed YouTube host resolving only to public addresses.",
+        ),
+        ErrorCode.URL_FETCH_FAILED: ErrorDefinition(
+            503,
+            "Transient",
+            "Source URL could not be read safely.",
+            "Check connectivity and retry; DNS, TLS or upstream response validation failed.",
+            True,
+        ),
+        ErrorCode.URL_REDIRECT_LIMIT: ErrorDefinition(
+            400,
+            "Validation",
+            "Source URL exceeded the redirect limit.",
+            "Use a direct YouTube URL with at most five redirects.",
+        ),
+        ErrorCode.URL_TOO_LARGE: ErrorDefinition(
+            413,
+            "Validation",
+            "Source URL response exceeds the configured size limit.",
+            "Choose a smaller source or adjust MAX_UPLOAD_BYTES.",
+        ),
         ErrorCode.UPLOAD_TOO_LARGE: ErrorDefinition(
             413,
             "Validation",

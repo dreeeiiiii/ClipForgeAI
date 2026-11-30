@@ -61,6 +61,8 @@ P2-02 implements the upload form of `POST /api/v1/projects/{id}/sources?filename
 - Success returns **201 `UploadResponse`**: `id`, `project_id`, `kind: "upload"`, `original_ref` (client filename), workspace-relative `path`, `sha256`, `size_bytes`, `media_type`, `ingest_status: "uploaded"`, and UTC `created_at`. This is a durable upload receipt; it does not claim media inspection or enqueue processing. Source detail/list APIs remain later work.
 - Missing or soft-deleted projects return `404 PROJECT_NOT_FOUND`. Final publication checks the project again under the SQLite writer lock shared with deletion. Publication never replaces existing files; all source-write and metadata-only purge protections remain in force.
 
+P2-03 adds the internal source URL validation and pinned-request boundary documented in [SECURITY](SECURITY.md#p2-03-implemented-request-boundary). It adds **no URL-import HTTP endpoint** and does not accept JSON URL bodies at the upload route. URL import remains P2-04. Registered URL errors are generated for frontend types, ready for that integration; validation success is not a media-import result.
+
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/api/v1/projects` | List projects |

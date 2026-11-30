@@ -38,6 +38,8 @@ Defined in one module (`domain/errors/codes.py`), each with: class, default retr
 
 P2-02 adds `UPLOAD_TOO_LARGE` (413, Validation), `UPLOAD_INVALID` (400, Validation), `DISK_LOW` (503, Resource, retryable) and `UPLOAD_STORAGE_ERROR` (503, Resource, retryable). All use the same redacted envelope. A disconnected client has no response channel; its partial upload is cleaned. Signature acceptance is not a claim that the media is decodable.
 
+P2-03 adds `INVALID_URL`, `SSRF_BLOCKED` and `URL_REDIRECT_LIMIT` (400, Validation), `URL_TOO_LARGE` (413, Validation), and `URL_FETCH_FAILED` (503, Transient, retryable). The internal URL client raises `SourceUrlError` carrying only a registered code; the composition root maps it to the shared envelope. Raw URLs, DNS diagnostics and TLS errors are not reflected in the response. URL-import HTTP delivery remains P2-04; these codes do not imply that import is available yet.
+
 ## 3. Error object
 
 Same shape everywhere (API responses, job errors, UI toasts):
