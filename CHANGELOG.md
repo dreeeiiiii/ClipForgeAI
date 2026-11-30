@@ -5,9 +5,16 @@ All notable changes to the ClipForge AI project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 Version numbers are assigned starting at `0.1.0` with the first runnable build.
 
-**Phase 1: Project Foundation is complete and verified.** Media processing remains later-phase work; Phase 2 requires owner approval.
+**Phase 1 is complete and previously verified. Phase 2 authorized on 2026-12-01.** P2-01 is complete and verified; media ingestion is not yet implemented.
 
 ## [Unreleased]
+
+### Added and verified - Phase 2 (P2-01, 2026-12-01)
+
+- Project metadata create/list/detail/rename/soft delete with validated names, bounded cursor pagination and exact-ID-confirmed metadata purge. Purge requires prior soft deletion, preserves all disk files and does not reclaim disk space.
+- Pending-job/live-lease deletion guards, atomic enqueue/delete serialization and refusal to retry deleted projects. No new dependency or migration.
+- Regenerated API TypeScript types. Full quality gates passed: dependency check, Ruff lint/format, mypy, 152 backend tests, generated-type freshness, ESLint, TypeScript, 6 Vitest tests, production build and 2 Playwright E2E tests.
+- Resolved prior runtime/Git/script access blockers through approved execution using existing tools; no reinstalls, model downloads or source-media changes. Local checkpoint authorized; no remote push. P2-02 has not begun; stop for owner `/resume`.
 
 ### Phase 1 finalization audit (2026-11-26)
 

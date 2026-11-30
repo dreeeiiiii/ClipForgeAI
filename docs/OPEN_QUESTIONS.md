@@ -1,6 +1,6 @@
 # Open Questions
 
-`STATUS: ACTIVE` · `Last updated: 2026-11-26`
+`STATUS: ACTIVE` · `Last updated: 2026-12-01`
 
 Unresolved technical and product questions. Each has an ID, impact, and the phase where it must be resolved. Closed questions move to the bottom with their resolution.
 
@@ -30,6 +30,10 @@ Unresolved technical and product questions. Each has an ID, impact, and the phas
 | **Q-12** | Should project deletion be soft-only in the MVP (with a separate purge action)? | Data safety | `OPEN` — proposed in [DATABASE](technical/DATABASE.md) as soft delete |
 
 ## Operational questions
+
+**P2-01 environment blockers resolved (2026-12-01):** Approved execution outside the sandbox accesses the existing Python 3.11.9 venv, Node 22.23.1 and npm 10.9.8, permits a Git metadata write probe, and runs the reviewed gate script. No reinstall or policy/ACL changes. API types regenerated; all established gates passed (152 backend, 6 Vitest and 2 Playwright tests). Earlier runtime/Git/script restrictions were execution-context limitations. See [verification evidence](PROJECT_STATUS.md#p2-01-finalization-2026-12-01).
+
+**Q-12 implementation boundary:** approved P2-01 explicitly calls for soft delete and confirmation-gated purge. The checkpoint implements metadata purge only and preserves every disk file. Physical source deletion/disk reclamation is not authorized or implemented by this task; the broader cleanup UX question remains open.
 
 | ID | Question | Impact | Status |
 | --- | --- | --- | --- |

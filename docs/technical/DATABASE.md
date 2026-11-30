@@ -231,6 +231,8 @@ PRAGMA temp_store=MEMORY;
 
 ## 5. Repository layer
 
+P2-01 adds `ProjectRepository`, implemented by `SqliteProjectRepository`, and a project service wired at the composition root. It uses existing foundation columns; no schema migration. New IDs combine a fixed-width epoch-nanosecond prefix and UUID for sortable, collision-resistant IDs. Short writes use `BEGIN IMMEDIATE` and bounded locked-database retry. Soft deletion preserves metadata; confirmed purge deletes dependent artifact/event/job rows before the project, transactionally, and never touches disk files. Deletion refuses nonterminal jobs/live leases; enqueue checks the project is not deleted in the same writer transaction, preventing deletion/enqueue races. P2-01 API contracts, SQLite integration tests and generated contracts pass the full quality gates; see [PROJECT_STATUS](../PROJECT_STATUS.md).
+
 ```python
 class ProjectRepository(Protocol):
     def create(...) -> Project: ...

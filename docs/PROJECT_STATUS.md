@@ -1,25 +1,39 @@
 # Project Status
 
-`Last updated: 2026-11-26` - **Updated by: Phase 1 finalization audit**
+`Last updated: 2026-12-01` - **Updated by: P2-01 finalization**
 
 ## Current state
 
 | Field | Value |
 | --- | --- |
-| **Phase** | **Phase 1 - Project Foundation COMPLETE** |
-| **Milestone** | M1: Runnable foundation with real hardware diagnostics; exit criteria verified |
-| **Progress** | Phases 0 and 1 complete; 25 of 128 tasks done (19.5%); all 14 Phase 1 tasks done |
-| **Runnable software** | FastAPI-served frontend, database, worker skeleton, diagnostics/resources, durable SSE |
+| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 complete** |
+| **Milestone** | M1 verified; P2-01 project CRUD and soft delete verified |
+| **Progress** | Phases 0 and 1 complete; 26 of 128 tasks done (20.3%); P2-01 counted done |
+| **Runnable software** | Phase 1 foundation and project metadata API verified with existing runtimes |
 | **Repository** | Local checkpoints on main; no remote push |
-| **Next phase entry** | **STOPPED at Phase 1. Phase 2 requires explicit owner approval.** |
+| **Next phase entry** | Phase 2 authorized; one task/session, stop for `/resume`; Phase 3 not authorized |
 
-## Next task (after approval only)
+## Next task
 
-**P2-01 - Project CRUD and soft delete.** No Phase 2 implementation has begun.
+**P2-01 complete. Stop for owner `/resume` before P2-02.** No upload or ingestion work has begun.
+
+## P2-01 finalization (2026-12-01)
+
+### Resume access recheck
+
+The earlier blockers were execution-context restrictions, not broken tool installations. Approved execution outside the sandbox verified the existing Python 3.11.9 backend venv, Node 22.23.1 and npm 10.9.8. A unique Git metadata create/remove probe passed, and the reviewed `scripts/check.ps1` executed without changing script policy or ACLs. No tools were reinstalled, dependencies changed or models downloaded.
+
+- Regenerated `frontend/src/lib/generated.ts` from Pydantic, resolving the only failure in the initial gate run (151 passed, one stale-types failure).
+- **PASS: `scripts/check.ps1`**: pip dependency check, Ruff lint/format (66 files), strict mypy (39 source files), **152 pytest tests**, generated-type freshness, ESLint, TypeScript, **6 Vitest tests**, production build and **2 Playwright E2E tests** using installed Edge.
+- API contracts verify create/list/detail/rename, validation, bounded pagination, restart persistence, hidden-by-default soft deletion and exact-ID-confirmed purge. Integration tests verify pending-job/live-lease guards, atomic enqueue/delete serialization, refusal to retry deleted projects, dependent-row cleanup, foreign-key integrity and source preservation.
+- Purge removes database metadata only, requires prior soft deletion and exact ID confirmation, and never deletes disk files or reclaims disk space. Settings writes, ingestion and project UI remain later tasks.
+- Existing P2-01 implementation and uncommitted work were preserved. Only generated contracts needed updating to pass the gates; no implementation recreation, migration or dependency change was needed.
+- Runtime, script-execution and Git-access blockers are resolved through approved execution in this session. Local commit is authorized; no remote push. P2-02 has not begun.
 
 ## Owner decisions recorded
 
 - Phase 0 approved; Phase 1 explicitly authorized on 2026-11-26.
+- Phase 1 completion approved and Phase 2 explicitly authorized on 2026-12-01; exactly one task per session with local commit and `/resume` checkpoint.
 - ADR-010 approved: one heavy stage at a time, CPU-first, live memory gating; numeric thresholds/model choices remain benchmark-dependent.
 - Facebook and YouTube metadata generation remain in the MVP; automatic posting/scheduling remain excluded (Q-09 closed).
 - Hardware diagnostics implemented early. Existing models preserved; no model downloads/deletions.

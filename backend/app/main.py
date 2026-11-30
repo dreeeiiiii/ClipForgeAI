@@ -17,14 +17,18 @@ from starlette.responses import JSONResponse, Response, StreamingResponse
 
 from app.adapters.diagnostics import WindowsResourceMonitor
 from app.adapters.events import SqliteEventStore
+from app.adapters.projects import SqliteProjectRepository
 from app.adapters.snapshots import SqliteSnapshotStore
 from app.adapters.workspace import Workspace
 from app.api.errors import error_response
 from app.api.events import stream_events
+from app.api.projects import project_router
 from app.api.static import SpaStaticFiles
 from app.config import REPOSITORY_ROOT, Settings
 from app.database import create_database, verify_database
 from app.domain.errors.codes import ErrorCode
+from app.domain.projects import ProjectConflict, ProjectNotFound
+from app.modules.projects.service import ProjectService
 from app.modules.system.models import Diagnostics, ResourceSnapshot
 from app.modules.system.service import SystemService
 from app.ports.events import EventStore
@@ -36,6 +40,7 @@ class Services:
     database: Engine
     system: SystemService
     events: EventStore
+    projects: ProjectService
 
 
 class HealthResponse(BaseModel):
@@ -54,6 +59,7 @@ def create_app(
         settings=config,
         database=engine,
         events=SqliteEventStore(engine),
+        projects=ProjectService(SqliteProjectRepository(engine)),
         system=SystemService(
             WindowsResourceMonitor(config), SqliteSnapshotStore(engine)
         ),
@@ -78,6 +84,23 @@ def create_app(
 
     def get_services() -> Services:
         return services
+
+    app.include_router(project_router(lambda: services.projects))
+
+    @app.exception_handler(ProjectNotFound)
+    async def project_not_found(
+        request: Request, error: ProjectNotFound
+    ) -> JSONResponse:
+        return error_response(ErrorCode.PROJECT_NOT_FOUND)
+
+    @app.exception_handler(ProjectConflict)
+    async def project_conflict(
+        request: Request, error: ProjectConflict
+    ) -> JSONResponse:
+        return error_response(
+            ErrorCode.PROJECT_CONFLICT,
+            detail=[{"message": str(error)}],
+        )
 
     @app.middleware("http")
     async def local_requests(

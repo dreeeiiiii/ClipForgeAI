@@ -10,6 +10,7 @@ from sqlalchemy import Connection, Engine, RowMapping, text
 from sqlalchemy.exc import OperationalError
 
 from app.domain.jobs import ACTIVE, Job, JobStatus, validate_transition
+from app.domain.projects import ProjectNotFound
 
 T = TypeVar("T")
 
@@ -67,6 +68,12 @@ class SqliteJobStore:
         now = time.time()
 
         def operation(connection: Connection) -> Job:
+            project = connection.execute(
+                text("SELECT id FROM projects WHERE id=:id AND deleted_at IS NULL"),
+                {"id": project_id},
+            ).first()
+            if project is None:
+                raise ProjectNotFound(project_id)
             queued = connection.execute(
                 text("SELECT COUNT(*) FROM jobs WHERE status='queued'")
             ).scalar_one()
@@ -157,6 +164,15 @@ class SqliteJobStore:
         def operation(connection: Connection) -> Job:
             job = self._get(connection, job_id)
             validate_transition(job.status, target)
+            if (
+                target == JobStatus.QUEUED
+                and connection.execute(
+                    text("SELECT id FROM projects WHERE id=:id AND deleted_at IS NULL"),
+                    {"id": job.project_id},
+                ).first()
+                is None
+            ):
+                raise ProjectNotFound(job.project_id)
             if job.status in ACTIVE and (
                 worker_id != job.worker_id
                 or job.lease_expires_at is None

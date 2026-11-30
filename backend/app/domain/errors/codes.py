@@ -8,6 +8,8 @@ class ErrorCode(StrEnum):
     INVALID_ORIGIN = "INVALID_ORIGIN"
     VALIDATION_ERROR = "VALIDATION_ERROR"
     NOT_FOUND = "NOT_FOUND"
+    PROJECT_NOT_FOUND = "PROJECT_NOT_FOUND"
+    PROJECT_CONFLICT = "PROJECT_CONFLICT"
     METHOD_NOT_ALLOWED = "METHOD_NOT_ALLOWED"
     MEMORY_UNAVAILABLE = "MEMORY_UNAVAILABLE"
     FRONTEND_NOT_BUILT = "FRONTEND_NOT_BUILT"
@@ -45,6 +47,18 @@ ERRORS = MappingProxyType(
         ),
         ErrorCode.NOT_FOUND: ErrorDefinition(
             404, "NotFound", "Resource not found.", "Check the resource address."
+        ),
+        ErrorCode.PROJECT_NOT_FOUND: ErrorDefinition(
+            404,
+            "NotFound",
+            "Project not found.",
+            "Check the project ID; deleted projects require include_deleted=true.",
+        ),
+        ErrorCode.PROJECT_CONFLICT: ErrorDefinition(
+            409,
+            "Validation",
+            "Project deletion was refused.",
+            "Finish or cancel jobs, soft delete first, and confirm purge with the project ID.",
         ),
         ErrorCode.METHOD_NOT_ALLOWED: ErrorDefinition(
             405, "Validation", "Method not allowed.", "Use a supported HTTP method."

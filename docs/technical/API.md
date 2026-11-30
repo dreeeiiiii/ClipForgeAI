@@ -40,6 +40,17 @@ P1-03 implements `GET /api/v1/health` returning `{ "status": "ok", "database": "
 | GET | `/api/v1/system/ollama/models` | Installed models, sizes, default flags (**never downloads**) |
 
 ### Projects and sources
+
+P2-01 implemented and verified (2026-12-01; API contracts and full quality gates pass):
+
+- `POST /projects` accepts only `{name}` (1–200 characters, trimmed, no control characters), returns `201 ProjectResponse`. `PATCH /projects/{id}` accepts the same shape for rename. Unknown fields, including settings/path writes, are rejected with 422. Names are display data, never file paths. Project containers are created lazily by storage consumers, not by metadata creation.
+- `ProjectResponse`: `id`, `name`, `status`, `settings`, `created_at`, `updated_at`, `deleted_at`; times are UTC ISO-8601. New projects have status `new`, empty settings and null `deleted_at`.
+- `GET /projects?limit=50&cursor=...&include_deleted=false` returns `{items,next_cursor}`; limit 1–100, ascending generated project ID order. Cursor is the opaque last ID returned, bounded/validated; null ends pagination. Default list/detail hide deleted records; `include_deleted=true` explicitly exposes them for inspection/recovery. No restore endpoint in this task.
+- `DELETE /projects/{id}` returns 204 and sets `deleted_at` without touching files; repeated soft deletion is idempotent. Missing/hidden detail or rename returns `404 PROJECT_NOT_FOUND`.
+- `DELETE /projects/{id}?purge=true&confirmation={id}` permanently removes **database metadata only**, including terminal jobs/events/artifact rows. Requires an already soft-deleted project and exact ID confirmation; otherwise `409 PROJECT_CONFLICT`. All disk files remain, including sources; this action does not reclaim disk space. Physical retention/cleanup remains separate work.
+- Both delete modes refuse nonterminal project jobs or live leases with `409 PROJECT_CONFLICT`. Enqueue refuses deleted/missing projects atomically. SQLite locked writes retry at most three attempts (50/100 ms delay after the configured SQLite busy timeout); no automatic HTTP/action retry. These short metadata operations are synchronous, not media background jobs. No job/progress/cancel/retry endpoints are introduced here.
+- Project DTOs and error codes are generated for TypeScript; generated-type freshness and frontend gates pass. Source/import endpoints below remain planned.
+
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/api/v1/projects` | List projects |

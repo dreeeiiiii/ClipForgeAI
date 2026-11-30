@@ -1,6 +1,6 @@
 # Roadmap
 
-`STATUS: APPROVED` · `Last updated: 2026-11-26`
+`STATUS: APPROVED` · `Last updated: 2026-12-01`
 
 **Authority for:** phase order, entry/exit criteria, and milestone priorities.
 Tasks live in [TASKS.md](TASKS.md); live status in [PROJECT_STATUS.md](PROJECT_STATUS.md).
@@ -45,9 +45,9 @@ flowchart LR
 
 **Goal:** runnable skeleton with health checks and hardware awareness.
 
-**Status:** COMPLETE (2026-11-26); all 14 tasks and exit verification passed. Phase 2 remains unapproved.
+**Status:** COMPLETE (2026-11-26); all 14 tasks and exit verification passed. Phase 2 authorized on 2026-12-01.
 
-**Finalization recheck:** acceptance evidence, task totals and process cleanup reconfirmed; the short closed-port diagnostic timeout is resolved as a verification-probe outcome. See [PROJECT_STATUS](PROJECT_STATUS.md) and the acceptance audit in [TASKS](TASKS.md). No Phase 2 entry is authorized.
+**Finalization recheck:** acceptance evidence, task totals and process cleanup reconfirmed; the short closed-port diagnostic timeout is resolved as a verification-probe outcome. See [PROJECT_STATUS](PROJECT_STATUS.md) and the acceptance audit in [TASKS](TASKS.md). The owner subsequently authorized Phase 2.
 
 - Initialize repository, `.gitignore`, `.env.example`, pinned deps.
 - Backend skeleton: FastAPI app, config, DI composition root, health endpoint.
@@ -62,6 +62,8 @@ flowchart LR
 **Exit criteria:** VERIFIED: API/worker startup, real diagnostics in the browser, 128 backend / 6 Vitest / 2 Playwright tests, all quality gates and clean-source setup. `start.ps1` uses the verified supervisor; no Vite process is needed for normal use.
 
 ## Phase 2 — Media ingestion
+
+**Status:** AUTHORIZED (2026-12-01). P2-01 complete; API types and all quality gates verified with existing runtimes. P2-02 has not begun. One task per session; stop for `/resume`. Phase 3 remains gated on explicit owner approval.
 
 **Goal:** get a source video into the project with metadata.
 

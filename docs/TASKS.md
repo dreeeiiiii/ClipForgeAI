@@ -1,8 +1,8 @@
 # Tasks
 
-`STATUS: ACTIVE` · `Last updated: 2026-11-26`
+`STATUS: ACTIVE` · `Last updated: 2026-12-01`
 
-Task backlog by phase. Phases 0 and 1 complete (25/128 tasks). Phase 1 exit verified (including automated E2E); STOP before Phase 2 owner approval.
+Task backlog by phase. Phases 0 and 1 complete; P2-01 complete (26/128 tasks). Owner authorized Phase 2 on 2026-12-01. Stop and wait for `/resume` before P2-02.
 
 **ID scheme:** `P<phase>-<nn>`. **Priority:** `H` critical path · `M` important · `L` nice-to-have.
 **Status:** `pending` · `in_progress` · `blocked` · `done`.
@@ -99,7 +99,7 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 
 **Final automated E2E verification (2026-11-26):** expanded `scripts/check.ps1` passed in the working repository and clean source with npm ci: 128 backend tests, 6 Vitest tests, 2 Playwright tests using installed Edge, all lint/type/format/contract/build gates. Test server stopped.
 
-**Phase 1 exit VERIFIED (2026-11-26):** final clean-source and working-repository gates passed (128 backend / 6 frontend tests). Real supervisor/HTTP/SSE, Vite origin controls, Edge browser render/visual inspection and clean shutdown passed. No Phase 2 work authorized or started.
+**Phase 1 exit VERIFIED (2026-11-26):** final clean-source and working-repository gates passed (128 backend / 6 frontend tests). Real supervisor/HTTP/SSE, Vite origin controls, Edge browser render/visual inspection and clean shutdown passed. Phase 2 subsequently authorized on 2026-12-01.
 
 **Phase 1 exit:** `start.ps1` boots the app, diagnostics show real detected values, all gates pass.
 
@@ -107,7 +107,7 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 
 | Done | ID | Task | Pri | Deps | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |
-| [ ] | P2-01 | Project CRUD + soft delete | H | P1-03 | Create/list/rename/delete works; purge requires confirmation |
+| [x] | P2-01 | Project CRUD + soft delete (**done**) | H | P1-03 | Create/list/rename/delete works; purge requires confirmation |
 | [ ] | P2-02 | Upload endpoint: streamed, size/type limits | H | P1-14 | No whole-file buffering; `413` on oversize; magic-byte check |
 | [ ] | P2-03 | URL validation + SSRF protections (host allow-list, redirect re-check, rebinding defense) | H | P1-14 | Loopback/RFC1918/link-local/redirect tests pass |
 | [ ] | P2-04 | yt-dlp adapter + authorization notice | H | P2-03 | Authorized URL imports; malformed/forbidden URLs rejected with clear reasons |
@@ -119,6 +119,8 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | [ ] | P2-10 | Hostile media tests (traversal, oversized, malformed) | H | P2-02 | All rejected safely; no partial files left |
 
 **Phase 2 exit:** both import paths yield a project with metadata, audio, proxy; security tests pass.
+
+**P2-01 complete (2026-12-01):** Existing Python/Node tools, Git metadata writes and gate script verified through approved execution outside the sandbox. Regenerated API types; full scripts/check.ps1 passed: dependency check, Ruff lint/format, mypy, 152 pytest tests, contract freshness, ESLint, tsc, 6 Vitest tests, production build and 2 Playwright tests. CRUD/soft delete, confirmation-gated metadata purge, active-job/lease guards, enqueue/delete serialization, FK integrity and source preservation verified. No disk deletion, dependency change or P2-02 work. Stop for owner /resume.
 
 ## Phase 3 — Transcription
 
@@ -275,7 +277,7 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | --- | --- | --- |
 | P0 Documentation | 11 | **11** |
 | P1 Foundation | 14 | **14** |
-| P2 Ingestion | 10 | 0 |
+| P2 Ingestion | 10 | **1** |
 | P3 Transcription | 10 | 0 |
 | P4 AI intelligence | 14 | 0 |
 | P5 Rendering | 13 | 0 |
@@ -284,4 +286,4 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | P8 Reliability | 14 | 0 |
 | P9 Release | 8 | 0 |
 | Future | 8 | 0 |
-| **Total** | **128** | **25** |
+| **Total** | **128** | **26** |
