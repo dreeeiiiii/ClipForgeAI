@@ -7,7 +7,7 @@ Related: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) · [USER_FLOWS.md](USER_FLOWS.md) 
 
 ---
 
-P1-09 implements the foundation dashboard, diagnostics report and live status bar. The resource bar stays fixed at the viewport bottom on long pages. Resource snapshots poll every 5 seconds while visible; diagnostics refresh on request. Settings and media workflows remain planned.
+P1-09 implements the foundation dashboard, diagnostics report and live status bar. The resource bar stays fixed at the viewport bottom on long pages. Resource snapshots poll every 5 seconds while visible; diagnostics refresh on request. Settings and media workflows remain planned. P2-09 implements the New Project page (page inventory #2) at `/projects/new`: both source paths (acknowledged YouTube URL and local upload) with the authorization notice beside the submission controls and inline field validation; clip settings are collected session-only because no settings-write API exists yet (Q-25). Processing, gallery, editor, export and settings pages remain planned.
 
 ## 1. Direction
 

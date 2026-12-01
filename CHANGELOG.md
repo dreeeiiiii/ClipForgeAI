@@ -5,9 +5,16 @@ All notable changes to the ClipForge AI project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 Version numbers are assigned starting at `0.1.0` with the first runnable build.
 
-**Phase 1 is complete and previously verified. Phase 2 authorized on 2026-12-01.** P2-01 through P2-08 are complete and verified; source acquisition, explicit read-only metadata inspection, cached audio extraction, cached 480p preview proxy and the read-only artifact registry with retention classes are implemented. Live YouTube availability is unverified; ingestion UI and later processing remain future work.
+**Phase 1 is complete and previously verified. Phase 2 authorized on 2026-12-01.** P2-01 through P2-09 are complete and verified; source acquisition, explicit read-only metadata inspection, cached audio extraction, cached 480p preview proxy, the read-only artifact registry with retention classes and the New Project ingestion UI are implemented. Live YouTube availability is unverified; hostile-media suites and later processing remain future work.
 
 ## [Unreleased]
+
+### Added and verified - Phase 2 (P2-09, 2026-12-01)
+
+- New Project page at `/projects/new` (sidebar entry + dashboard CTA) with both source paths: acknowledged YouTube URL import (authorization notice beside the controls, mandatory acknowledgement, current notice version) and local file upload (extension allow-list, extension-derived Content-Type, raw-body POST with `?filename=`).
+- API client extended with `createProject`, `importAuthorization`, `submitYoutubeImport`, `uploadSource`, `job status/cancel`; `ApiError` now carries `code`, `hint`, `retryable`, `detail` and `trace_id` for inline rendering. Server 422 detail locations and transport error codes map to field-level alerts; unmapped failures show a code/message/hint panel. Failed source submission after project creation retries only the source.
+- Client-side validation for name, HTTPS YouTube URL, file type/emptiness, duration (30–90 s default 60) and clip count (1–10 default 4) plus language/AI-profile/export-profile selects. Settings are collected but not persisted (no settings-write API); recorded as Q-25.
+- Full scripts/check.ps1 passed: 548 backend, 41 frontend and 5 browser tests, lint/format/types/contracts/build/dependency checks. Playwright exercises both paths end-to-end against the live API (real MP4 upload → 201; acknowledged YouTube URL → 202 queued) and inline validation on empty submit. No backend change, migration, dependency or model download. Stop before P2-10.
 
 ### Added and verified - Phase 2 (P2-08, 2026-12-01)
 

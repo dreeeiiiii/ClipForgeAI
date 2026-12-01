@@ -49,6 +49,8 @@ flowchart TD
 
 Settings are persisted as project defaults so re-runs don't require re-entry.
 
+**P2-09 boundary (2026-12-01):** steps 1–3 and the Start action are implemented — both source paths submit through the New Project page with inline validation, authorization notice and acknowledgement. Step 4 settings are collected and validated in the UI but **not persisted** (no settings-write API exists; session display only) and Start does not yet create a processing job — acquisition confirmation replaces it until the pipeline orchestrator lands. See Q-25.
+
 ## 3. Processing flow
 
 ```mermaid

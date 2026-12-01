@@ -1,21 +1,31 @@
 # Project Status
 
-`Last updated: 2026-12-01` - **Updated by: P2-08 finalization**
+`Last updated: 2026-12-01` - **Updated by: P2-09 finalization**
 
 ## Current state
 
 | Field | Value |
 | --- | --- |
-| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 through P2-08 complete** |
-| **Milestone** | M1 verified; CRUD/acquisition, source inspection, normalized audio, 480p preview proxy and artifact registry/retention classes verified |
-| **Progress** | Phases 0 and 1 complete; 33 of 128 tasks done (25.8%); P2-01 through P2-08 counted done |
-| **Runnable software** | Foundation, acquisition, queued source inspection, cached audio extraction, cached preview proxy and read-only artifact registry verified; YouTube live availability remains unverified |
+| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 through P2-09 complete** |
+| **Milestone** | M1 verified; CRUD/acquisition, inspection, audio, preview proxy, artifact registry and the New Project ingestion UI verified |
+| **Progress** | Phases 0 and 1 complete; 34 of 128 tasks done (26.6%); P2-01 through P2-09 counted done |
+| **Runnable software** | Foundation, acquisition (upload + YouTube URL via UI), queued source inspection, cached audio extraction, cached preview proxy and artifact registry verified; YouTube live availability remains unverified |
 | **Repository** | Local checkpoints on main; no remote push |
 | **Next phase entry** | Phase 2 authorized for continuous P2-07→P2-10; Phase 3 not authorized |
 
 ## Next task
 
-**P2-08 complete. Continuous owner authorization covers P2-09 (ingestion UI: New Project page).** Acquisition, inspection, audio extraction, preview proxy and the artifact registry/retention classifier are implemented; full ingestion UI (P2-09), hostile media tests (P2-10) and the processing pipeline orchestrator remain later tasks.
+**P2-09 complete. Continuous owner authorization covers P2-10 (hostile media tests).** Acquisition, inspection, audio extraction, preview proxy, artifact registry and the New Project ingestion UI are implemented; hostile media tests (P2-10) and the processing pipeline orchestrator remain later tasks.
+
+## P2-09 finalization (2026-12-01)
+
+- Verified the existing toolchain without dependency installation, tool reinstall, model download or package change. The clean starting checkpoint was `502834c`. **No backend change**; this task is frontend-only.
+- Added the New Project page at `/projects/new` (UI_UX page inventory #2) with a sidebar entry and dashboard quick action. Both source paths are reachable: YouTube URL (authorization notice rendered beside the submission controls, mandatory acknowledgement checkbox, current notice version from `GET /source-import/authorization` with generated-constant fallback) and local upload (extension allow-list `.mp4/.mov/.avi/.mkv/.webm`, explicit extension-derived `Content-Type`, raw-body POST with `?filename=`).
+- Extended the API client: `ApiError` now carries `code`, `hint`, `retryable`, `detail` and `trace_id` from the error envelope; added `createProject`, `importAuthorization`, `submitYoutubeImport`, `uploadSource`, `jobStatus` and `cancelJob`. `src/lib/api.ts` remains the only module calling `fetch`.
+- Inline validation: pure validators for name (1–200, no control characters), HTTPS YouTube URL, file type/emptiness, duration (30–90 s, default 60) and clip count (1–10, default 4), plus language/AI-profile/export-profile selects. Server 422 `detail` locations (`body.name`, `body.url`, `body.authorized`, `body.notice_version`, `query.filename`) and transport codes (`INVALID_URL`, `SSRF_BLOCKED`, `UPLOAD_INVALID`, `UPLOAD_TOO_LARGE`, `SOURCE_FORMAT_UNSUPPORTED`) map to field-level `role="alert"` messages; unmapped failures render a code/message/hint alert panel. If project creation succeeds but source submission fails, retry resubmits only the source.
+- **Settings are not persisted.** `POST /projects` accepts only `{name}`; the page collects and validates clip settings but stores nothing (session display on the success panel only). Recorded as **Q-25** in OPEN_QUESTIONS — not silently decided.
+- **PASS: scripts/check.ps1**: dependency check, Ruff lint/format, strict mypy (89 source files), **548 pytest tests**, generated-type freshness, ESLint, TypeScript, **41 Vitest tests**, production build and **5 Playwright tests**. Playwright covers both paths end-to-end against the live API: empty-submit inline errors on both source types, a real 16-byte `ftyp` MP4 upload → 201 success panel, and an acknowledged `youtu.be` submission → 202 queued import job.
+- No migration, dependency, model download or remote push. Source media and purge safeguards untouched. Hostile media tests (P2-10) are next; Phase 2 exit verification follows P2-10.
 
 ## P2-08 finalization (2026-12-01)
 

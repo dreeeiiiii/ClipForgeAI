@@ -7,7 +7,7 @@ Related: [JOB_QUEUE.md](JOB_QUEUE.md) · [SECURITY.md](SECURITY.md) · [ERROR_HA
 
 ---
 
-Phase 1 exit review: implemented errors share `ErrorEnvelope`, generated for TypeScript, with trace ID/hint and redacted unexpected exceptions. SSE cursor is an integer in 0..2^63-1. Unknown API/assets never serve SPA HTML. Future endpoints in the inventory remain planned.
+Phase 1 exit review: implemented errors share `ErrorEnvelope`, generated for TypeScript, with trace ID/hint and redacted unexpected exceptions. SSE cursor is an integer in 0..2^63-1. Unknown API/assets never serve SPA HTML. Future endpoints in the inventory remain planned. P2-09 wires the New Project ingestion UI to `POST /projects`, `POST /projects/{id}/sources` (both forms), `GET /source-import/authorization` and job status/cancel; the frontend `ApiError` surfaces `code`/`hint`/`detail` for inline field errors.
 
 ## 1. Conventions
 

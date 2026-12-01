@@ -48,6 +48,7 @@ Unresolved technical and product questions. Each has an ID, impact, and the phas
 | **Q-16** | How should the app behave when free RAM is consistently below the reserve (e.g. always ~0.7 GB with a browser open)? | Usability | `OPEN` — options: refuse, warn-and-proceed with lower reserve, or guide the user |
 | **Q-17** | Is CPU temperature reliably measurable on this laptop? Benchmark B12 depends on it. | Benchmark completeness | `OPEN` |
 | **Q-18** | Should model downloads be initiated from the UI (with confirmation) or stay a documented manual step? | Onboarding friction vs safety | `OPEN` — spec currently says manual + never automatic |
+| **Q-25** | New Project settings: `POST /projects` accepts only `{name}`, so clip settings (duration/clip count/language/AI profile/export profile) cannot be persisted as project defaults. What bounds and write API should they use? | Settings UX vs pipeline contract | `OPEN` — P2-09 collects and validates them session-only; `PROPOSED` bounds: duration 30–90 s (EDL example), clip count 1–10; persistence needs a settings-write API owned by a later task |
 
 ## Technical unknowns (no decision yet, just risk)
 

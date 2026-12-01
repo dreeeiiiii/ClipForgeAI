@@ -17,4 +17,16 @@ describe("foundation layout", () => {
     expect(html).toContain("Reading hardware");
     expect(html).not.toContain("Your local editing workspace");
   });
+  it("routes to the new project page", () => {
+    const html = renderToStaticMarkup(<StaticRouter location="/projects/new"><Providers><App /></Providers></StaticRouter>);
+    expect(html).toContain("New project");
+    expect(html).toContain("Project name");
+    expect(html).toContain("Create project");
+    expect(html).not.toContain("Your local editing workspace");
+  });
+  it("offers the new project entry point from the dashboard", () => {
+    const html = renderToStaticMarkup(<StaticRouter location="/"><Providers><App /></Providers></StaticRouter>);
+    expect(html).toContain('href="/projects/new"');
+    expect(html).toContain("Start a project");
+  });
 });
