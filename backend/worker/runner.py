@@ -154,9 +154,13 @@ class Worker:
 def main() -> None:
     from app.adapters.audio import SqliteAudioStore
     from app.adapters.ffmpeg_audio import FfmpegAudioExtractor
+    from app.adapters.ffmpeg_proxy import FfmpegProxyGenerator
+    from app.adapters.proxy import SqliteProxyStore
     from app.domain.audio import AUDIO_EXTRACTION
+    from app.domain.proxy import PROXY_GENERATION
 
     from worker.audio_extraction import AudioExtractionHandler
+    from worker.proxy_generation import ProxyGenerationHandler
 
     settings = Settings()
     logging.basicConfig(level=settings.log_level)
@@ -179,6 +183,18 @@ def main() -> None:
                         workspace,
                         SqliteAudioStore(store),
                         settings.audio_timeout_seconds,
+                        settings.ffmpeg_threads,
+                        settings.disk_floor_bytes,
+                    ),
+                ),
+                PROXY_GENERATION: ProxyGenerationHandler(
+                    store,
+                    SqliteSourceInspectionStore(store),
+                    FfmpegProxyGenerator(
+                        workspace,
+                        SqliteProxyStore(store, settings.preview_height),
+                        settings.preview_height,
+                        settings.proxy_timeout_seconds,
                         settings.ffmpeg_threads,
                         settings.disk_floor_bytes,
                     ),

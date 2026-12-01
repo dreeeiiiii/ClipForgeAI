@@ -22,6 +22,7 @@ from app.modules.ingest.models import (
     UploadResponse,
     YoutubeImportRequest,
 )
+from app.modules.ingest.proxy_models import ProxyArtifact, ProxyJobResponse
 from app.modules.projects.models import ProjectName, ProjectPage, ProjectResponse
 from app.modules.system.models import Diagnostics, ResourceSnapshot
 
@@ -75,6 +76,8 @@ def generate() -> str:
         HealthResponse,
         AudioArtifact,
         AudioJobResponse,
+        ProxyArtifact,
+        ProxyJobResponse,
         Diagnostics,
         ResourceSnapshot,
         ErrorEnvelope,

@@ -2,7 +2,7 @@
 
 `STATUS: ACTIVE` · `Last updated: 2026-12-01`
 
-Task backlog by phase. Phases 0 and 1 complete; P2-01 through P2-06 complete (31/128 tasks). Owner authorized Phase 2 on 2026-12-01. Stop and wait for `/resume` before P2-07.
+Task backlog by phase. Phases 0 and 1 complete; P2-01 through P2-07 complete (32/128 tasks). Owner authorized Phase 2 on 2026-12-01; continuous execution of P2-07 through P2-10 authorized on 2026-12-01.
 
 **ID scheme:** `P<phase>-<nn>`. **Priority:** `H` critical path · `M` important · `L` nice-to-have.
 **Status:** `pending` · `in_progress` · `blocked` · `done`.
@@ -113,7 +113,7 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | [x] | P2-04 | yt-dlp adapter + authorization notice (**done**) | H | P2-03 | Authorized URL imports; malformed/forbidden URLs rejected with clear reasons |
 | [x] | P2-05 | `ffprobe` metadata extraction (**done**) | H | P2-02 | Duration, resolution, codec, fps, audio layout persisted |
 | [x] | P2-06 | Audio extraction (normalized, ASR-ready) (**done**) | H | P2-05 | Artifact written + hashed; cache key prevents re-extraction |
-| [ ] | P2-07 | 480p preview proxy generation | M | P2-05 | Proxy plays; used for editor scrubbing |
+| [x] | P2-07 | 480p preview proxy generation (**done**) | M | P2-05 | Proxy plays; used for editor scrubbing |
 | [ ] | P2-08 | Source artifact registry + retention classes | M | P1-14 | Sources protected; derived marked regenerable |
 | [ ] | P2-09 | Ingestion UI: New Project page (URL/upload + settings) | H | P2-01 | Both paths reachable; validation errors shown inline |
 | [ ] | P2-10 | Hostile media tests (traversal, oversized, malformed) | H | P2-02 | All rejected safely; no partial files left |
@@ -131,6 +131,8 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 **P2-05 complete (2026-12-01):** Added explicit queued source inspection and source-detail APIs, an isolated/bounded/cancellable FFprobe adapter, and migration 006 for persisted duration, dimensions, video codec, average FPS and versioned audio layout/codec/sample-rate/channel metadata with hash/probe provenance. Uses existing FFprobe/FFmpeg; no new dependency. Real generated MP4 (audio/silent) and Matroska tests verify metadata and source preservation. API → queue → worker → FFprobe → persistence/restart, cancellation/reaping, output/time limits, path/junction rejection, duplicate admission, lease/hash guards, migration/FK integrity and metadata-only purge are verified. Full scripts/check.ps1 passed: 399 backend, 6 Vitest and 2 Playwright tests plus dependency/lint/format/type/contract/build gates. Unknown FPS/layout stays null; metadata inspection is not full-file decoding. Acquisition remains separate; no audio/proxy stage or P2-06 work. Stop for owner `/resume`.
 
 **P2-06 complete (2026-12-01):** Added explicit audio job submission and artifact metadata APIs, the sequential worker handler and bounded/cancellable FFmpeg extraction. The versioned profile produces normalized mono 16 kHz signed 16-bit PCM WAV. Artifacts are validated, SHA-256 hashed and registered with source/profile/stream cache keys; valid cache hits skip FFmpeg and missing/damaged/obsolete entries regenerate to unique derived paths. Migration 007 preserves existing artifacts and adds indexed input keys/metadata. Publication/checkpointing rechecks source, project, cancellation and live ownership atomically. Real generated audio, silence, loudness measurement, cache/restart, queue races, rejected-publication cleanup, child reaping, path/junction safeguards, migration preservation and metadata-only purge pass. Full scripts/check.ps1 passed: **433 backend, 6 Vitest and 2 Playwright tests**, plus dependency/lint/format/type/contract/build gates. Source media, purge safeguards and existing models are preserved. No dependencies, downloads, remote push, proxy work or P2-07 implementation. Stop for owner `/resume`.
+
+**P2-07 complete (2026-12-01):** Added explicit preview-proxy job submission and artifact metadata APIs, the sequential worker handler and bounded/cancellable FFmpeg encode with FFprobe output validation. The versioned profile encodes even-dimension 480p-class MP4 (short side 480, long side capped by `PREVIEW_HEIGHT`, no upscaling, rotation-aware display dimensions) with CPU `libx264` ultrafast/CRF 28, `yuv420p`, `+faststart` and optional AAC audio. Artifacts are validated (video stream, exact dimensions, duration tolerance), SHA-256 hashed and registered with `kind='preview'` under source/profile cache keys; valid cache hits skip FFmpeg and damaged/obsolete entries regenerate to unique derived paths. No migration was needed; migration 007's `cache_key`/`metadata_json` columns are reused. Job status/cancel endpoints extended to `generate_proxy`. Real generated MP4 (landscape/portrait/small), playability decode, dimension/no-upscale, cache/restart/purge, queue races, rejected-publication cleanup, child reaping, path/junction safeguards and metadata-only purge pass. Full scripts/check.ps1 passed: **479 backend, 6 Vitest and 2 Playwright tests**, plus dependency/lint/format/type/contract/build gates. Source media and purge safeguards are preserved. No dependencies, downloads or remote push. Editor scrubbing consumption remains later work. Continuous owner authorization covers P2-08 next.
 
 ## Phase 3 — Transcription
 
@@ -287,7 +289,7 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | --- | --- | --- |
 | P0 Documentation | 11 | **11** |
 | P1 Foundation | 14 | **14** |
-| P2 Ingestion | 10 | **6** |
+| P2 Ingestion | 10 | **7** |
 | P3 Transcription | 10 | 0 |
 | P4 AI intelligence | 14 | 0 |
 | P5 Rendering | 13 | 0 |
@@ -296,4 +298,4 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | P8 Reliability | 14 | 0 |
 | P9 Release | 8 | 0 |
 | Future | 8 | 0 |
-| **Total** | **128** | **31** |
+| **Total** | **128** | **32** |

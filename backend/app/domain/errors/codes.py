@@ -42,6 +42,10 @@ class ErrorCode(StrEnum):
     AUDIO_EXTRACTION_FAILED = "AUDIO_EXTRACTION_FAILED"
     AUDIO_EXTRACTION_TIMEOUT = "AUDIO_EXTRACTION_TIMEOUT"
     AUDIO_ARTIFACT_NOT_FOUND = "AUDIO_ARTIFACT_NOT_FOUND"
+    PROXY_NOT_READY = "PROXY_NOT_READY"
+    PROXY_GENERATION_FAILED = "PROXY_GENERATION_FAILED"
+    PROXY_GENERATION_TIMEOUT = "PROXY_GENERATION_TIMEOUT"
+    PROXY_ARTIFACT_NOT_FOUND = "PROXY_ARTIFACT_NOT_FOUND"
 
 
 @dataclass(frozen=True)
@@ -92,6 +96,32 @@ ERRORS = MappingProxyType(
             "NotFound",
             "No verified audio artifact is registered for this source.",
             "Submit audio extraction to generate or repair the derived artifact.",
+        ),
+        ErrorCode.PROXY_NOT_READY: ErrorDefinition(
+            409,
+            "Validation",
+            "Source inspection is required for preview proxy generation.",
+            "Complete source inspection, then submit proxy generation.",
+        ),
+        ErrorCode.PROXY_GENERATION_FAILED: ErrorDefinition(
+            503,
+            "Transient",
+            "Preview proxy generation or validation failed.",
+            "Check source integrity and workspace access, then retry.",
+            True,
+        ),
+        ErrorCode.PROXY_GENERATION_TIMEOUT: ErrorDefinition(
+            503,
+            "Resource",
+            "Preview proxy generation exceeded its deadline.",
+            "Try a smaller source or adjust PROXY_TIMEOUT_SECONDS.",
+            True,
+        ),
+        ErrorCode.PROXY_ARTIFACT_NOT_FOUND: ErrorDefinition(
+            404,
+            "NotFound",
+            "No verified preview proxy is registered for this source.",
+            "Submit proxy generation to generate or repair the derived artifact.",
         ),
         ErrorCode.SOURCE_NOT_FOUND: ErrorDefinition(
             404,

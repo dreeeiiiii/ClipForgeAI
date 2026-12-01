@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     audio_timeout_seconds: int = Field(
         1800, ge=1, le=7200, alias="AUDIO_TIMEOUT_SECONDS"
     )
+    proxy_timeout_seconds: int = Field(
+        1800, ge=1, le=7200, alias="PROXY_TIMEOUT_SECONDS"
+    )
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = Field(
         "INFO", alias="LOG_LEVEL"
     )

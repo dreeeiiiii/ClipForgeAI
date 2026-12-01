@@ -22,6 +22,7 @@ from app.adapters.imports import SqliteImportQueue
 from app.adapters.jobs import SqliteJobStore
 from app.adapters.media import SqliteSourceInspectionStore
 from app.adapters.projects import SqliteProjectRepository
+from app.adapters.proxy import SqliteProxyStore
 from app.adapters.snapshots import SqliteSnapshotStore
 from app.adapters.source_urls import PinnedSourceTransport, SystemSourceResolver
 from app.adapters.uploads import DiskUploadStore
@@ -32,6 +33,7 @@ from app.api.events import stream_events
 from app.api.imports import import_router
 from app.api.media import media_router
 from app.api.projects import project_router
+from app.api.proxy import proxy_router
 from app.api.static import SpaStaticFiles
 from app.api.uploads import upload_router
 from app.config import REPOSITORY_ROOT, Settings
@@ -44,6 +46,7 @@ from app.domain.uploads import UploadError
 from app.modules.ingest.audio import AudioService
 from app.modules.ingest.imports import YoutubeImportService
 from app.modules.ingest.media import SourceInspectionService
+from app.modules.ingest.proxy import ProxyService
 from app.modules.ingest.service import UploadService
 from app.modules.ingest.source_urls import SourceUrlClient
 from app.modules.projects.service import ProjectService
@@ -64,6 +67,7 @@ class Services:
     imports: YoutubeImportService
     media: SourceInspectionService
     audio: AudioService
+    proxy: ProxyService
 
 
 class HealthResponse(BaseModel):
@@ -83,6 +87,12 @@ def create_app(
         database=engine,
         audio=AudioService(
             SqliteAudioStore(SqliteJobStore(engine, config.max_queued_jobs))
+        ),
+        proxy=ProxyService(
+            SqliteProxyStore(
+                SqliteJobStore(engine, config.max_queued_jobs), config.preview_height
+            ),
+            config.preview_height,
         ),
         events=SqliteEventStore(engine),
         projects=ProjectService(SqliteProjectRepository(engine)),
@@ -134,6 +144,7 @@ def create_app(
     app.include_router(import_router(lambda: services.imports))
     app.include_router(media_router(lambda: services.media))
     app.include_router(audio_router(lambda: services.audio))
+    app.include_router(proxy_router(lambda: services.proxy))
 
     @app.exception_handler(MediaError)
     async def media_error(request: Request, error: MediaError) -> JSONResponse:

@@ -1,21 +1,31 @@
 # Project Status
 
-`Last updated: 2026-12-01` - **Updated by: P2-06 finalization**
+`Last updated: 2026-12-01` - **Updated by: P2-07 finalization**
 
 ## Current state
 
 | Field | Value |
 | --- | --- |
-| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 through P2-06 complete** |
-| **Milestone** | M1 verified; CRUD/acquisition, source inspection and normalized audio extraction verified |
-| **Progress** | Phases 0 and 1 complete; 31 of 128 tasks done (24.2%); P2-01 through P2-06 counted done |
-| **Runnable software** | Foundation, acquisition, queued source inspection and cached audio extraction verified; YouTube live availability remains unverified |
+| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 through P2-07 complete** |
+| **Milestone** | M1 verified; CRUD/acquisition, source inspection, normalized audio and 480p preview proxy verified |
+| **Progress** | Phases 0 and 1 complete; 32 of 128 tasks done (25.0%); P2-01 through P2-07 counted done |
+| **Runnable software** | Foundation, acquisition, queued source inspection, cached audio extraction and cached preview proxy verified; YouTube live availability remains unverified |
 | **Repository** | Local checkpoints on main; no remote push |
-| **Next phase entry** | Phase 2 authorized; one task/session, stop for `/resume`; Phase 3 not authorized |
+| **Next phase entry** | Phase 2 authorized for continuous P2-07→P2-10; Phase 3 not authorized |
 
 ## Next task
 
-**P2-06 complete. Stop for owner `/resume` before P2-07 (480p preview proxy).** Acquisition, explicit queued FFprobe inspection and normalized audio extraction are implemented; proxy creation, full ingestion UI and the processing pipeline remain later tasks.
+**P2-07 complete. Continuous owner authorization covers P2-08 (source artifact registry + retention classes).** Acquisition, inspection, audio extraction and preview proxy are implemented; artifact retention, full ingestion UI (P2-09), hostile media tests (P2-10) and the processing pipeline orchestrator remain later tasks.
+
+## P2-07 finalization (2026-12-01)
+
+- Verified the existing toolchain without dependency installation, tool reinstall, model download or package change. The clean starting checkpoint was `ecf0d19`.
+- Added `POST /api/v1/sources/{id}/proxy` (202 queued) and `GET /api/v1/sources/{id}/proxy` (typed registered artifact metadata), shared job status/cancel support for `generate_proxy` and a sequential worker handler. Completed inspection with matching source hash is required; callers cannot supply paths/options/filters. Pending duplicates share one bounded-queue job.
+- The versioned profile computes even output dimensions from rotation-aware inspected display dimensions without upscaling: shorter side targets 480, longer side capped by `PREVIEW_HEIGHT` (default 854), aspect preserved. CPU `libx264` ultrafast/CRF 28, `yuv420p`, `+faststart`, optional first audio as AAC, stripped metadata/chapters. These are approved encoder defaults, not benchmarks.
+- Source hash/size checks bracket generation and cache validation. A source/profile key, registered metadata, confined derived path, full file hash/size, exact expected dimensions and probed duration within 1000 ms of the source are required for reuse. A valid hit never invokes FFmpeg. Damaged/missing/obsolete cache regenerates to a new unique derived file without overwriting earlier media.
+- The isolated CPU child uses configured thread caps, fixed argv, no shell/network protocols, bounded probing/allocations/stderr, whole-operation timeout and disk/output limits (output sanity-bound at twice the source size plus slack). Failure/cancellation reaps the child and removes only this invocation's partial/unregistered output. **No migration was required**; migration 007's `cache_key`/`metadata_json` columns are reused with `kind='preview'` and `stage='generate_proxy'`. Registration, `proxy_ready` event and numeric stage-2 checkpoint serialize with cancellation and deletion under live-owner/source guards.
+- **PASS: scripts/check.ps1**: dependency check, Ruff lint/format (143 files), strict mypy (82 source files), **479 pytest tests**, generated-type freshness, ESLint, TypeScript, **6 Vitest tests**, production build and **2 Playwright tests**. The 46 added focused tests cover real encode/playability decode, landscape/portrait/small dimensions and no-upscale, cache reuse/repair, restart/purge, bounded concurrent admission, publication lease/cancel/hash guards, cleanup, child limits/reaping, unsafe paths/junctions and config/cache-key/dimension units.
+- Existing installations require **no new migration** for P2-07. Sources, models and metadata-only purge safeguards are preserved. Long-media encode speed and proxy visual quality remain unbenchmarked. Editor scrubbing consumption, source-artifact registry/retention, ingestion UI and hostile-media suites remain later tasks. No automatic pipeline chaining, remote push or P2-08 implementation in this checkpoint. Continuous owner authorization covers P2-08 next.
 
 ## P2-06 finalization (2026-12-01)
 
@@ -89,6 +99,7 @@ The earlier blockers were execution-context restrictions, not broken tool instal
 
 - Phase 0 approved; Phase 1 explicitly authorized on 2026-11-26.
 - Phase 1 completion approved and Phase 2 explicitly authorized on 2026-12-01; exactly one task per session with local commit and `/resume` checkpoint.
+- Continuous execution of P2-07 through P2-10 authorized on 2026-12-01: implement, test, verify, document and commit each task individually without stopping between tasks; perform Phase 2 exit verification; no remote push, model downloads, source deletion or Phase 3 start.
 - ADR-010 approved: one heavy stage at a time, CPU-first, live memory gating; numeric thresholds/model choices remain benchmark-dependent.
 - Facebook and YouTube metadata generation remain in the MVP; automatic posting/scheduling remain excluded (Q-09 closed).
 - Hardware diagnostics implemented early. Existing models preserved; no model downloads/deletions.
@@ -147,7 +158,7 @@ These are detected observations/capability checks, **not pipeline performance be
 
 ## Known limits and pending decisions
 
-- Raw upload and standalone guarded public direct-stream YouTube acquisition are implemented; live provider availability is unverified. Read-only source metadata inspection is available as an explicit queued step. Transcription, AI selection, audio/proxy/rendering and editor workflows remain later work. The worker has acquisition/inspection handlers but no full-pipeline orchestrator and never fabricates completion.
+- Raw upload and standalone guarded public direct-stream YouTube acquisition are implemented; live provider availability is unverified. Read-only source metadata inspection, normalized audio extraction and 480p preview proxy generation are available as explicit queued steps. Transcription, AI selection, rendering and editor workflows remain later work. The worker has acquisition/inspection/audio/proxy handlers but no full-pipeline orchestrator and never fabricates completion.
 - Stage memory estimates, model choices, encoder settings and pipeline performance remain unbenchmarked. Hardware encoders remain present-but-unverified.
 - Page-file capacity and current shared-GPU usage are unknown (null), distinct from commit limit and shared capacity. Integrated classification uses the detected adapter model; unknown adapters remain unclassified.
 - Starlette TestClient emits an httpx deprecation warning; npm notes ESLint 9 is unsupported upstream. Current pinned combinations pass gates; follow-ups are in OPEN_QUESTIONS.

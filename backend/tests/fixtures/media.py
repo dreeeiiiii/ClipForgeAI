@@ -11,6 +11,7 @@ def generate_video(
     audio: bool = True,
     silent_audio: bool = False,
     duration: float = 0.4,
+    size: str = "64x48",
 ) -> Path:
     executable = shutil.which("ffmpeg")
     assert executable is not None, (
@@ -27,7 +28,7 @@ def generate_video(
         "-f",
         "lavfi",
         "-i",
-        "color=c=blue:s=64x48:r=30000/1001",
+        f"color=c=blue:s={size}:r=30000/1001",
     ]
     if audio:
         argv += [
