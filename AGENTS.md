@@ -2,7 +2,7 @@
 
 **Read this file before any development work.** It applies to every AI coding session in this repository.
 
-Current project state: **Phases 0 and 1 complete; owner explicitly authorized Phase 2 on 2026-12-01.** P2-01 through P2-06 are complete and verified; stop for owner `/resume` before P2-07. Complete exactly one task per session, commit locally, then stop for `/resume`. Phase 3 requires explicit owner approval. See docs/PROJECT_STATUS.md for verified functionality and limitations.
+Current project state: \*\*Phases 0 and 1 complete; owner explicitly authorized Phase 2 on 20 requires explicit owner approval. See docs/PROJECT_STATUS.md for verified functionality and limitations.
 
 ---
 
@@ -47,26 +47,26 @@ Current project state: **Phases 0 and 1 complete; owner explicitly authorized Ph
 
 ## Quality gates (must pass before a task is `done`)
 
-| Backend | Frontend |
-| --- | --- |
-| `ruff check .` · `ruff format .` | `npm run lint` |
-| `mypy backend/app` | `npm run typecheck` |
-| `pytest` | `npm test` |
+| Backend                          | Frontend            |
+| -------------------------------- | ------------------- |
+| `ruff check .` · `ruff format .` | `npm run lint`      |
+| `mypy backend/app`               | `npm run typecheck` |
+| `pytest`                         | `npm test`          |
 
 Full definition of done: [`docs/development/DEFINITION_OF_DONE.md`](docs/development/DEFINITION_OF_DONE.md).
 
 ## Where to find detail
 
-| Topic | Document |
-| --- | --- |
-| Index of all docs | [`docs/INDEX.md`](docs/INDEX.md) |
-| Scope / what's excluded | [`docs/MVP_SCOPE.md`](docs/MVP_SCOPE.md) |
-| Architecture & modules | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
-| Pipeline stages | [`docs/technical/PROCESSING_PIPELINE.md`](docs/technical/PROCESSING_PIPELINE.md) |
-| Memory & hardware | [`docs/technical/RESOURCE_MANAGEMENT.md`](docs/technical/RESOURCE_MANAGEMENT.md) |
-| EDL contract | [`docs/technical/EDL_SPECIFICATION.md`](docs/technical/EDL_SPECIFICATION.md) |
-| AI / Ollama | [`docs/technical/AI_ENGINE.md`](docs/technical/AI_ENGINE.md) |
-| Security rules | [`docs/technical/SECURITY.md`](docs/technical/SECURITY.md) |
-| Coding standards | [`docs/development/CODING_STANDARDS.md`](docs/development/CODING_STANDARDS.md) |
-| Setup (Windows) | [`docs/development/SETUP.md`](docs/development/SETUP.md) |
-| Roadmap & phases | [`docs/ROADMAP.md`](docs/ROADMAP.md) |
+| Topic                   | Document                                                                         |
+| ----------------------- | -------------------------------------------------------------------------------- |
+| Index of all docs       | [`docs/INDEX.md`](docs/INDEX.md)                                                 |
+| Scope / what's excluded | [`docs/MVP_SCOPE.md`](docs/MVP_SCOPE.md)                                         |
+| Architecture & modules  | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)                                   |
+| Pipeline stages         | [`docs/technical/PROCESSING_PIPELINE.md`](docs/technical/PROCESSING_PIPELINE.md) |
+| Memory & hardware       | [`docs/technical/RESOURCE_MANAGEMENT.md`](docs/technical/RESOURCE_MANAGEMENT.md) |
+| EDL contract            | [`docs/technical/EDL_SPECIFICATION.md`](docs/technical/EDL_SPECIFICATION.md)     |
+| AI / Ollama             | [`docs/technical/AI_ENGINE.md`](docs/technical/AI_ENGINE.md)                     |
+| Security rules          | [`docs/technical/SECURITY.md`](docs/technical/SECURITY.md)                       |
+| Coding standards        | [`docs/development/CODING_STANDARDS.md`](docs/development/CODING_STANDARDS.md)   |
+| Setup (Windows)         | [`docs/development/SETUP.md`](docs/development/SETUP.md)                         |
+| Roadmap & phases        | [`docs/ROADMAP.md`](docs/ROADMAP.md)                                             |
