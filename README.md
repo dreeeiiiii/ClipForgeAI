@@ -2,16 +2,15 @@
 
 A **local-first AI video editing application** that turns long-form video (podcasts, interviews, lectures) into publication-ready vertical short clips — using **Ollama** for editorial intelligence and **FFmpeg** for all media work, entirely on your own machine.
 
-> ## Project status: Phase 2 - Acquisition, metadata and audio extraction verified
+> ## Project status: Phase 2 complete; Phase 3 authorized but not started
 >
 > **The foundation is runnable and verified.** FastAPI serves the frontend, diagnostics,
 > database-backed health and SSE alongside a single worker. Project CRUD and streamed
 > upload APIs and guarded queued YouTube acquisition are verified with controlled responses.
 > Public direct combined streams are supported; live YouTube availability is unverified.
-> Read-only FFprobe metadata inspection is available as an explicit queued API step.
-> Normalized mono 16 kHz WAV extraction is an explicit queued step with verified caching.
-> Proxy processing and the full ingestion UI remain later work.
-> Phase 2 is authorized. No pipeline performance benchmarks exist.
+> Read-only FFprobe inspection, normalized mono 16 kHz audio, 480p proxy generation,
+> artifact registry and both New Project import paths are available as explicit steps.
+> Hostile-media and complete Phase 2 quality gates pass. No pipeline performance benchmarks exist.
 >
 > - Current status: [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md)
 > - Task backlog: [`docs/TASKS.md`](docs/TASKS.md)

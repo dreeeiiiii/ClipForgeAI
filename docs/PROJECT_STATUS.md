@@ -1,21 +1,28 @@
 # Project Status
 
-`Last updated: 2026-12-01` - **Updated by: P2-09 finalization**
+`Last updated: 2026-12-01` - **Updated by: P2-10 / Phase 2 finalization**
 
 ## Current state
 
 | Field | Value |
 | --- | --- |
-| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 through P2-09 complete** |
-| **Milestone** | M1 verified; CRUD/acquisition, inspection, audio, preview proxy, artifact registry and the New Project ingestion UI verified |
-| **Progress** | Phases 0 and 1 complete; 34 of 128 tasks done (26.6%); P2-01 through P2-09 counted done |
-| **Runnable software** | Foundation, acquisition (upload + YouTube URL via UI), queued source inspection, cached audio extraction, cached preview proxy and artifact registry verified; YouTube live availability remains unverified |
+| **Phase** | **Phase 2 - Media Ingestion COMPLETE; Phase 3 authorized but not started** |
+| **Milestone** | M1 and Phase 2 exit verified: CRUD, both acquisition paths, inspection, audio, preview proxy, registry, ingestion UI and hostile-media controls |
+| **Progress** | Phases 0, 1 and 2 complete; 35 of 128 tasks done (27.3%); P2-01 through P2-10 counted done |
+| **Runnable software** | Foundation and explicit queued ingestion stages verified for upload and controlled YouTube sources; live YouTube availability remains unverified |
 | **Repository** | Local checkpoints on main; no remote push |
-| **Next phase entry** | Phase 2 authorized for continuous P2-07→P2-10; Phase 3 not authorized |
+| **Next phase entry** | Phase 3 authorized on 2026-12-01; begin P3-01 only on owner `/resume`; Phase 4 not authorized |
 
 ## Next task
 
-**P2-09 complete. Continuous owner authorization covers P2-10 (hostile media tests).** Acquisition, inspection, audio extraction, preview proxy, artifact registry and the New Project ingestion UI are implemented; hostile media tests (P2-10) and the processing pipeline orchestrator remain later tasks.
+**Phase 2 complete. Stop before P3-01 and wait for owner `/resume`.** The processing stages remain explicit queued operations; no automatic orchestration or transcription has started.
+
+## P2-10 and Phase 2 finalization (2026-12-01)
+
+- Added hostile-media coverage for traversal and drive-style upload names, Windows ADS rejection, and signature-valid malformed MP4s. Generated source names prevent filename path selection; rejected inputs leave no partial source, derived artifact, scratch file or database source row. Malformed containers preserved as source receipts fail bounded inspection and cannot advance to audio/proxy work; source bytes remain unchanged.
+- Reverified existing defenses for extension/MIME/signature mismatch, empty/truncated containers, declared/chunked oversize bodies, forged lengths, disk-floor refusal, path/UNC/ADS/device names, junctions/hard links, SSRF/redirect/rebinding, fixed FFmpeg argv, cancellation cleanup, foreign Host/Origin and import authorization acknowledgement. Application/worker scan found no `shell=True` or `os.system`.
+- **PASS: 189 security tests. PASS: `scripts/check.ps1`** with dependency check, Ruff lint/format (155 files), strict mypy (89 source files), **553 pytest tests**, generated-type freshness, ESLint, TypeScript, **41 Vitest tests**, production build and **5 Playwright tests**.
+- Phase 2 exit is verified by guarded upload and controlled YouTube acquisition plus source-kind-independent metadata, normalized-audio and proxy stages. These are explicit jobs rather than an automatic pipeline. Live YouTube provider availability, long-media performance and proxy/audio quality on representative owner media remain unverified. No dependencies, migrations, models, source files or purge safeguards changed. Phase 3 is authorized but not started; Phase 4 remains gated.
 
 ## P2-09 finalization (2026-12-01)
 

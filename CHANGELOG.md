@@ -5,9 +5,15 @@ All notable changes to the ClipForge AI project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 Version numbers are assigned starting at `0.1.0` with the first runnable build.
 
-**Phase 1 is complete and previously verified. Phase 2 authorized on 2026-12-01.** P2-01 through P2-09 are complete and verified; source acquisition, explicit read-only metadata inspection, cached audio extraction, cached 480p preview proxy, the read-only artifact registry with retention classes and the New Project ingestion UI are implemented. Live YouTube availability is unverified; hostile-media suites and later processing remain future work.
+**Phases 0–2 are complete and verified. Phase 3 was authorized on 2026-12-01 but has not started.** Source acquisition, explicit read-only metadata inspection, cached audio extraction, cached 480p preview proxy, artifact registry, New Project UI and hostile-media controls are implemented. Live YouTube availability remains unverified.
 
 ## [Unreleased]
+
+### Added and verified - Phase 2 (P2-10 and phase exit, 2026-12-01)
+
+- Hostile-media tests for traversal/drive-style upload names, Windows ADS rejection and signature-valid malformed MP4 input. Generated source paths remain confined; rejected/malformed media leave no partial or downstream audio/proxy artifact and preserve source bytes.
+- Completed the Phase 2 security checklist for implemented boundaries. Existing coverage verifies oversize/chunked/forged-length uploads, disk floor, signatures, junction/hard-link paths, SSRF/rebinding, fixed child argv, Host/Origin and import authorization.
+- Full exit gates passed: 189 security tests; 553 backend, 41 frontend and 5 Playwright tests; dependency/lint/format/type/generated-contract/build checks. No dependency, migration or model changes. Phase 3 not started.
 
 ### Added and verified - Phase 2 (P2-09, 2026-12-01)
 

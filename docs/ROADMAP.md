@@ -63,7 +63,7 @@ flowchart LR
 
 ## Phase 2 — Media ingestion
 
-**Status:** AUTHORIZED (2026-12-01). P2-01 through P2-05 complete; CRUD/acquisition and explicit queued FFprobe metadata inspection verified with all quality gates. Live YouTube provider availability remains unverified. Stop before P2-06. One task per session; stop for `/resume`. Phase 3 remains gated on explicit owner approval.
+**Status:** COMPLETE (2026-12-01). P2-01 through P2-10 and the full exit gates passed: guarded upload and controlled YouTube acquisition, explicit metadata/audio/proxy stages, artifact registry, ingestion UI and hostile-media coverage. Live YouTube provider availability remains unverified. Phase 3 is authorized but begins only on owner `/resume`; Phase 4 remains gated.
 
 **Goal:** get a source video into the project with metadata.
 

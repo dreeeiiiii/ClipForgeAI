@@ -2,7 +2,7 @@
 
 `STATUS: ACTIVE` · `Last updated: 2026-12-01`
 
-Task backlog by phase. Phases 0 and 1 complete; P2-01 through P2-09 complete (34/128 tasks). Owner authorized Phase 2 on 2026-12-01; continuous execution of P2-07 through P2-10 authorized on 2026-12-01.
+Task backlog by phase. Phases 0, 1 and 2 complete; P2-01 through P2-10 complete (35/128 tasks). Owner authorized Phase 2 on 2026-12-01 and authorized Phase 3 on 2026-12-01; Phase 4 remains gated.
 
 **ID scheme:** `P<phase>-<nn>`. **Priority:** `H` critical path · `M` important · `L` nice-to-have.
 **Status:** `pending` · `in_progress` · `blocked` · `done`.
@@ -116,7 +116,7 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | [x] | P2-07 | 480p preview proxy generation (**done**) | M | P2-05 | Proxy plays; used for editor scrubbing |
 | [x] | P2-08 | Source artifact registry + retention classes (**done**) | M | P1-14 | Sources protected; derived marked regenerable |
 | [x] | P2-09 | Ingestion UI: New Project page (URL/upload + settings) (**done**) | H | P2-01 | Both paths reachable; validation errors shown inline |
-| [ ] | P2-10 | Hostile media tests (traversal, oversized, malformed) | H | P2-02 | All rejected safely; no partial files left |
+| [x] | P2-10 | Hostile media tests (traversal, oversized, malformed) (**done**) | H | P2-02 | All rejected safely; no partial files left |
 
 **Phase 2 exit:** both import paths yield a project with metadata, audio, proxy; security tests pass.
 
@@ -137,6 +137,8 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 **P2-08 complete (2026-12-01):** Added a pure path-based retention classifier (`RetentionClass`, `retention_class()`), a read-only `GET /api/v1/projects/{id}/artifacts` registry (sources always `protected`, artifacts classified at read time, per-class totals, effective `ARTIFACT_TTL_DAYS`), a startup `verify_registered_artifacts` check that logs missing/invalid/junctioned artifacts without deleting anything, and `ARTIFACT_TTL_DAYS=30` as a configurable default (Q-13 recorded as PROPOSED, not closed). Classification mirrors `Workspace` rules: any `sources` component is protected, `tmp/` scratch, `logs/` logs, `derived/`+`artifacts/` regenerable, `clips/` user output; hostile/unknown paths return `None` and are never deletable. No migration (path-derived classes cannot drift), no pruning (P8-05), no deletion of any kind. Full scripts/check.ps1 passed: **548 backend, 6 Vitest and 2 Playwright tests**, plus dependency/lint/format/type/contract/build gates. Unit/contract/integration/security tests cover classification matrices, hostile paths, junction refusal, registry persistence across restart, TTL reporting, purge-row-vs-file behavior and startup verification. Source media and metadata-only purge safeguards preserved. No dependencies, downloads or remote push. Ingestion UI (P2-09) is next.
 
 **P2-09 complete (2026-12-01):** Added the New Project page at `/projects/new` (sidebar entry + dashboard CTA) with both source paths: raw YouTube URL submission (server-served/generated authorization notice beside the controls, mandatory `authorized` acknowledgement, canonical notice version) and local file upload (extension allow-list, explicit MIME derived from the extension, raw-body POST via the API client). Client-side validators cover name (1–200, no control characters), HTTPS YouTube URL, file type/emptiness and clip settings (duration 30–90 s default 60, clip count 1–10 default 4, language auto/en/fil, AI profile, export profile); server 422 `detail` locations and transport error codes map to inline field errors, unmapped errors render as a code/message/hint alert. The API client now carries `code`/`hint`/`retryable`/`detail`/`trace_id` on `ApiError` and exposes create-project, notice, import, upload, job status/cancel calls. If project creation succeeds but source submission fails, retry resubmits only the source. Settings are collected and validated but **not persisted** (no settings-write API exists); recorded as Q-25, with session-only display on the success panel. Full scripts/check.ps1 passed: **548 backend, 41 Vitest and 5 Playwright tests**, plus dependency/lint/format/type/contract/build gates. Playwright verifies both paths end-to-end against the live API (real 16-byte ftyp MP4 upload → 201; acknowledged YouTube URL → 202 queued job) and inline validation on empty submit. No backend change, migration, dependency or model download. Hostile media tests (P2-10) are next.
+
+**P2-10 and Phase 2 exit complete (2026-12-01):** Added hostile-media integration coverage proving traversal and Windows drive-style upload names can only become generated source paths, ADS names are rejected without partials, and signature-valid malformed MP4 input fails FFprobe and cannot enqueue audio/proxy artifacts. Existing tests cover MIME/signature mismatches, empty/truncated inputs, declared and chunked oversize bodies, forged lengths, disk-floor refusal, source/derived path confinement, junction/hard-link refusal, SSRF/rebinding, fixed list-form FFmpeg commands, cancellation cleanup, foreign Host/Origin rejection and the visible import authorization notice. Application/worker scan found no `shell=True` or `os.system`. The full security suite passed **189 tests**. Full `scripts/check.ps1` passed: **553 backend tests, 41 Vitest tests and 5 Playwright tests**, plus dependency/lint/format/type/generated-contract/build gates. Phase 2 exit is verified from the guarded upload and controlled YouTube acquisition tests plus source-kind-independent inspection/audio/proxy flows. Processing remains explicit queued steps; live YouTube availability, long-media performance and automatic orchestration remain unverified. No dependency, migration, model download, source mutation, remote push or Phase 3 implementation.
 
 ## Phase 3 — Transcription
 
@@ -293,7 +295,7 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | --- | --- | --- |
 | P0 Documentation | 11 | **11** |
 | P1 Foundation | 14 | **14** |
-| P2 Ingestion | 10 | **7** |
+| P2 Ingestion | 10 | **10** |
 | P3 Transcription | 10 | 0 |
 | P4 AI intelligence | 14 | 0 |
 | P5 Rendering | 13 | 0 |
@@ -302,4 +304,4 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 | P8 Reliability | 14 | 0 |
 | P9 Release | 8 | 0 |
 | Future | 8 | 0 |
-| **Total** | **128** | **32** |
+| **Total** | **128** | **35** |

@@ -29,7 +29,7 @@ This is a local application, not a public service — but "local" does not mean 
 | T14 | Worker crashes | Orphaned processes, half-written files |
 | T15 | Copyright / permissions | Importing content the user may not use |
 
-Phase 1 verification covers loopback host/origin/header controls, bounded SSE cursor and redacted errors, plus Windows workspace traversal/junction/hard-link defenses. Vite development proxy rewrites Host and only its own matching loopback browser origin; foreign origins are preserved for API rejection. Production API allow-lists are unchanged. Later media threats remain unimplemented until their owning phases.
+Phase 1 verification covers loopback host/origin/header controls, bounded SSE cursor and redacted errors, plus Windows workspace traversal/junction/hard-link defenses. Vite development proxy rewrites Host and only its own matching loopback browser origin; foreign origins are preserved for API rejection. Production API allow-lists are unchanged. P2-10 closes the Phase 2 hostile-media boundary as described below; transcript, AI and caption threats remain with their later owning phases.
 
 ## 2. Network exposure
 
@@ -149,15 +149,21 @@ Transcript and imported text are **untrusted data, never instructions**.
 
 ## 12. Acceptance criteria
 
-- [ ] Service refuses to bind to a non-loopback address without an approved ADR.
-- [ ] Requests with a foreign `Host` or `Origin` are rejected.
+- [x] Service refuses to bind to a non-loopback address without an approved ADR (typed settings reject `0.0.0.0`).
+- [x] Requests with a foreign `Host` or `Origin` are rejected.
 - [x] SSRF tests cover loopback, RFC1918, link-local, redirect hops, and DNS rebinding patterns (P2-03 boundary plus P2-04 supported extractor/media integration).
-- [ ] Path traversal tests cover `../`, absolute paths, and symlink escapes on every file endpoint.
-- [ ] `grep` finds no `shell=True` / `os.system` in the codebase.
-- [ ] Upload size and disk-floor limits are enforced and tested.
+- [x] Path traversal tests cover `../`, drive/absolute/UNC/ADS forms and junction/hard-link escapes across every implemented media file boundary; future file endpoints must add equivalent coverage.
+- [x] Application/worker source scan finds no `shell=True` / `os.system`; child processes use list-form argv.
+- [x] Upload size and disk-floor limits are enforced and tested, including forged lengths and chunked bodies.
 - [ ] Prompt-injection fixtures (hostile transcript) cannot cause schema violations to reach the renderer.
 - [ ] Hostile text in captions cannot inject ASS override codes.
-- [ ] The import flow displays the authorization notice.
+- [x] The import flow displays the authorization notice and requires acknowledgement for URL imports.
+
+### P2-10 hostile-media verification
+
+Phase 2 accepts a filename only as receipt metadata; publication always uses a generated `src_<uuid>` name. Traversal and drive-style names therefore cannot select a filesystem target, while ADS syntax is rejected. Extension/MIME/signature disagreement, empty and truncated containers, oversize bodies and disk-floor failures leave no source row or scratch file. A signature-valid but malformed container may be preserved as an immutable source receipt, but bounded FFprobe inspection fails `MEDIA_INVALID`; audio and proxy submission then fail closed and no derived artifact is created. Tests assert source bytes remain unchanged.
+
+The Phase 2 exit run passed 189 security tests and the full 553-test backend suite. Prompt-injection and ASS-caption checks remain unchecked because transcripts, AI output and captions are introduced in Phases 3–5; P2-10 does not claim those future boundaries.
 
 ## 13. Future improvements
 
