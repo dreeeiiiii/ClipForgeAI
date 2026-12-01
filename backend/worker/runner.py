@@ -151,6 +151,23 @@ class Worker:
             thread.join(timeout=self.heartbeat_seconds + 5)
 
 
+def verify_registered_artifacts(
+    store: SqliteJobStore, workspace: Workspace
+) -> list[str]:
+    """Report registered artifacts whose files are missing; never delete (STORAGE §5)."""
+    from app.adapters.artifacts import SqliteArtifactRegistry
+
+    missing = SqliteArtifactRegistry(store, workspace).verify_missing()
+    for entry in missing:
+        logger.warning(
+            "Registered artifact unavailable (%s): %s (%s)",
+            entry.reason,
+            entry.id,
+            entry.path,
+        )
+    return [entry.id for entry in missing]
+
+
 def main() -> None:
     from app.adapters.audio import SqliteAudioStore
     from app.adapters.ffmpeg_audio import FfmpegAudioExtractor
@@ -172,6 +189,7 @@ def main() -> None:
         from worker.youtube_import import YoutubeImportHandler
 
         store = SqliteJobStore(engine, settings.max_queued_jobs)
+        verify_registered_artifacts(store, workspace)
         worker = Worker(
             store,
             workspace.resolve("worker.lock", write=True),

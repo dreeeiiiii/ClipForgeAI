@@ -15,6 +15,7 @@ from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import JSONResponse, Response, StreamingResponse
 
+from app.adapters.artifacts import SqliteArtifactRegistry
 from app.adapters.audio import SqliteAudioStore
 from app.adapters.diagnostics import WindowsResourceMonitor
 from app.adapters.events import SqliteEventStore
@@ -27,6 +28,7 @@ from app.adapters.snapshots import SqliteSnapshotStore
 from app.adapters.source_urls import PinnedSourceTransport, SystemSourceResolver
 from app.adapters.uploads import DiskUploadStore
 from app.adapters.workspace import Workspace
+from app.api.artifacts import artifact_router
 from app.api.audio import audio_router
 from app.api.errors import error_response
 from app.api.events import stream_events
@@ -43,6 +45,7 @@ from app.domain.media import MediaError
 from app.domain.projects import ProjectConflict, ProjectNotFound
 from app.domain.source_urls import SourceUrlError
 from app.domain.uploads import UploadError
+from app.modules.artifacts.service import ArtifactService
 from app.modules.ingest.audio import AudioService
 from app.modules.ingest.imports import YoutubeImportService
 from app.modules.ingest.media import SourceInspectionService
@@ -68,6 +71,7 @@ class Services:
     media: SourceInspectionService
     audio: AudioService
     proxy: ProxyService
+    artifacts: ArtifactService
 
 
 class HealthResponse(BaseModel):
@@ -93,6 +97,12 @@ def create_app(
                 SqliteJobStore(engine, config.max_queued_jobs), config.preview_height
             ),
             config.preview_height,
+        ),
+        artifacts=ArtifactService(
+            SqliteArtifactRegistry(
+                SqliteJobStore(engine, config.max_queued_jobs), workspace
+            ),
+            config.artifact_ttl_days,
         ),
         events=SqliteEventStore(engine),
         projects=ProjectService(SqliteProjectRepository(engine)),
@@ -145,6 +155,7 @@ def create_app(
     app.include_router(media_router(lambda: services.media))
     app.include_router(audio_router(lambda: services.audio))
     app.include_router(proxy_router(lambda: services.proxy))
+    app.include_router(artifact_router(lambda: services.artifacts))
 
     @app.exception_handler(MediaError)
     async def media_error(request: Request, error: MediaError) -> JSONResponse:

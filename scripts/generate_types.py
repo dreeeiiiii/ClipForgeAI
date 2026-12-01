@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from app.api.errors import ErrorEnvelope
 from app.domain.imports import IMPORT_AUTHORIZATION_NOTICE, IMPORT_NOTICE_VERSION
 from app.main import HealthResponse
+from app.modules.artifacts.models import ArtifactRegistryResponse
 from app.modules.ingest.audio_models import AudioArtifact, AudioJobResponse
 from app.modules.ingest.media_models import (
     InspectionJobResponse,
@@ -78,6 +79,7 @@ def generate() -> str:
         AudioJobResponse,
         ProxyArtifact,
         ProxyJobResponse,
+        ArtifactRegistryResponse,
         Diagnostics,
         ResourceSnapshot,
         ErrorEnvelope,

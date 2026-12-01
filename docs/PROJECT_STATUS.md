@@ -1,21 +1,32 @@
 # Project Status
 
-`Last updated: 2026-12-01` - **Updated by: P2-07 finalization**
+`Last updated: 2026-12-01` - **Updated by: P2-08 finalization**
 
 ## Current state
 
 | Field | Value |
 | --- | --- |
-| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 through P2-07 complete** |
-| **Milestone** | M1 verified; CRUD/acquisition, source inspection, normalized audio and 480p preview proxy verified |
-| **Progress** | Phases 0 and 1 complete; 32 of 128 tasks done (25.0%); P2-01 through P2-07 counted done |
-| **Runnable software** | Foundation, acquisition, queued source inspection, cached audio extraction and cached preview proxy verified; YouTube live availability remains unverified |
+| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 through P2-08 complete** |
+| **Milestone** | M1 verified; CRUD/acquisition, source inspection, normalized audio, 480p preview proxy and artifact registry/retention classes verified |
+| **Progress** | Phases 0 and 1 complete; 33 of 128 tasks done (25.8%); P2-01 through P2-08 counted done |
+| **Runnable software** | Foundation, acquisition, queued source inspection, cached audio extraction, cached preview proxy and read-only artifact registry verified; YouTube live availability remains unverified |
 | **Repository** | Local checkpoints on main; no remote push |
 | **Next phase entry** | Phase 2 authorized for continuous P2-07→P2-10; Phase 3 not authorized |
 
 ## Next task
 
-**P2-07 complete. Continuous owner authorization covers P2-08 (source artifact registry + retention classes).** Acquisition, inspection, audio extraction and preview proxy are implemented; artifact retention, full ingestion UI (P2-09), hostile media tests (P2-10) and the processing pipeline orchestrator remain later tasks.
+**P2-08 complete. Continuous owner authorization covers P2-09 (ingestion UI: New Project page).** Acquisition, inspection, audio extraction, preview proxy and the artifact registry/retention classifier are implemented; full ingestion UI (P2-09), hostile media tests (P2-10) and the processing pipeline orchestrator remain later tasks.
+
+## P2-08 finalization (2026-12-01)
+
+- Verified the existing toolchain without dependency installation, tool reinstall, model download or package change. The clean starting checkpoint was `095a3bc`.
+- Added a pure `app/domain/retention.py` classifier mapping workspace-relative paths onto `protected`/`regenerable`/`user_output`/`scratch`/`logs`, mirroring `Workspace` component rules. Any `sources` component is protected (checked first); invalid/unknown/hostile shapes (absolute, UNC, drive, ADS, device names, `..`, overlong) return `None` and are never deletable. Classification is computed at read time from the validated path, so no stored class can drift.
+- Added read-only `GET /api/v1/projects/{project_id}/artifacts` returning sources (always `protected`; the adapter refuses any source outside the sources container), registered artifacts with computed `retention_class` (null when unclassifiable), per-class `count`/`size_bytes` totals and the effective `ARTIFACT_TTL_DAYS` (default 30). Missing projects return 404; invalid IDs 422.
+- Added `verify_registered_artifacts` to worker startup: logs registered artifacts that are missing or have invalid/junctioned paths; **never deletes anything**. Physical pruning/TTL cleanup remains P8-05; `ARTIFACT_TTL_DAYS` is configuration only until then.
+- **No migration.** Retention classes are path-derived at read time, so there is nothing to store or backfill; existing databases work unchanged.
+- Q-13 (artifact TTL default) recorded as **PROPOSED `ARTIFACT_TTL_DAYS=30`** in [OPEN_QUESTIONS](OPEN_QUESTIONS.md) — not silently closed; cleanup UX remains undecided.
+- **PASS: scripts/check.ps1**: dependency check, Ruff lint/format, strict mypy (89 source files), **548 pytest tests**, generated-type freshness, ESLint, TypeScript, **6 Vitest tests**, production build and **2 Playwright tests**. The added tests cover classification matrices and hostile paths, source/derived contract flows, registry persistence across restart, TTL reporting, purge row-vs-file behavior, missing/invalid/junction startup verification and config bounds.
+- Existing installations require **no new migration** for P2-08. Sources, models and metadata-only purge safeguards are preserved; nothing is auto-deleted. Ingestion UI (P2-09) and hostile-media suites (P2-10) remain later tasks. No automatic pipeline chaining, remote push or P2-09 implementation in this checkpoint. Continuous owner authorization covers P2-09 next.
 
 ## P2-07 finalization (2026-12-01)
 

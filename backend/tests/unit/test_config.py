@@ -10,6 +10,7 @@ def test_environment_template_and_relative_storage() -> None:
     assert config.data_dir == REPOSITORY_ROOT / "data"
     assert config.ai_model == "qwen3:1.7b"
     assert config.ffmpeg_threads == 4
+    assert config.artifact_ttl_days == 30
 
 
 @pytest.mark.parametrize(
@@ -30,6 +31,8 @@ def test_environment_template_and_relative_storage() -> None:
         {"ffmpeg_threads": 999},
         {"whisper_compute": "float32"},
         {"preview_height": 853},
+        {"artifact_ttl_days": 0},
+        {"artifact_ttl_days": 3651},
     ],
 )
 def test_invalid_settings_fail_fast(overrides: dict[str, object]) -> None:

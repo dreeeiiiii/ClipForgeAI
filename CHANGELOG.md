@@ -5,9 +5,17 @@ All notable changes to the ClipForge AI project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 Version numbers are assigned starting at `0.1.0` with the first runnable build.
 
-**Phase 1 is complete and previously verified. Phase 2 authorized on 2026-12-01.** P2-01 through P2-06 are complete and verified; source acquisition, explicit read-only metadata inspection and cached audio extraction are implemented. Live YouTube availability is unverified; proxy and later processing remain future work.
+**Phase 1 is complete and previously verified. Phase 2 authorized on 2026-12-01.** P2-01 through P2-08 are complete and verified; source acquisition, explicit read-only metadata inspection, cached audio extraction, cached 480p preview proxy and the read-only artifact registry with retention classes are implemented. Live YouTube availability is unverified; ingestion UI and later processing remain future work.
 
 ## [Unreleased]
+
+### Added and verified - Phase 2 (P2-08, 2026-12-01)
+
+- Pure path-based retention classifier (`RetentionClass`/`retention_class()`) mapping workspace-relative paths onto protected/regenerable/user_output/scratch/logs; any `sources` component is protected and hostile/unknown paths are never deletable. Classes are computed at read time, so no stored value can drift.
+- Read-only `GET /api/v1/projects/{id}/artifacts` registry: sources always `protected`, artifacts with computed `retention_class` (null when unclassifiable), per-class totals and effective `ARTIFACT_TTL_DAYS` (default 30). Missing projects 404, invalid IDs 422.
+- Startup `verify_registered_artifacts` logs missing/invalid/junctioned registered artifacts and never deletes anything. `ARTIFACT_TTL_DAYS` is configuration only until P8-05 pruning; Q-13 recorded as PROPOSED, not closed.
+- No migration: path-derived classification needs no column or backfill. Source media and metadata-only purge safeguards preserved; no dependencies or model downloads.
+- Full scripts/check.ps1 passed: 548 backend, 6 frontend and 2 browser tests, lint/format/types/contracts/build/dependency checks. Classification matrices, hostile paths, junction refusal, registry restart persistence, TTL reporting, purge row-vs-file behavior and startup verification covered. Stop before P2-09.
 
 ### Added and verified - Phase 2 (P2-06, 2026-12-01)
 

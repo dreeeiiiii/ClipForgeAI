@@ -92,6 +92,7 @@ Read `GET /api/v1/source-import/authorization` for `{version,text}`. The same no
 | GET | `/api/v1/projects/{id}/sources` | List sources with metadata |
 | GET | `/api/v1/sources/{id}` | Source detail and persisted inspection metadata (implemented P2-05) |
 | DELETE | `/api/v1/sources/{id}` | Remove source (confirmed) |
+| GET | `/api/v1/projects/{id}/artifacts` | Artifact registry: sources + derived with retention classes (implemented P2-08) |
 
 #### P2-05 source inspection
 
@@ -117,6 +118,14 @@ Read `GET /api/v1/source-import/authorization` for `{version,text}`. The same no
 - `GET /api/v1/sources/{source_id}/proxy` returns the latest registered **ProxyArtifact** metadata for the current source/profile, or 404 PROXY_ARTIFACT_NOT_FOUND. Fields include artifact/producing-job/source IDs, relative MP4 path, source/output hashes, cache key, profile, size, actual duration and even output width/height. This endpoint returns the database record; file integrity is rechecked by the worker on reuse. File streaming and the editor scrubbing consumer remain later work.
 - Existing `GET /api/v1/jobs/{job_id}` and `POST /api/v1/jobs/{job_id}/cancel` support proxy jobs. `completed` means a verified proxy is durably registered, not editor readiness or pipeline completion. Each successful job records a `proxy_ready` event containing its artifact and `cache_hit` flag; a cache hit retains the original producing job ID. Registration and the stage-2 checkpoint commit together, preventing cancellation from racing an accepted result.
 - The fixed, versioned [preview profile](PROCESSING_PIPELINE.md#p2-07-implemented-preview-proxy-stage) scales without upscaling into an even 480p-class box derived from `PREVIEW_HEIGHT`. Clients cannot supply commands, filters, paths or options. `PROXY_TIMEOUT_SECONDS=1800` (1–7200) covers hashing, generation and validation. No models or dependencies are downloaded.
+
+#### P2-08 artifact registry
+
+- `GET /api/v1/projects/{project_id}/artifacts` returns **ArtifactRegistryResponse** for a non-deleted project: `project_id`, `artifact_ttl_days` (effective `ARTIFACT_TTL_DAYS`, default 30), `sources[]`, `artifacts[]` and `totals[]`. Missing projects return 404 PROJECT_NOT_FOUND; an unknown ID shape returns 422; deleted/purged projects return 404.
+- `RegistrySource` carries the immutable receipt fields (`id`, `original_ref`, `path`, `sha256`, `size_bytes`, `media_type`, `ingest_status`, `created_at`) with `retention_class: "protected"` — sources are never classified as deletable; the adapter raises if a source row escapes the sources container.
+- `RegistryArtifact` carries `id`, `job_id`, `source_id`, `stage`, `kind`, `path`, `sha256`, `size_bytes`, `created_at` and a computed `retention_class` (`"regenerable"`, `"user_output"`, `"logs"`, `"scratch"`, or `null` when the path is invalid/unclassifiable). Classification happens at read time from the validated path; there is no stored class to drift.
+- `totals[]` aggregates `count` and `size_bytes` per retention class over the returned rows; unclassifiable artifacts are excluded from totals. The endpoint is read-only and never deletes, prunes or rewrites anything; physical cleanup remains P8-05.
+- Worker startup additionally logs registered artifacts that are missing or have invalid/junctioned paths (log-only, no deletion). No job type, no queue interaction and no migration are introduced.
 
 ### Processing
 | Method | Path | Purpose |

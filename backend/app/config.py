@@ -49,6 +49,8 @@ class Settings(BaseSettings):
     proxy_timeout_seconds: int = Field(
         1800, ge=1, le=7200, alias="PROXY_TIMEOUT_SECONDS"
     )
+    # Q-13 proposed default; applied by later cleanup flows (P8-05), never by P2-08.
+    artifact_ttl_days: int = Field(30, ge=1, le=3650, alias="ARTIFACT_TTL_DAYS")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = Field(
         "INFO", alias="LOG_LEVEL"
     )

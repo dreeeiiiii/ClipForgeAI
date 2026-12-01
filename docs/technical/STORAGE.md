@@ -7,7 +7,7 @@ Related: [ADR-007](../decisions/007-non-destructive-editing.md) · [DATABASE.md]
 
 ---
 
-P1-14 implements `Workspace` for startup/bootstrap/doctor/worker paths. It validates unresolved components and reparse points before canonicalization (including the root), rejects absolute/UNC/drive/ADS/device-name paths and hard-linked writes, and treats source paths as read-only. It creates projects/tmp and project containers without media writes. Scratch cleanup streams metadata, validates an entire candidate subtree before deleting, preserves fresh descendants and protected/link subtrees, logs removals, and never scans project source contents. `TMP_TTL_MINUTES=60` applies at worker startup; graceful shutdown removes ordinary scratch entries. Refused unsafe entries remain with warnings. P2-02 adds initial upload acquisition as described below; P2-06 adds normalized audio artifacts and invocation-owned scratch cleanup. Generalized derived-artifact retention remains later work.
+P1-14 implements `Workspace` for startup/bootstrap/doctor/worker paths. It validates unresolved components and reparse points before canonicalization (including the root), rejects absolute/UNC/drive/ADS/device-name paths and hard-linked writes, and treats source paths as read-only. It creates projects/tmp and project containers without media writes. Scratch cleanup streams metadata, validates an entire candidate subtree before deleting, preserves fresh descendants and protected/link subtrees, logs removals, and never scans project source contents. `TMP_TTL_MINUTES=60` applies at worker startup; graceful shutdown removes ordinary scratch entries. Refused unsafe entries remain with warnings. P2-02 adds initial upload acquisition as described below; P2-06 adds normalized audio artifacts and invocation-owned scratch cleanup; P2-08 implements the retention classifier, artifact registry endpoint and startup artifact verification described in §4/§5.
 
 ## 1. Principles
 
@@ -71,9 +71,15 @@ Every artifact row in `artifacts` carries:
 
 ## 4. Retention classes
 
-P2-06 registers normalized audio in the existing `artifacts` table. Migration 007 adds nullable indexed `cache_key` and versioned `metadata_json`; old rows are preserved. Actual audio names are unique `projects/<project_id>/derived/audio_art_<uuid>.wav`, with invocation-owned `tmp/audio_<uuid>.part` scratch. The logical `audio.wav` above describes the stage output, not an overwritable fixed name. See the [audio stage contract](PROCESSING_PIPELINE.md#p2-06-implemented-audio-stage) for validation and cache rules. Failure/cancellation removes only the current invocation's generated files. No source-artifact registry, retention scheduler or automatic derived-file pruning is added; these remain P2-08. Confirmed project purge removes database metadata only and preserves source and derived disk files.
+P2-06 registers normalized audio in the existing `artifacts` table. Migration 007 adds nullable indexed `cache_key` and versioned `metadata_json`; old rows are preserved. Actual audio names are unique `projects/<project_id>/derived/audio_art_<uuid>.wav`, with invocation-owned `tmp/audio_<uuid>.part` scratch. The logical `audio.wav` above describes the stage output, not an overwritable fixed name. See the [audio stage contract](PROCESSING_PIPELINE.md#p2-06-implemented-audio-stage) for validation and cache rules. Failure/cancellation removes only the current invocation's generated files. That checkpoint added no registry, scheduler or pruning; the read-only registry and retention classes arrived with P2-08 below, while automatic pruning remains P8-05. Confirmed project purge removes database metadata only and preserves source and derived disk files.
 
-P2-07 registers 480p preview proxies in the same `artifacts` table with `kind='preview'` and `stage='generate_proxy'`, reusing migration 007's `cache_key` and `metadata_json` without a new migration. Actual proxy names are unique `projects/<project_id>/derived/preview_art_<uuid>.mp4`, with invocation-owned `tmp/proxy_<uuid>.part` scratch. The logical `preview_proxy.mp4` above describes the stage output, not an overwritable fixed name. See the [preview proxy stage contract](PROCESSING_PIPELINE.md#p2-07-implemented-preview-proxy-stage) for validation and cache rules. Failure/cancellation removes only the current invocation's generated files. Derived-artifact retention classes and pruning remain P2-08; confirmed project purge still removes database metadata only and preserves source and derived disk files.
+P2-07 registers 480p preview proxies in the same `artifacts` table with `kind='preview'` and `stage='generate_proxy'`, reusing migration 007's `cache_key` and `metadata_json` without a new migration. Actual proxy names are unique `projects/<project_id>/derived/preview_art_<uuid>.mp4`, with invocation-owned `tmp/proxy_<uuid>.part` scratch. The logical `preview_proxy.mp4` above describes the stage output, not an overwritable fixed name. See the [preview proxy stage contract](PROCESSING_PIPELINE.md#p2-07-implemented-preview-proxy-stage) for validation and cache rules. Failure/cancellation removes only the current invocation's generated files. Confirmed project purge still removes database metadata only and preserves source and derived disk files.
+
+P2-08 implements the retention classification and read-only registry without a migration and without automatic pruning:
+
+- `app/domain/retention.py` provides a pure `retention_class(relative_path)` that maps a workspace-relative path onto the classes below, mirroring `Workspace` component rules. Any `sources` component (case-insensitive, checked first) is `PROTECTED`; `tmp/*` is `SCRATCH`; `logs/*` and `projects/*/logs/*` are `LOGS`; `projects/*/derived/*` or `projects/*/artifacts/*` is `REGENERABLE`; `projects/*/clips/*` is `USER_OUTPUT`. Invalid/unknown shapes — absolute, UNC, drive, ADS, reserved device names, `..` components, overlong paths — return `None` and are therefore never deletable. Classification is computed at read time from the validated path, so it cannot drift from stored rows.
+- `GET /api/v1/projects/{project_id}/artifacts` returns the registry: registered sources (always `protected`; the adapter refuses any source outside the sources container), registered artifacts with their computed `retention_class` (or `null` when unclassifiable), per-class totals and the effective `ARTIFACT_TTL_DAYS` (default 30). See [API](API.md#p2-08-artifact-registry).
+- Worker startup runs `verify_registered_artifacts`, which logs registered artifacts whose files are missing or whose paths are invalid/junctioned; it never deletes anything. Physical pruning and TTL-driven cleanup belong to P8-05; until then `ARTIFACT_TTL_DAYS` is configuration only.
 
 | Class | Location | Cleanup policy |
 | --- | --- | --- |
@@ -89,10 +95,10 @@ Deleting `derived/` or `artifacts/` must never lose user-authored content: **use
 
 | Trigger | Action |
 | --- | --- |
-| Worker startup | Remove stale `tmp/` beyond TTL; verify artifact existence; report missing |
+| Worker startup | Remove stale `tmp/` beyond TTL; verify artifact existence; report missing (P2-08: log-only, never deletes) |
 | After each stage | Remove the stage's own temporaries |
 | Cancellation / failure | Remove partial outputs of the interrupted stage |
-| Periodic (configurable) | Prune regenerable artifacts past TTL; prune `job_events` past retention |
+| Periodic (configurable) | Prune regenerable artifacts past TTL; prune `job_events` past retention (P8-05; not implemented by P2-08) |
 | Free-disk preflight failure | Suggest and (on confirmation) clear regenerable classes |
 
 **Safety rules:** every deletion path must resolve inside `data/`; allow-list root prefixes; refuse symlinks/junctions pointing outside; never touch `sources/` automatically; log every automatic deletion with counts.
