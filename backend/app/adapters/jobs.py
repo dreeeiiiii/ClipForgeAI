@@ -26,6 +26,7 @@ def job_from_row(row: RowMapping) -> Job:
         worker_id=str(row["worker_id"]) if row["worker_id"] is not None else None,
         lease_expires_at=float(str(lease)) if lease is not None else None,
         cancel_requested=bool(row["cancel_requested"]),
+        input=json.loads(str(row["input_json"])),
     )
 
 
@@ -63,7 +64,14 @@ class SqliteJobStore:
             },
         )
 
-    def enqueue(self, project_id: str, job_type: str, *, priority: int = 0) -> Job:
+    def enqueue(
+        self,
+        project_id: str,
+        job_type: str,
+        *,
+        priority: int = 0,
+        payload: dict[str, object] | None = None,
+    ) -> Job:
         job_id = "job_" + uuid4().hex
         now = time.time()
 
@@ -81,7 +89,7 @@ class SqliteJobStore:
                 raise ValueError("QUEUE_FULL: wait for a queued job to finish")
             connection.execute(
                 text(
-                    "INSERT INTO jobs(id,project_id,type,priority,created_at,updated_at) VALUES(:id,:project,:type,:priority,:now,:now)"
+                    "INSERT INTO jobs(id,project_id,type,priority,created_at,updated_at,input_json) VALUES(:id,:project,:type,:priority,:now,:now,:input)"
                 ),
                 {
                     "id": job_id,
@@ -89,6 +97,7 @@ class SqliteJobStore:
                     "type": job_type,
                     "priority": priority,
                     "now": now,
+                    "input": json.dumps(payload or {}),
                 },
             )
             self._event(

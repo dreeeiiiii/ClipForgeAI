@@ -8,3 +8,5 @@ pydantic==2.14.4
 pydantic-settings==2.16.3
 SQLAlchemy==2.1.9
 alembic==1.20.1
+# P2-04 owner-approved downloader; no optional components or auto-update.
+yt-dlp==2026.11.23

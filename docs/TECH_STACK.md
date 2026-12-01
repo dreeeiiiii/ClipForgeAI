@@ -108,7 +108,7 @@ Established by direct inspection of the target machine (see [PROJECT_STATUS.md](
 | **OpenCV** | Frame I/O, lightweight detection | Fallback detector |
 | **MediaPipe** | Face/landmark detection | Preferred detector when it loads within memory budget |
 | **PySceneDetect** | Scene boundaries | Optional, sampled-frame mode |
-| **yt-dlp** | Authorized URL import | Not installed yet |
+| **yt-dlp** | Authorized URL import | Owner-approved `2026.11.23` pin installed for P2-04; isolated, guarded extraction; no optional components/auto-updates |
 | **ASS + libass** | Caption rendering | Confirmed available in installed FFmpeg |
 
 ### Deliberately rejected for MVP

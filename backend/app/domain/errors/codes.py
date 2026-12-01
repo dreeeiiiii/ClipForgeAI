@@ -23,6 +23,12 @@ class ErrorCode(StrEnum):
     URL_FETCH_FAILED = "URL_FETCH_FAILED"
     URL_REDIRECT_LIMIT = "URL_REDIRECT_LIMIT"
     URL_TOO_LARGE = "URL_TOO_LARGE"
+    QUEUE_FULL = "QUEUE_FULL"
+    JOB_NOT_FOUND = "JOB_NOT_FOUND"
+    IMPORT_CANCELLED = "IMPORT_CANCELLED"
+    YTDLP_UNAVAILABLE = "YTDLP_UNAVAILABLE"
+    YOUTUBE_UNAVAILABLE = "YOUTUBE_UNAVAILABLE"
+    SOURCE_FORMAT_UNSUPPORTED = "SOURCE_FORMAT_UNSUPPORTED"
 
 
 @dataclass(frozen=True)
@@ -36,6 +42,41 @@ class ErrorDefinition:
 
 ERRORS = MappingProxyType(
     {
+        ErrorCode.QUEUE_FULL: ErrorDefinition(
+            503,
+            "Resource",
+            "The job queue is full.",
+            "Wait for queued work to finish.",
+            True,
+        ),
+        ErrorCode.JOB_NOT_FOUND: ErrorDefinition(
+            404, "NotFound", "Import job not found.", "Check the job ID."
+        ),
+        ErrorCode.IMPORT_CANCELLED: ErrorDefinition(
+            409,
+            "Cancellation",
+            "Import was cancelled or its worker lease was lost.",
+            "Submit the import again if needed.",
+        ),
+        ErrorCode.YTDLP_UNAVAILABLE: ErrorDefinition(
+            503,
+            "Capability",
+            "The required yt-dlp version is unavailable.",
+            "Install the pinned backend requirements; models are not needed.",
+        ),
+        ErrorCode.YOUTUBE_UNAVAILABLE: ErrorDefinition(
+            503,
+            "Transient",
+            "YouTube could not provide this video.",
+            "Use a public authorized video, retry later, or upload your local recording.",
+            True,
+        ),
+        ErrorCode.SOURCE_FORMAT_UNSUPPORTED: ErrorDefinition(
+            400,
+            "Validation",
+            "This video has no supported direct combined MP4 or WebM stream.",
+            "Live, authenticated, DRM and adaptive-only sources are unsupported; upload a local video instead.",
+        ),
         ErrorCode.INVALID_URL: ErrorDefinition(
             400,
             "Validation",

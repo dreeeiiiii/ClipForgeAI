@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("navigate the live foundation and keep resources visible while scrolling", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Your local editing workspace" })).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Import permissions" })).toContainText("Import only videos you own or are authorized to use.");
   await expect(page.getByRole("status").filter({ hasText: "API ok / database ok" })).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Available RAM" })).toBeVisible();
   const navigation = page.getByRole("navigation", { name: "Main navigation" });

@@ -20,5 +20,12 @@ class SourceHttpResponse(Protocol):
 
 class SourceHttpTransport(Protocol):
     def open(
-        self, url: SourceUrl, addresses: tuple[str, ...], deadline: float
+        self,
+        url: SourceUrl,
+        addresses: tuple[str, ...],
+        deadline: float,
+        *,
+        method: str = "GET",
+        headers: Mapping[str, str] | None = None,
+        data: bytes | None = None,
     ) -> AbstractContextManager[SourceHttpResponse]: ...

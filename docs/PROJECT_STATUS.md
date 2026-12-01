@@ -1,21 +1,34 @@
 # Project Status
 
-`Last updated: 2026-12-01` - **Updated by: P2-03 finalization**
+`Last updated: 2026-12-01` - **Updated by: P2-04 finalization**
 
 ## Current state
 
 | Field | Value |
 | --- | --- |
-| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 through P2-03 complete** |
-| **Milestone** | M1 verified; CRUD/upload and the source URL security boundary verified |
-| **Progress** | Phases 0 and 1 complete; 28 of 128 tasks done (21.9%); P2-01 through P2-03 counted done |
-| **Runnable software** | Foundation and CRUD/upload APIs verified; URL request boundary tested; downloader integration and processing remain later work |
+| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 through P2-04 complete** |
+| **Milestone** | M1 verified; CRUD/upload and guarded standalone YouTube acquisition verified |
+| **Progress** | Phases 0 and 1 complete; 29 of 128 tasks done (22.7%); P2-01 through P2-04 counted done |
+| **Runnable software** | Foundation, raw upload and queued public direct-stream YouTube import verified with controlled responses; live availability unverified |
 | **Repository** | Local checkpoints on main; no remote push |
 | **Next phase entry** | Phase 2 authorized; one task/session, stop for `/resume`; Phase 3 not authorized |
 
 ## Next task
 
-**P2-03 complete. Stop for owner `/resume` before P2-04.** URL validation and protected request transport are implemented; yt-dlp integration, URL-import API, media inspection, processing and ingestion UI remain later work.
+**P2-04 complete. Stop for owner `/resume` before P2-05.** Standalone URL acquisition is implemented; ffprobe inspection, audio/proxy creation, full ingestion UI and the processing pipeline remain later tasks.
+
+## P2-04 finalization (2026-12-01)
+
+- Owner explicitly approved adding/installing `yt-dlp==2026.11.23`. It was installed into the existing Python 3.11.9 venv; pip check passed. No tool reinstalls, optional components, model downloads or dependency upgrades.
+- Implemented acknowledged JSON YouTube submissions at the source route, durable bounded queue input, minimal import job status/cancel endpoints, and the standalone `ingest_youtube` worker handler. A fixed hidden Python child receives bounded typed stdin; source URL/options never become shell commands.
+- The real pinned extractor uses guarded GET/POST/HEAD requests with no stock request-director fallback. Only explicit YouTube API and HTTPS Google Video hosts extend the entry-host policy; DNS/public-IP/peer/TLS/redirect checks remain enforced. The application streams the selected direct combined MP4/WebM itself; yt-dlp never downloads files or invokes an external downloader.
+- Explicit boolean permission acknowledgement, notice version and timestamp persist before queueing. The notice is served by the API and displayed on the dashboard using generated constants. Full import controls remain P2-09.
+- Migration `005_source_import_jobs` preserves old jobs/uploads and associates one source with each import job. Publication rechecks the active worker lease and cancellation; recovery verifies the already published source hash before reuse. Cancellation reaps the child and removes only its generated scratch name. Metadata-only purge still preserves source files.
+- **PASS: scripts/check.ps1**, rerun after the final child-environment fix: dependency check, Ruff lint/format (100 files), strict mypy (58 source files), **355 pytest tests**, generated-type freshness, ESLint, TypeScript, **6 Vitest tests**, production build and **2 Playwright tests**, including the visible permissions notice.
+- Positive integration tests exercise API → durable job → worker → real isolated child → actual pinned yt-dlp extractor → guarded controlled responses → published source → completion/purge. Cancellation tests reap a real waiting child and preserve unrelated scratch; stale/cancelled leases, URL/CDN/POST controls, source reuse and migration/FK integrity are tested. No external source-network request was used; **live YouTube availability is unverified**.
+- Baseline supports public individual videos exposing a direct combined MP4/WebM audio/video stream. Live, authenticated, DRM, adaptive-only, HLS/DASH and JS/signature/PO-token-dependent sources fail clearly. No ffprobe validation or full-pipeline completion is claimed by a completed acquisition job.
+- Final review found Windows caches created under a literal `%SystemDrive%` because the child's reduced environment omitted native Windows path variables. Corrected the explicit environment allow-list, added a regression assertion, archived only those verified test-generated caches under ignored `data/verification/p2-04-windows-cache`, and reran all gates; no stray path returned.
+- Existing installations need migration 005 with API/worker stopped; see [SETUP](development/SETUP.md#existing-installation-schema-update). Existing source media, purge safeguards and models are preserved. No remote push or P2-05 work. Stop for owner `/resume`.
 
 ## P2-03 finalization (2026-12-01)
 
@@ -112,12 +125,12 @@ These are detected observations/capability checks, **not pipeline performance be
 
 ## Known limits and pending decisions
 
-- URL import, media inspection, transcription, AI selection, rendering and editor workflows remain later-phase work; raw upload receipt is implemented. Production worker has no pipeline stage handlers and never fabricates completion.
+- Raw upload and standalone guarded public direct-stream YouTube acquisition are implemented; live provider availability is unverified. Media inspection, transcription, AI selection, rendering and editor workflows remain later work. The worker has the standalone acquisition handler but no full-pipeline stage handlers and never fabricates completion.
 - Stage memory estimates, model choices, encoder settings and pipeline performance remain unbenchmarked. Hardware encoders remain present-but-unverified.
 - Page-file capacity and current shared-GPU usage are unknown (null), distinct from commit limit and shared capacity. Integrated classification uses the detected adapter model; unknown adapters remain unclassified.
 - Starlette TestClient emits an httpx deprecation warning; npm notes ESLint 9 is unsupported upstream. Current pinned combinations pass gates; follow-ups are in OPEN_QUESTIONS.
 - License, detector choice, caption/model quality and other future decisions remain in [OPEN_QUESTIONS](OPEN_QUESTIONS.md).
-- Qwen3 1.7B installation is a manual Phase 4 preflight, never automatic. yt-dlp installation belongs to approved Phase 2 work.
+- Qwen3 1.7B installation is a manual Phase 4 preflight, never automatic. The P2-04 yt-dlp pin was explicitly approved and installed; no optional components or models were downloaded.
 
 ## Workspace preservation
 

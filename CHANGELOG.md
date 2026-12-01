@@ -5,9 +5,18 @@ All notable changes to the ClipForge AI project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 Version numbers are assigned starting at `0.1.0` with the first runnable build.
 
-**Phase 1 is complete and previously verified. Phase 2 authorized on 2026-12-01.** P2-01 through P2-03 are complete and verified; URL download integration, media inspection and processing remain later work.
+**Phase 1 is complete and previously verified. Phase 2 authorized on 2026-12-01.** P2-01 through P2-04 are complete and verified; supported standalone source acquisition is implemented. Live YouTube availability is unverified; media inspection and processing remain later work.
 
 ## [Unreleased]
+
+### Added and verified - Phase 2 (P2-04, 2026-12-01)
+
+- Owner-approved yt-dlp 2026.11.23 pin in the existing venv; no optional components, tool reinstalls or model downloads.
+- Acknowledged JSON YouTube submissions create durable worker jobs with import status/cancel. The worker launches a fixed isolated child; all supported extractor/media requests use IP-pinned, validated transport. Direct combined MP4/WebM streams are hashed and published immutably with no stock downloader fallback.
+- Versioned permissions notice is served by the API and displayed on the dashboard from generated constants. Migration 005 preserves existing jobs/uploads and adds source/job association with lease/cancellation guards and hash-checked recovery.
+- All gates passed after final fixes: 355 backend, 6 frontend and 2 browser tests, lint/format/types/contracts/build/dependency check. A real child and actual pinned extractor process controlled YouTube responses; live YouTube availability was not tested.
+- Cancelled children are reaped and their scratch removed; existing sources and purge protections remain intact. Corrected Windows child path variables and verified no stray cache path recurs.
+- Public direct combined streams only: live/authenticated/DRM/adaptive-only/challenge-dependent sources fail clearly. Full import UI and media inspection remain later tasks. No remote push or P2-05 work; stop for owner `/resume`.
 
 ### Added and verified - Phase 2 (P2-03, 2026-12-01)
 

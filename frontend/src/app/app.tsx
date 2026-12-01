@@ -2,11 +2,13 @@ import { Link, NavLink, Route, Routes } from "react-router-dom";
 import { DiagnosticsPage } from "../features/diagnostics/page";
 import { ResourceStatus } from "../components/shared/resource-status";
 import { Button } from "../components/ui/button";
+import { IMPORT_AUTHORIZATION_NOTICE } from "../lib/generated";
 
 export function Dashboard() {
   return <section className="max-w-3xl"><p className="eyebrow">PROJECT FOUNDATION</p>
     <h1>Your local editing workspace</h1>
     <p className="mt-4 text-muted">ClipForge runs on your machine. The foundation is being built; importing, editing and exporting video arrive in later phases.</p>
+    <aside className="panel mt-8" aria-label="Import permissions"><h2>Import permissions</h2><p className="mt-2 text-muted">{IMPORT_AUTHORIZATION_NOTICE}</p></aside>
     <div className="panel mt-8"><h2>Check your system first</h2><p className="mb-6 mt-2 text-muted">Review hardware and installed tools before processing media.</p>
       <Button asChild><Link to="/settings/diagnostics">System diagnostics</Link></Button></div>
   </section>;

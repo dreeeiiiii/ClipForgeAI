@@ -87,3 +87,55 @@ def test_upload_migration_preserves_existing_project(tmp_path: Path) -> None:
         )
         assert not connection.exec_driver_sql("PRAGMA foreign_key_check").all()
     engine.dispose()
+
+
+def test_import_migration_preserves_existing_uploads(tmp_path: Path) -> None:
+    from alembic import command
+    from alembic.config import Config
+    from app.config import REPOSITORY_ROOT
+
+    engine = create_database(tmp_path / "import-upgrade.db")
+    config = Config()
+    config.set_main_option(
+        "script_location", str(REPOSITORY_ROOT / "backend/migrations")
+    )
+    with engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.upgrade(config, "004_uploaded_sources")
+        connection.execute(
+            text(
+                "INSERT INTO projects(id,name,settings,created_at,updated_at) VALUES('prj_old','Old','{}',0,0)"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO jobs(id,project_id,type,created_at,updated_at) VALUES('job_old','prj_old','pipeline',0,0)"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO sources(id,project_id,kind,original_ref,path,sha256,size_bytes,media_type,ingest_status,created_at) VALUES('src_old','prj_old','upload','owner.mp4','projects/prj_old/sources/owner.mp4','hash',1,'video/mp4','uploaded',0)"
+            )
+        )
+    migrate_database(engine)
+    with engine.connect() as connection:
+        assert (
+            connection.execute(
+                text("SELECT original_ref FROM sources WHERE id='src_old'")
+            ).scalar_one()
+            == "owner.mp4"
+        )
+        assert (
+            connection.execute(
+                text("SELECT job_id FROM sources WHERE id='src_old'")
+            ).scalar_one()
+            is None
+        )
+        assert (
+            connection.execute(
+                text("SELECT input_json FROM jobs WHERE id='job_old'")
+            ).scalar_one()
+            == "{}"
+        )
+        assert not connection.exec_driver_sql("PRAGMA foreign_key_check").all()
+    engine.dispose()

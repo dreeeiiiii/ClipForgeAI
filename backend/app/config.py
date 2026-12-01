@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     max_queued_jobs: int = Field(5, ge=1, le=100, alias="MAX_QUEUED_JOBS")
     max_upload_bytes: int = Field(2147483648, gt=0, alias="MAX_UPLOAD_BYTES")
     disk_floor_bytes: int = Field(5368709120, ge=0, alias="DISK_FLOOR_BYTES")
+    import_timeout_seconds: int = Field(
+        1800, ge=10, le=7200, alias="IMPORT_TIMEOUT_SECONDS"
+    )
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = Field(
         "INFO", alias="LOG_LEVEL"
     )

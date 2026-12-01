@@ -13,6 +13,7 @@ from app.adapters.jobs import SqliteJobStore
 from app.adapters.workspace import Workspace
 from app.config import Settings
 from app.database import create_database, verify_database
+from app.domain.imports import YOUTUBE_IMPORT
 from app.domain.jobs import ACTIVE, Job, JobStatus
 from app.ports.jobs import JobStore
 
@@ -153,9 +154,13 @@ def main() -> None:
     engine = create_database(workspace.resolve("clipforge.db", write=True))
     try:
         verify_database(engine)
+        from worker.youtube_import import YoutubeImportHandler
+
+        store = SqliteJobStore(engine, settings.max_queued_jobs)
         worker = Worker(
-            SqliteJobStore(engine, settings.max_queued_jobs),
+            store,
             workspace.resolve("worker.lock", write=True),
+            handlers={YOUTUBE_IMPORT: YoutubeImportHandler(store, settings)},
             cleanup=lambda ttl: workspace.cleanup_tmp(ttl),
             tmp_ttl_minutes=settings.tmp_ttl_minutes,
         )

@@ -1,0 +1,9 @@
+from typing import Protocol
+
+from app.domain.jobs import Job
+
+
+class ImportQueue(Protocol):
+    def enqueue_import(self, project_id: str, payload: dict[str, object]) -> Job: ...
+    def import_status(self, job_id: str) -> dict[str, object]: ...
+    def cancel_import(self, job_id: str) -> dict[str, object]: ...

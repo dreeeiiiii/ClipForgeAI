@@ -86,14 +86,16 @@ The Vite development proxy reads CLIPFORGE_PORT from the root environment config
 
 ### Existing installation schema update
 
-P2-02 adds migration `004_uploaded_sources`. With the API and worker stopped, migrate using the existing environment; no reinstall is needed. From the repository root:
+P2-02 adds migration `004_uploaded_sources`; P2-04 adds `005_source_import_jobs`. With the API and worker stopped, migrate using the existing environment. P2-04 adds only the owner-approved `yt-dlp==2026.11.23` package; install that pin if it is not already present. Do not reinstall working Python/Node tools. From the repository root:
 
 ```powershell
+# Only if the P2-04 dependency is not already installed:
+.\backend\venv\Scripts\python.exe -m pip install yt-dlp==2026.11.23
 Push-Location backend
 try { & .\venv\Scripts\python.exe -m app.bootstrap } finally { Pop-Location }
 ```
 
-Startup verifies the schema and refuses an outdated database; it does not migrate automatically. The upgrade preserves existing project data. Upload defaults are `MAX_UPLOAD_BYTES=2147483648` (2 GiB cap) and `DISK_FLOOR_BYTES=5368709120` (5 GiB initial safety-floor `ESTIMATE`). Existing `.env` files may omit these keys to use defaults. The [upload API](../technical/API.md#projects-and-sources) accepts raw video bodies; ingestion UI and full media inspection remain later tasks.
+Startup verifies the schema and refuses an outdated database; it does not migrate automatically. The upgrade preserves existing project/upload data. Defaults are `MAX_UPLOAD_BYTES=2147483648` (2 GiB cap), `DISK_FLOOR_BYTES=5368709120` (5 GiB initial safety-floor `ESTIMATE`) and `IMPORT_TIMEOUT_SECONDS=1800` (whole-child wall-clock policy limit). Existing `.env` files may omit these keys to use defaults. The [source API](../technical/API.md#p2-04-url-import) accepts raw video bodies or acknowledged JSON YouTube submissions. Run both API and worker for URL acquisition. Full ingestion UI and media inspection remain later tasks; unsupported direct-stream/challenge cases fail clearly. No JS components or models are downloaded automatically.
 
 ## 4. Daily startup (`scripts/start.ps1`)
 

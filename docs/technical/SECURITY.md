@@ -71,6 +71,18 @@ Verification uses hostile-input tests and real local HTTP/TLS servers with test-
 
 Implementation references: Python documents that [URL parsing does not itself validate URLs](https://docs.python.org/3.11/library/urllib.parse.html#url-parsing-security), that [numeric socket addresses avoid hostname-selection ambiguity](https://docs.python.org/3.11/library/socket.html), and how [SSL hostname verification and SNI work](https://docs.python.org/3.11/library/ssl.html#ssl.SSLContext.check_hostname).
 
+### P2-04 downloader integration
+
+- User entry URLs retain the five exact YouTube hosts and must identify one video. Outgoing extractor/media requests additionally admit exact `youtubei.googleapis.com` and proper DNS subdomains of `googlevideo.com`, **HTTPS only**. Bare `googlevideo.com`, suffix lookalikes, custom ports and HTTP CDN URLs are rejected. All addresses and redirects still receive the same public-IP and pinning checks; an allowed CDN name cannot resolve to a private address.
+- The pinned yt-dlp adapter overrides its request entry point and disables construction of the stock request director. Only the YouTube video extractor is registered. Extraction runs with `download=False, process=False`; the application selects and streams a direct combined format itself. Consequently no yt-dlp media downloader, external FFmpeg downloader or fragment fetcher can bypass the guarded client. HLS/DASH/adaptive-only sources are refused; they do not fall back to another network path.
+- Extractor GET/POST/HEAD requests use bounded, validated headers and POST bodies (1 MiB cap). Host, encoding, proxy, authorization and cookie headers from extractor data cannot override the guarded transport. Only explicit safe headers are forwarded. 301/302/303 convert POST to GET without its body; 307/308 cannot forward a POST across hosts. Cross-host redirects strip contextual headers. Default TLS verification/SNI and the connected-peer check remain enabled.
+- Metadata responses have a 4 MiB per-response cap, 16 MiB cumulative cap and 64-request cap. These bounded text responses may be buffered for yt-dlp parsing; media is always streamed in at most 64 KiB chunks. The child has a whole-import timeout and the worker reaps it on cancellation/stop/timeout. The parent removes only the server-generated scratch name for its job, not all scratch or any source.
+- The API persists an explicit boolean `authorized:true`, current notice version and timestamp before queuing; numeric/string truthy values do not qualify. The notice is served by the API and displayed on the dashboard. The full P2-09 import UI must present it next to its own submission controls.
+- Plugins, cookies/browser sessions, netrc, caches, JS execution, remote components, user config/CLI flags and external downloaders are disabled. The only new package is owner-approved `yt-dlp==2026.11.23`. An unavailable/different version fails explicitly. No AI models are installed or loaded.
+- Source publication is serialized with deletion and rechecks the running job, worker ID, unexpired lease and cancellation flag. Each job can reference one source only. Crash/retry reuse verifies its stored hash without modifying it. Metadata-only purge removes source rows before jobs to honor the new FK, preserving every disk file.
+
+Tests exercise the real pinned extractor against controlled YouTube responses, and a real isolated child with a test-only network fixture. Production has no fixture/network-bypass mode. These tests do not establish live YouTube availability, which depends on provider changes and bot/challenge restrictions. Unsupported or unavailable cases must fail with a registered error and retain local upload as the fallback.
+
 ## 4. Filesystem validation
 
 - All paths resolve through the workspace check in [STORAGE §6](STORAGE.md): reject `..`, absolute escapes, drive letters outside the workspace, UNC paths, and symlink/junction escapes.
@@ -137,7 +149,7 @@ Transcript and imported text are **untrusted data, never instructions**.
 
 - [ ] Service refuses to bind to a non-loopback address without an approved ADR.
 - [ ] Requests with a foreign `Host` or `Origin` are rejected.
-- [x] SSRF tests cover loopback, RFC1918, link-local, redirect hops, and DNS rebinding patterns (P2-03 request boundary; downloader integration remains P2-04).
+- [x] SSRF tests cover loopback, RFC1918, link-local, redirect hops, and DNS rebinding patterns (P2-03 boundary plus P2-04 supported extractor/media integration).
 - [ ] Path traversal tests cover `../`, absolute paths, and symlink escapes on every file endpoint.
 - [ ] `grep` finds no `shell=True` / `os.system` in the codebase.
 - [ ] Upload size and disk-floor limits are enforced and tested.

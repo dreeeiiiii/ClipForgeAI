@@ -6,7 +6,7 @@ import socket
 import ssl
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 
@@ -140,7 +140,14 @@ class PinnedSourceResponse:
 class PinnedSourceTransport:
     @contextmanager
     def open(
-        self, url: SourceUrl, addresses: tuple[str, ...], deadline: float
+        self,
+        url: SourceUrl,
+        addresses: tuple[str, ...],
+        deadline: float,
+        *,
+        method: str = "GET",
+        headers: Mapping[str, str] | None = None,
+        data: bytes | None = None,
     ) -> Iterator[SourceHttpResponse]:
         connection = None
         response = None
@@ -152,9 +159,11 @@ class PinnedSourceTransport:
             watchdog.daemon = True
             watchdog.start()
             connection.request(
-                "GET",
+                method,
                 url.request_target,
+                body=data,
                 headers={
+                    **(headers or {}),
                     "Host": url.host,
                     "Accept-Encoding": "identity",
                     "Connection": "close",

@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 
 
@@ -72,3 +72,4 @@ class Job:
     worker_id: str | None
     lease_expires_at: float | None
     cancel_requested: bool
+    input: dict[str, object] = field(default_factory=dict)

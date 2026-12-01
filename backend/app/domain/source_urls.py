@@ -53,7 +53,7 @@ class SourceUrl:
     request_target: str
 
 
-def parse_source_url(value: str) -> SourceUrl:
+def parse_source_url(value: str, *, auxiliary: bool = False) -> SourceUrl:
     validate_url_text(value)
     try:
         parts = urlsplit(value)
@@ -70,7 +70,17 @@ def parse_source_url(value: str) -> SourceUrl:
             raise ValueError("Ambiguous authority or unsupported port")
     except ValueError as error:
         raise SourceUrlError(ErrorCode.INVALID_URL) from error
-    if host not in SOURCE_HOSTS:
+    auxiliary_host = (
+        auxiliary
+        and parts.scheme == "https"
+        and (
+            host == "youtubei.googleapis.com"
+            or re.fullmatch(
+                r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+googlevideo\.com", host
+            )
+        )
+    )
+    if host not in SOURCE_HOSTS and not auxiliary_host:
         raise SourceUrlError(ErrorCode.SSRF_BLOCKED)
     path = parts.path or "/"
     target = path + ("?" + parts.query if parts.query else "")

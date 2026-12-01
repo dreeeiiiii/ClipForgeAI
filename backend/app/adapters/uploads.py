@@ -80,7 +80,15 @@ class DiskUploadStore:
         self.disk_floor = disk_floor
 
     def begin(
-        self, project_id: str, filename: str, extension: str, media_type: str
+        self,
+        project_id: str,
+        filename: str,
+        extension: str,
+        media_type: str,
+        *,
+        kind: str = "upload",
+        job_id: str | None = None,
+        worker_id: str | None = None,
     ) -> "DiskUploadSession":
         with self.engine.connect() as connection:
             if (
@@ -92,10 +100,18 @@ class DiskUploadStore:
             ):
                 raise ProjectNotFound(project_id)
         with storage_errors():
-            scratch_name = f"upload_{uuid4().hex}.part"
+            scratch_name = f"upload_{job_id[4:] if job_id else uuid4().hex}.part"
             scratch = self.workspace.resolve(f"tmp/{scratch_name}", write=True)
             return DiskUploadSession(
-                self, project_id, filename, extension, media_type, scratch
+                self,
+                project_id,
+                filename,
+                extension,
+                media_type,
+                scratch,
+                kind,
+                job_id,
+                worker_id,
             )
 
 
@@ -108,6 +124,9 @@ class DiskUploadSession:
         extension: str,
         media_type: str,
         scratch: Path,
+        kind: str = "upload",
+        job_id: str | None = None,
+        worker_id: str | None = None,
     ) -> None:
         self.store = store
         self.project_id = project_id
@@ -115,6 +134,7 @@ class DiskUploadSession:
         self.extension = extension
         self.media_type = media_type
         self.scratch = scratch
+        self.kind, self.job_id, self.worker_id = kind, job_id, worker_id
         self.size = 0
         self.header = bytearray()
         self.digest = hashlib.sha256()
@@ -154,10 +174,29 @@ class DiskUploadSession:
                 size_bytes=self.size,
                 media_type=self.media_type,
                 created_at=datetime.now(UTC),
+                kind=self.kind,
+                ingest_status="downloaded" if self.kind == "youtube" else "uploaded",
             )
             with self.store.engine.begin() as connection:
                 # Serialize final publication with project deletion and purge.
                 connection.exec_driver_sql("BEGIN IMMEDIATE")
+                if self.job_id is not None:
+                    import time
+
+                    active = connection.execute(
+                        text(
+                            "SELECT id FROM jobs WHERE id=:id AND project_id=:project AND worker_id=:worker "
+                            "AND lease_expires_at>:now AND status='running' AND cancel_requested=0"
+                        ),
+                        {
+                            "id": self.job_id,
+                            "project": self.project_id,
+                            "worker": self.worker_id,
+                            "now": time.time(),
+                        },
+                    ).first()
+                    if active is None:
+                        raise UploadError(ErrorCode.IMPORT_CANCELLED)
                 if (
                     connection.execute(
                         text(
@@ -170,8 +209,8 @@ class DiskUploadSession:
                     raise ProjectNotFound(self.project_id)
                 connection.execute(
                     text(
-                        "INSERT INTO sources(id,project_id,kind,original_ref,path,sha256,size_bytes,media_type,ingest_status,created_at) "
-                        "VALUES(:id,:project_id,'upload',:original_ref,:path,:sha256,:size_bytes,:media_type,'uploaded',:created_at)"
+                        "INSERT INTO sources(id,project_id,kind,original_ref,path,sha256,size_bytes,media_type,ingest_status,created_at,job_id) "
+                        "VALUES(:id,:project_id,:kind,:original_ref,:path,:sha256,:size_bytes,:media_type,:ingest_status,:created_at,:job)"
                     ),
                     {
                         "id": source.id,
@@ -182,6 +221,9 @@ class DiskUploadSession:
                         "size_bytes": source.size_bytes,
                         "media_type": source.media_type,
                         "created_at": source.created_at.timestamp(),
+                        "kind": source.kind,
+                        "ingest_status": source.ingest_status,
+                        "job": self.job_id,
                     },
                 )
                 self.store.workspace.publish_upload(

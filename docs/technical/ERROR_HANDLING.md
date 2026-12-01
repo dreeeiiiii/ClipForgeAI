@@ -38,7 +38,9 @@ Defined in one module (`domain/errors/codes.py`), each with: class, default retr
 
 P2-02 adds `UPLOAD_TOO_LARGE` (413, Validation), `UPLOAD_INVALID` (400, Validation), `DISK_LOW` (503, Resource, retryable) and `UPLOAD_STORAGE_ERROR` (503, Resource, retryable). All use the same redacted envelope. A disconnected client has no response channel; its partial upload is cleaned. Signature acceptance is not a claim that the media is decodable.
 
-P2-03 adds `INVALID_URL`, `SSRF_BLOCKED` and `URL_REDIRECT_LIMIT` (400, Validation), `URL_TOO_LARGE` (413, Validation), and `URL_FETCH_FAILED` (503, Transient, retryable). The internal URL client raises `SourceUrlError` carrying only a registered code; the composition root maps it to the shared envelope. Raw URLs, DNS diagnostics and TLS errors are not reflected in the response. URL-import HTTP delivery remains P2-04; these codes do not imply that import is available yet.
+P2-03 adds `INVALID_URL`, `SSRF_BLOCKED` and `URL_REDIRECT_LIMIT` (400, Validation), `URL_TOO_LARGE` (413, Validation), and `URL_FETCH_FAILED` (503, Transient, retryable). The internal URL client raises `SourceUrlError` carrying only a registered code; the composition root maps it to the shared envelope. Raw URLs, DNS diagnostics and TLS errors are not reflected in the response. P2-04 integrates these codes into import submission/job status; validation alone never represents completed acquisition.
+
+P2-04 adds `QUEUE_FULL` (503 Resource, retryable), `JOB_NOT_FOUND` (404 NotFound), `IMPORT_CANCELLED` (409 Cancellation), `YTDLP_UNAVAILABLE` (503 Capability), `YOUTUBE_UNAVAILABLE` (503 Transient, retryable) and `SOURCE_FORMAT_UNSUPPORTED` (400 Validation). Failed import status exposes the registered code from its terminal event; yt-dlp output, signed URLs and upstream diagnostics are not reflected. Unsupported direct-stream availability, login/DRM/live/adaptive/challenge requirements are failures, never fabricated successful imports. Existing upload/URL/disk errors remain applicable.
 
 ## 3. Error object
 

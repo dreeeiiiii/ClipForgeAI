@@ -8,13 +8,21 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 from app.api.errors import ErrorEnvelope
+from app.domain.imports import IMPORT_AUTHORIZATION_NOTICE, IMPORT_NOTICE_VERSION
 from app.main import HealthResponse
-from app.modules.ingest.models import UploadResponse
+from app.modules.ingest.models import (
+    ImportAuthorizationNotice,
+    ImportJobResponse,
+    UploadResponse,
+    YoutubeImportRequest,
+)
 from app.modules.projects.models import ProjectName, ProjectPage, ProjectResponse
 from app.modules.system.models import Diagnostics, ResourceSnapshot
 
 
 def ts_type(schema: dict[str, Any]) -> str:
+    if "const" in schema:
+        return json.dumps(schema["const"])
     if "$ref" in schema:
         return str(schema["$ref"]).split("/")[-1]
     if "anyOf" in schema:
@@ -66,6 +74,9 @@ def generate() -> str:
         ProjectPage,
         ProjectResponse,
         UploadResponse,
+        ImportAuthorizationNotice,
+        ImportJobResponse,
+        YoutubeImportRequest,
     ]:
         schema = model.model_json_schema()
         schemas.update(schema.pop("$defs", {}))
@@ -77,6 +88,12 @@ def generate() -> str:
             for name, schema in sorted(schemas.items())
         )
         + "\n"
+        + "export const IMPORT_AUTHORIZATION_NOTICE = "
+        + json.dumps(IMPORT_AUTHORIZATION_NOTICE)
+        + " as const;\n"
+        + "export const IMPORT_NOTICE_VERSION = "
+        + json.dumps(IMPORT_NOTICE_VERSION)
+        + " as const;\n"
     )
 
 

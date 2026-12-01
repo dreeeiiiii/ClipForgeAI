@@ -17,6 +17,8 @@ from starlette.responses import JSONResponse, Response, StreamingResponse
 
 from app.adapters.diagnostics import WindowsResourceMonitor
 from app.adapters.events import SqliteEventStore
+from app.adapters.imports import SqliteImportQueue
+from app.adapters.jobs import SqliteJobStore
 from app.adapters.projects import SqliteProjectRepository
 from app.adapters.snapshots import SqliteSnapshotStore
 from app.adapters.source_urls import PinnedSourceTransport, SystemSourceResolver
@@ -24,6 +26,7 @@ from app.adapters.uploads import DiskUploadStore
 from app.adapters.workspace import Workspace
 from app.api.errors import error_response
 from app.api.events import stream_events
+from app.api.imports import import_router
 from app.api.projects import project_router
 from app.api.static import SpaStaticFiles
 from app.api.uploads import upload_router
@@ -33,6 +36,7 @@ from app.domain.errors.codes import ErrorCode
 from app.domain.projects import ProjectConflict, ProjectNotFound
 from app.domain.source_urls import SourceUrlError
 from app.domain.uploads import UploadError
+from app.modules.ingest.imports import YoutubeImportService
 from app.modules.ingest.service import UploadService
 from app.modules.ingest.source_urls import SourceUrlClient
 from app.modules.projects.service import ProjectService
@@ -50,6 +54,7 @@ class Services:
     projects: ProjectService
     uploads: UploadService
     source_urls: SourceUrlClient
+    imports: YoutubeImportService
 
 
 class HealthResponse(BaseModel):
@@ -69,6 +74,9 @@ def create_app(
         database=engine,
         events=SqliteEventStore(engine),
         projects=ProjectService(SqliteProjectRepository(engine)),
+        imports=YoutubeImportService(
+            SqliteImportQueue(SqliteJobStore(engine, config.max_queued_jobs))
+        ),
         source_urls=SourceUrlClient(
             SystemSourceResolver(), PinnedSourceTransport(), config.max_upload_bytes
         ),
@@ -105,7 +113,10 @@ def create_app(
         return services
 
     app.include_router(project_router(lambda: services.projects))
-    app.include_router(upload_router(lambda: services.uploads))
+    app.include_router(
+        upload_router(lambda: services.uploads, lambda: services.imports)
+    )
+    app.include_router(import_router(lambda: services.imports))
 
     @app.exception_handler(SourceUrlError)
     async def source_url_error(request: Request, error: SourceUrlError) -> JSONResponse:

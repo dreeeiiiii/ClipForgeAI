@@ -53,7 +53,7 @@ P2-01 implemented and verified (2026-12-01; API contracts and full quality gates
 
 P2-02 implements the upload form of `POST /api/v1/projects/{id}/sources?filename=recording.mp4`:
 
-- Send the **raw binary request body**, with `X-Requested-With: clipforge` and a matching `Content-Type`. Multipart and JSON import bodies are not accepted. This keeps receipt streaming independent of a multipart parser or new dependency. URL import remains P2-03/P2-04; project ingestion UI remains P2-09.
+- Send the **raw binary request body**, with `X-Requested-With: clipforge` and a matching `Content-Type`. Multipart is not accepted. P2-04 JSON URL submissions are dispatched separately as described below. Raw receipt streaming remains independent of a multipart parser; project ingestion UI remains P2-09.
 - Allowed extension/MIME pairs: `.mp4` / `video/mp4`, `.mov` / `video/quicktime`, `.avi` / `video/x-msvideo`, `.mkv` / `video/x-matroska`, `.webm` / `video/webm`. Extension matching is case-insensitive. Bounded container signatures are checked, including ISO-BMFF video/QuickTime brands, RIFF AVI and EBML document types. This is a container-signature check, **not a decodability or video-stream inspection**; full `ffprobe` validation belongs to P2-05.
 - `filename` is required, bounded to 255 characters, and rejects control characters. It is display metadata only; even client paths are never used as storage paths. Generated source IDs determine the stored name.
 - `MAX_UPLOAD_BYTES=2147483648` is configurable. Declared oversize is rejected before receiving the body. Streamed bytes are counted independently, including chunked requests and forged lengths; exceeding the cap returns `413 UPLOAD_TOO_LARGE`. A malformed or mismatching Content-Length, mismatched MIME/signature or empty upload returns `400 UPLOAD_INVALID`.
@@ -61,7 +61,25 @@ P2-02 implements the upload form of `POST /api/v1/projects/{id}/sources?filename
 - Success returns **201 `UploadResponse`**: `id`, `project_id`, `kind: "upload"`, `original_ref` (client filename), workspace-relative `path`, `sha256`, `size_bytes`, `media_type`, `ingest_status: "uploaded"`, and UTC `created_at`. This is a durable upload receipt; it does not claim media inspection or enqueue processing. Source detail/list APIs remain later work.
 - Missing or soft-deleted projects return `404 PROJECT_NOT_FOUND`. Final publication checks the project again under the SQLite writer lock shared with deletion. Publication never replaces existing files; all source-write and metadata-only purge protections remain in force.
 
-P2-03 adds the internal source URL validation and pinned-request boundary documented in [SECURITY](SECURITY.md#p2-03-implemented-request-boundary). It adds **no URL-import HTTP endpoint** and does not accept JSON URL bodies at the upload route. URL import remains P2-04. Registered URL errors are generated for frontend types, ready for that integration; validation success is not a media-import result.
+P2-03 adds the internal source URL validation and pinned-request boundary documented in [SECURITY](SECURITY.md#p2-03-implemented-request-boundary). P2-04 integrates it into the URL import contract below; validation success alone is not a media-import result.
+
+#### P2-04 URL import
+
+Read `GET /api/v1/source-import/authorization` for `{version,text}`. The same notice is displayed on the dashboard from generated constants. Only submit videos you own or are authorized to use; no DRM/access/watermark bypass is supported.
+
+`POST /api/v1/projects/{id}/sources` also accepts `Content-Type: application/json` and `X-Requested-With: clipforge`:
+
+```json
+{"kind":"youtube","url":"https://youtu.be/<11-character-video-id>","authorized":true,"notice_version":"2026-12-01-v1"}
+```
+
+- JSON input is streamed into a bounded 8192-byte buffer; no video body is buffered. Unknown fields, missing/false/coerced acknowledgement or stale notice version return 422. Malformed JSON/URLs return a registered 400 error. Only individual watch/shorts/embed/live-link/short-link video IDs are accepted, canonicalized to HTTPS watch URLs; a live link does not make live streaming supported. Playlist-only links and arbitrary downloader options are refused.
+- Success is **202 `ImportJobResponse`**, with `job_id`, `project_id`, `status`, `cancel_requested`, nullable `source_id` and nullable `error_code`. Submission persists the canonical URL, notice version, explicit acknowledgement and acknowledgement time in the job input; it performs no source-network request in the API. Queue saturation returns `503 QUEUE_FULL`; missing/deleted projects return 404.
+- Poll `GET /api/v1/jobs/{job_id}` for this import job's state. `POST /api/v1/jobs/{job_id}/cancel` returns 202 and requests cancellation; the worker honors it and reaps its child. A queued cancellation waits for worker reconciliation/claim. Cancellation after source publication does not delete the source or undo committed acquisition. Other job types are not exposed by these minimal import-status endpoints.
+- The worker invokes a fixed Python module command for the isolated pinned yt-dlp adapter, with a bounded typed stdin payload. Extractor requests and the selected media stream use validated, IP-pinned transport; no stock network-handler fallback is allowed. No downloader CLI options, cookies, credentials, plugins, external executors, JS runtimes or remote components are accepted or auto-downloaded.
+- This baseline supports **public individual videos with a direct combined MP4/WebM audio+video stream**. It does not merge adaptive tracks, download HLS/DASH fragments, process live streams, solve JS/signature/PO-token challenges, sign in, or bypass DRM. Unsupported sources fail clearly; local upload remains available. The highest reported combined-stream height is preferred, within the configured byte limit. No quality or performance guarantee is made.
+- `completed` means a new immutable source was downloaded, incrementally hashed and container-signature checked, with a durable `sources` receipt. It does not mean ffprobe inspection, transcription, rendering or full-pipeline completion. `source_id` identifies the receipt; source detail/list and full import controls remain later tasks. Full media inspection remains P2-05.
+- `IMPORT_TIMEOUT_SECONDS=1800` bounds the whole child process (10–7200 configurable seconds). Download bytes/disk floor reuse upload settings. Child acquisition requires a current running-job lease and no cancellation both before extraction and before publication. A unique source/job association supports reuse after interrupted completion; files are checked against the stored hash before reuse. Sources remain preserved by metadata purge.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -70,7 +88,7 @@ P2-03 adds the internal source URL validation and pinned-request boundary docume
 | GET | `/api/v1/projects/{id}` | Project detail |
 | PATCH | `/api/v1/projects/{id}` | Rename / update settings |
 | DELETE | `/api/v1/projects/{id}?purge=` | Soft delete or purge (confirm required for purge) |
-| POST | `/api/v1/projects/{id}/sources` | Raw binary upload with `?filename=` (implemented); URL import planned |
+| POST | `/api/v1/projects/{id}/sources` | Raw upload with `?filename=` → 201; acknowledged YouTube JSON request → 202 |
 | GET | `/api/v1/projects/{id}/sources` | List sources with metadata |
 | GET | `/api/v1/sources/{id}` | Source detail (`ffprobe` metadata, status) |
 | DELETE | `/api/v1/sources/{id}` | Remove source (confirmed) |

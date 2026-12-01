@@ -11,6 +11,8 @@ P1-04 implements state validation, bounded enqueue, atomic claim, leases and rec
 
 ## 1. Purpose
 
+P2-04 registers one concrete standalone handler: `ingest_youtube`. Submission persists acknowledged source input in `jobs.input_json`; normal bounded enqueue/atomic claim/heartbeat/recovery apply. The handler transitions preflight → running, launches one isolated acquisition child, and reports checkpointing → completed only after finding a validated published source. Completion here means source acquisition only. Failure/cancellation/timeout reap the child and remove its generated scratch file; existing sources survive. A lost/expired lease prevents child publication. A source associated with the job can be reused on recovery after its hash is rechecked. Queued cancellation is recorded for the worker to honor on claim; committed acquisition is not undone. Full pipeline stage handlers remain unimplemented.
+
 Run long pipeline work durably in a dedicated Python worker, with real-time progress, cancellation, retry, and crash recovery — using SQLite as the coordination store and SSE as the delivery channel.
 
 ## 2. State machine
