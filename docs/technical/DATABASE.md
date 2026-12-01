@@ -256,6 +256,8 @@ class ArtifactRepository(Protocol): ...
 - Repositories own transaction boundaries; services never compose partial transactions across repositories.
 - Row → domain mapping happens at the repository edge.
 
+P2-05 adds forward-only migration `006_source_metadata`: nullable `sources.duration_ms`, `width`, `height`, `video_codec`, `fps` and `media_metadata` JSON, plus nullable/unique `inspection_job_id` FK to jobs. Existing upload/import rows and acquisition job associations remain unchanged; old sources start uninspected. The JSON holds versioned probe/hash/time provenance and all audio layouts/codecs/sample rates/channels. Queueing and duplicate-request admission are serialized with project deletion. Only the current running inspection owner with a live lease and no cancellation can persist validated metadata; source hash must match. Source rows are removed before all referenced jobs during confirmed metadata purge, with no disk deletion. Reinspection retains last successful facts, so readiness also requires the latest inspection status. FFprobe output is not stored as a media blob or written into sources.
+
 ## 6. Migrations
 
 - Alembic; **forward-only during the MVP.**

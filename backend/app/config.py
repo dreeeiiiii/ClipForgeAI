@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     import_timeout_seconds: int = Field(
         1800, ge=10, le=7200, alias="IMPORT_TIMEOUT_SECONDS"
     )
+    probe_timeout_seconds: int = Field(30, ge=1, le=120, alias="PROBE_TIMEOUT_SECONDS")
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = Field(
         "INFO", alias="LOG_LEVEL"
     )

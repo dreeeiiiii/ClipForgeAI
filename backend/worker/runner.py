@@ -9,13 +9,18 @@ from pathlib import Path
 from threading import Event, Thread
 from uuid import uuid4
 
+from app.adapters.ffprobe import FfprobeInspector
 from app.adapters.jobs import SqliteJobStore
+from app.adapters.media import SqliteSourceInspectionStore
 from app.adapters.workspace import Workspace
 from app.config import Settings
 from app.database import create_database, verify_database
 from app.domain.imports import YOUTUBE_IMPORT
 from app.domain.jobs import ACTIVE, Job, JobStatus
+from app.domain.media import SOURCE_INSPECTION
 from app.ports.jobs import JobStore
+
+from worker.source_inspection import SourceInspectionHandler
 
 logger = logging.getLogger(__name__)
 Handler = Callable[[Job, Event], None]
@@ -160,7 +165,18 @@ def main() -> None:
         worker = Worker(
             store,
             workspace.resolve("worker.lock", write=True),
-            handlers={YOUTUBE_IMPORT: YoutubeImportHandler(store, settings)},
+            handlers={
+                YOUTUBE_IMPORT: YoutubeImportHandler(store, settings),
+                SOURCE_INSPECTION: SourceInspectionHandler(
+                    store,
+                    SqliteSourceInspectionStore(store),
+                    FfprobeInspector(
+                        workspace,
+                        settings.probe_timeout_seconds,
+                        settings.ffmpeg_threads,
+                    ),
+                ),
+            },
             cleanup=lambda ttl: workspace.cleanup_tmp(ttl),
             tmp_ttl_minutes=settings.tmp_ttl_minutes,
         )

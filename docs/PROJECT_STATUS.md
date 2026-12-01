@@ -1,21 +1,33 @@
 # Project Status
 
-`Last updated: 2026-12-01` - **Updated by: P2-04 finalization**
+`Last updated: 2026-12-01` - **Updated by: P2-05 finalization**
 
 ## Current state
 
 | Field | Value |
 | --- | --- |
-| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 through P2-04 complete** |
-| **Milestone** | M1 verified; CRUD/upload and guarded standalone YouTube acquisition verified |
-| **Progress** | Phases 0 and 1 complete; 29 of 128 tasks done (22.7%); P2-01 through P2-04 counted done |
-| **Runnable software** | Foundation, raw upload and queued public direct-stream YouTube import verified with controlled responses; live availability unverified |
+| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 through P2-05 complete** |
+| **Milestone** | M1 verified; CRUD/acquisition and read-only source metadata inspection verified |
+| **Progress** | Phases 0 and 1 complete; 30 of 128 tasks done (23.4%); P2-01 through P2-05 counted done |
+| **Runnable software** | Foundation, acquisition and queued source inspection verified; YouTube live availability remains unverified |
 | **Repository** | Local checkpoints on main; no remote push |
 | **Next phase entry** | Phase 2 authorized; one task/session, stop for `/resume`; Phase 3 not authorized |
 
 ## Next task
 
-**P2-04 complete. Stop for owner `/resume` before P2-05.** Standalone URL acquisition is implemented; ffprobe inspection, audio/proxy creation, full ingestion UI and the processing pipeline remain later tasks.
+**P2-05 complete. Stop for owner `/resume` before P2-06.** Acquisition and explicit queued FFprobe inspection are implemented; audio/proxy creation, full ingestion UI and the processing pipeline remain later tasks.
+
+## P2-05 finalization (2026-12-01)
+
+- Verified existing Python 3.11.9, Node 22.23.1 and FFmpeg/FFprobe 9.0.1. No dependency installation, tool reinstall, model download or package change.
+- Added `POST /api/v1/sources/{id}/inspect` (202 queued) and `GET /api/v1/sources/{id}` (typed receipt/metadata/status). Duplicate pending submissions share a job; existing queue limits, status/cancel endpoints and deletion guards apply. Upload/YouTube acquisition do not automatically trigger inspection.
+- The standalone `inspect_source` worker handler launches fixed list-form FFprobe argv without a shell. It enforces source path/reparse checks, local file protocol and container restrictions, disabled MOV external references, bounded probing/output, cancellation and timeout/reaping. The deadline covers before/after source hashing and probing; no source is rewritten or removed.
+- Migration `006_source_metadata` preserves existing jobs/uploads/import associations and adds nullable fact columns, versioned metadata JSON and inspection-job association. Valid facts persist only for the current live worker lease with no cancellation and matching source hash. Failure/status reporting uses registered redacted errors.
+- Persisted facts include duration and its provenance, coded dimensions/rotation, video codec, reported average rate (rational and float), all audio codecs/sample rates/channels/reported layouts, source SHA-256, probe time and version. Unknown rates/layouts remain null; silent video has no audio streams. No full-file decoding/playability guarantee is claimed.
+- **PASS: scripts/check.ps1**: dependency check, Ruff lint/format (116 files), strict mypy (66 source files), **399 pytest tests**, generated-type freshness, ESLint, TypeScript, **6 Vitest tests**, production build and **2 Playwright tests**.
+- Actual generated MP4 with stereo AAC, silent MP4 and Matroska are inspected with the real existing FFprobe tool. API → queue → worker → facts → restart/purge, source-byte preservation, invalid media, timeout/output limits, active/queued cancellation and child reaping, unsafe paths/junctions, duplicate submissions, stale lease/hash guards, migration preservation and FK integrity are verified.
+- Metadata JSON is stored in SQLite; no sidecar is written into protected sources. Audio extraction, proxy creation, automatic pipeline chaining and source artifact retention remain later tasks. No new benchmark or encoder capability claim.
+- Existing installations need migration 006 with API/worker stopped; see [SETUP](development/SETUP.md#existing-installation-schema-update). Original media, existing purge safeguards and models are preserved. No remote push or P2-06 work. Stop for owner `/resume`.
 
 ## P2-04 finalization (2026-12-01)
 
@@ -125,7 +137,7 @@ These are detected observations/capability checks, **not pipeline performance be
 
 ## Known limits and pending decisions
 
-- Raw upload and standalone guarded public direct-stream YouTube acquisition are implemented; live provider availability is unverified. Media inspection, transcription, AI selection, rendering and editor workflows remain later work. The worker has the standalone acquisition handler but no full-pipeline stage handlers and never fabricates completion.
+- Raw upload and standalone guarded public direct-stream YouTube acquisition are implemented; live provider availability is unverified. Read-only source metadata inspection is available as an explicit queued step. Transcription, AI selection, audio/proxy/rendering and editor workflows remain later work. The worker has acquisition/inspection handlers but no full-pipeline orchestrator and never fabricates completion.
 - Stage memory estimates, model choices, encoder settings and pipeline performance remain unbenchmarked. Hardware encoders remain present-but-unverified.
 - Page-file capacity and current shared-GPU usage are unknown (null), distinct from commit limit and shared capacity. Integrated classification uses the detected adapter model; unknown adapters remain unclassified.
 - Starlette TestClient emits an httpx deprecation warning; npm notes ESLint 9 is unsupported upstream. Current pinned combinations pass gates; follow-ups are in OPEN_QUESTIONS.

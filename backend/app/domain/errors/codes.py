@@ -29,6 +29,13 @@ class ErrorCode(StrEnum):
     YTDLP_UNAVAILABLE = "YTDLP_UNAVAILABLE"
     YOUTUBE_UNAVAILABLE = "YOUTUBE_UNAVAILABLE"
     SOURCE_FORMAT_UNSUPPORTED = "SOURCE_FORMAT_UNSUPPORTED"
+    SOURCE_NOT_FOUND = "SOURCE_NOT_FOUND"
+    SOURCE_CHANGED = "SOURCE_CHANGED"
+    FFPROBE_UNAVAILABLE = "FFPROBE_UNAVAILABLE"
+    MEDIA_INVALID = "MEDIA_INVALID"
+    MEDIA_PROBE_FAILED = "MEDIA_PROBE_FAILED"
+    MEDIA_PROBE_TIMEOUT = "MEDIA_PROBE_TIMEOUT"
+    MEDIA_PROBE_OUTPUT_LIMIT = "MEDIA_PROBE_OUTPUT_LIMIT"
 
 
 @dataclass(frozen=True)
@@ -42,6 +49,50 @@ class ErrorDefinition:
 
 ERRORS = MappingProxyType(
     {
+        ErrorCode.SOURCE_NOT_FOUND: ErrorDefinition(
+            404,
+            "NotFound",
+            "Source not found.",
+            "Check the source ID and project deletion state.",
+        ),
+        ErrorCode.SOURCE_CHANGED: ErrorDefinition(
+            409,
+            "Integrity",
+            "Source contents changed or no longer match the recorded hash.",
+            "Restore the original source or import a new copy; no source was modified.",
+        ),
+        ErrorCode.FFPROBE_UNAVAILABLE: ErrorDefinition(
+            503,
+            "Capability",
+            "FFprobe is unavailable.",
+            "Make the existing FFprobe tool accessible on PATH.",
+        ),
+        ErrorCode.MEDIA_INVALID: ErrorDefinition(
+            400,
+            "Validation",
+            "Source has no valid supported video metadata.",
+            "Use a valid MP4, MOV, AVI, MKV or WebM video with positive duration and dimensions.",
+        ),
+        ErrorCode.MEDIA_PROBE_FAILED: ErrorDefinition(
+            503,
+            "Transient",
+            "Source inspection could not finish.",
+            "Check source access and retry the inspection.",
+            True,
+        ),
+        ErrorCode.MEDIA_PROBE_TIMEOUT: ErrorDefinition(
+            503,
+            "Resource",
+            "Source inspection exceeded its deadline.",
+            "Try a smaller or repaired video; the source was preserved.",
+            True,
+        ),
+        ErrorCode.MEDIA_PROBE_OUTPUT_LIMIT: ErrorDefinition(
+            400,
+            "Validation",
+            "Source inspection produced excessive metadata.",
+            "Use a simpler supported video file.",
+        ),
         ErrorCode.QUEUE_FULL: ErrorDefinition(
             503,
             "Resource",

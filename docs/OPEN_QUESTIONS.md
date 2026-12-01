@@ -31,6 +31,9 @@ Unresolved technical and product questions. Each has an ID, impact, and the phas
 
 ## Operational questions
 
+**P2-05 verified boundary:** source inspection is explicitly queued and records reported metadata, not full-file decoding or automatic ingestion chaining. Unknown average FPS/audio layout is null. Generated MP4/Matroska and source-preservation tests pass using existing tools; no environment blocker or new dependency. Probe limits are policy/input defenses, not measured pipeline throughput or a total RAM budget. Metadata JSON currently lives in SQLite; artifact sidecars/retention remain P2-08.
+
+
 **P2-04 integration verified, provider limits remain:** owner approved the pinned yt-dlp package. All supported extractor/media requests use guarded, IP-pinned transport; there is no stock downloader fallback. Controlled responses verify the actual extractor and isolated child. Live YouTube availability is unverified; public direct combined MP4/WebM only, with no live/authenticated/DRM/adaptive/challenge handling. Broader provider compatibility requires separately scoped work and updated security tests; Q-21 remains relevant. Native DNS may outlive a caller timeout but has bounded capacity. No model/component downloads. See [SECURITY](technical/SECURITY.md#p2-04-downloader-integration).
 
 **P2-01 environment blockers resolved (2026-12-01):** Approved execution outside the sandbox accesses the existing Python 3.11.9 venv, Node 22.23.1 and npm 10.9.8, permits a Git metadata write probe, and runs the reviewed gate script. No reinstall or policy/ACL changes. API types regenerated; all established gates passed (152 backend, 6 Vitest and 2 Playwright tests). Earlier runtime/Git/script restrictions were execution-context limitations. See [verification evidence](PROJECT_STATUS.md#p2-01-finalization-2026-12-01).
@@ -75,7 +78,7 @@ Unresolved technical and product questions. Each has an ID, impact, and the phas
 
 ## P2-02 verification limits
 
-- Signature checks are implemented; full media parsing remains P2-05. Upload publication and SQL commit cannot form one atomic cross-resource transaction: a crash in that gap can leave a complete unreferenced source. Such files are preserved, never auto-deleted. Crash reconciliation remains future work; this is not a disk-reclamation feature. No environment blocker remains for the verified P2-02 gates.
+- Signature checks and P2-05 FFprobe metadata inspection are implemented; whole-file decoding/playability validation remains later work. Upload publication and SQL commit cannot form one atomic cross-resource transaction: a crash in that gap can leave a complete unreferenced source. Such files are preserved, never auto-deleted. Crash reconciliation remains future work; this is not a disk-reclamation feature. No environment blocker remains for the verified P2-02 gates.
 
 ## Foundation verification notes
 

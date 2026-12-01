@@ -42,6 +42,8 @@ P2-03 adds `INVALID_URL`, `SSRF_BLOCKED` and `URL_REDIRECT_LIMIT` (400, Validati
 
 P2-04 adds `QUEUE_FULL` (503 Resource, retryable), `JOB_NOT_FOUND` (404 NotFound), `IMPORT_CANCELLED` (409 Cancellation), `YTDLP_UNAVAILABLE` (503 Capability), `YOUTUBE_UNAVAILABLE` (503 Transient, retryable) and `SOURCE_FORMAT_UNSUPPORTED` (400 Validation). Failed import status exposes the registered code from its terminal event; yt-dlp output, signed URLs and upstream diagnostics are not reflected. Unsupported direct-stream availability, login/DRM/live/adaptive/challenge requirements are failures, never fabricated successful imports. Existing upload/URL/disk errors remain applicable.
 
+P2-05 adds SOURCE_NOT_FOUND (404 NotFound), SOURCE_CHANGED (409 Integrity), FFPROBE_UNAVAILABLE (503 Capability), MEDIA_INVALID (400 Validation), MEDIA_PROBE_FAILED (503 Transient, retryable), MEDIA_PROBE_TIMEOUT (503 Resource, retryable) and MEDIA_PROBE_OUTPUT_LIMIT (400 Validation). Existing IMPORT_CANCELLED covers requested cancellation/lost ownership. Source detail/job status expose registered codes; raw FFprobe diagnostics and local absolute paths are not reflected. Unknown rates/layouts are null; failed parsing never fabricates successful metadata.
+
 ## 3. Error object
 
 Same shape everywhere (API responses, job errors, UI toasts):

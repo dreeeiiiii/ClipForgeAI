@@ -10,6 +10,11 @@ sys.path.insert(0, str(ROOT / "backend"))
 from app.api.errors import ErrorEnvelope
 from app.domain.imports import IMPORT_AUTHORIZATION_NOTICE, IMPORT_NOTICE_VERSION
 from app.main import HealthResponse
+from app.modules.ingest.media_models import (
+    InspectionJobResponse,
+    MediaMetadata,
+    SourceResponse,
+)
 from app.modules.ingest.models import (
     ImportAuthorizationNotice,
     ImportJobResponse,
@@ -74,6 +79,9 @@ def generate() -> str:
         ProjectPage,
         ProjectResponse,
         UploadResponse,
+        SourceResponse,
+        MediaMetadata,
+        InspectionJobResponse,
         ImportAuthorizationNotice,
         ImportJobResponse,
         YoutubeImportRequest,

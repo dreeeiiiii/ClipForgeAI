@@ -117,6 +117,8 @@ Applied to: uploads, artifact reads, file streaming endpoints, cleanup targets, 
 - Large JSON artifacts (transcripts) may be fully loaded — they are text and bounded.
 - Range requests supported for preview streaming.
 
+P2-05 inspection reads source files only. Hashing streams bounded chunks, FFprobe returns bounded metadata JSON, and validated facts persist in SQLite. No `source_meta.json` file is created or rewritten in the protected source container. The layout's metadata artifact remains a planned representation for later artifact registration. Failed, cancelled, timed-out or malformed inspection never removes or changes a source; project purge remains metadata-only.
+
 ## 8. Disk accounting
 
 - Free-space checks run at job preflight, before render, and periodically during long jobs.

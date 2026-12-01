@@ -107,6 +107,8 @@ Tests exercise the real pinned extractor against controlled YouTube responses, a
 - Reject option-smuggling patterns (`-i` style values, leading `-`, embedded newlines/nulls) in any text field that reaches argv.
 - Log full commands to job logs for auditability.
 
+P2-05 uses an isolated FFprobe process for read-only source inspection. The API takes only a generated source ID. The worker validates the stored project/source path shape, workspace confinement and reparse-point protection, checks source size/hash before and after inspection, and passes a fixed argv with `shell=False`. Only local file protocol and MOV/Matroska/WebM/AVI demuxers are allowed; MOV external data references are disabled. No frames/packets are enumerated into Python. Probe bytes/time/packet count, JSON/diagnostic output and individual native allocations are bounded. The 32 MiB FFprobe single-allocation cap is an input-defense limit, **not** a total process RAM budget or replacement for ADR-010. Unknown metadata is nullable rather than guessed. Child termination/reaping and transactional lease/cancel/hash checks prevent cancelled or stale work publishing ready metadata; no source file is changed. Metadata parsing does not prove whole-file decodability.
+
 ## 7. Prompt injection defense
 
 Transcript and imported text are **untrusted data, never instructions**.

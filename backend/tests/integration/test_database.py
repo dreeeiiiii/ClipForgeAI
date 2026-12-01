@@ -139,3 +139,43 @@ def test_import_migration_preserves_existing_uploads(tmp_path: Path) -> None:
         )
         assert not connection.exec_driver_sql("PRAGMA foreign_key_check").all()
     engine.dispose()
+
+
+def test_metadata_migration_preserves_import_association(tmp_path: Path) -> None:
+    from alembic import command
+    from alembic.config import Config
+    from app.config import REPOSITORY_ROOT
+
+    engine = create_database(tmp_path / "metadata-upgrade.db")
+    config = Config()
+    config.set_main_option(
+        "script_location", str(REPOSITORY_ROOT / "backend/migrations")
+    )
+    with engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.upgrade(config, "005_source_import_jobs")
+        connection.execute(
+            text(
+                "INSERT INTO projects(id,name,settings,created_at,updated_at) VALUES('prj_old','Old','{}',0,0)"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO jobs(id,project_id,type,input_json,created_at,updated_at) VALUES('job_old','prj_old','ingest_youtube','{}',0,0)"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO sources(id,project_id,kind,original_ref,path,sha256,size_bytes,media_type,ingest_status,created_at,job_id) VALUES('src_old','prj_old','youtube','fixture','projects/prj_old/sources/a.mp4','hash',1,'video/mp4','downloaded',0,'job_old')"
+            )
+        )
+    migrate_database(engine)
+    with engine.connect() as connection:
+        row = connection.execute(
+            text(
+                "SELECT job_id,duration_ms,media_metadata,inspection_job_id FROM sources WHERE id='src_old'"
+            )
+        ).one()
+        assert row[0] == "job_old" and list(row[1:]) == [None, None, None]
+        assert not connection.exec_driver_sql("PRAGMA foreign_key_check").all()
+    engine.dispose()

@@ -2,7 +2,7 @@
 
 **Read this file before any development work.** It applies to every AI coding session in this repository.
 
-Current project state: **Phases 0 and 1 complete; owner explicitly authorized Phase 2 on 2026-12-01.** P2-01 through P2-04 are complete and verified; stop for owner `/resume` before P2-05. Complete exactly one task per session, commit locally, then stop for `/resume`. Phase 3 requires explicit owner approval. See docs/PROJECT_STATUS.md for verified functionality and limitations.
+Current project state: **Phases 0 and 1 complete; owner explicitly authorized Phase 2 on 2026-12-01.** P2-01 through P2-05 are complete and verified; stop for owner `/resume` before P2-06. Complete exactly one task per session, commit locally, then stop for `/resume`. Phase 3 requires explicit owner approval. See docs/PROJECT_STATUS.md for verified functionality and limitations.
 
 ---
 

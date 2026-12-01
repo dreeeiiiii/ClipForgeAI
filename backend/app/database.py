@@ -10,7 +10,7 @@ from sqlalchemy import Engine, create_engine, event, text
 
 from app.config import REPOSITORY_ROOT
 
-REVISION = "005_source_import_jobs"
+REVISION = "006_source_metadata"
 
 
 def create_database(path: Path) -> Engine:

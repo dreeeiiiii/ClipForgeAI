@@ -4,6 +4,7 @@ from app.adapters.jobs import SqliteJobStore
 from app.domain.errors.codes import ErrorCode
 from app.domain.imports import YOUTUBE_IMPORT
 from app.domain.jobs import Job
+from app.domain.media import SOURCE_INSPECTION
 from app.domain.source_urls import SourceUrlError
 
 
@@ -25,12 +26,17 @@ class SqliteImportQueue:
             row = (
                 connection.execute(
                     text(
-                        "SELECT j.id,j.project_id,j.status,j.cancel_requested,s.id AS source_id,"
+                        "SELECT j.id,j.project_id,j.status,j.cancel_requested,COALESCE(s.id,json_extract(j.input_json,'$.source_id')) AS source_id,"
                         "(SELECT json_extract(payload,'$.reason') FROM job_events "
                         "WHERE job_id=j.id AND type='job_failed' ORDER BY sequence DESC LIMIT 1) AS failure "
-                        "FROM jobs j LEFT JOIN sources s ON s.job_id=j.id WHERE j.id=:id AND j.type=:type"
+                        "FROM jobs j LEFT JOIN sources s ON s.job_id=j.id OR s.inspection_job_id=j.id "
+                        "WHERE j.id=:id AND j.type IN (:type,:inspection)"
                     ),
-                    {"id": job_id, "type": YOUTUBE_IMPORT},
+                    {
+                        "id": job_id,
+                        "type": YOUTUBE_IMPORT,
+                        "inspection": SOURCE_INSPECTION,
+                    },
                 )
                 .mappings()
                 .first()
@@ -58,6 +64,7 @@ class SqliteImportQueue:
                     "UPDATE jobs SET cancel_requested=1 WHERE id=:id AND cancel_requested=0 "
                     "AND status IN ('queued','preflight','running','waiting_memory') "
                     "AND NOT EXISTS(SELECT 1 FROM sources WHERE job_id=:id)"
+                    "AND NOT EXISTS(SELECT 1 FROM sources WHERE inspection_job_id=:id AND ingest_status='inspected')"
                 ),
                 {"id": job_id},
             )

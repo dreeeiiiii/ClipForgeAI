@@ -5,9 +5,17 @@ All notable changes to the ClipForge AI project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 Version numbers are assigned starting at `0.1.0` with the first runnable build.
 
-**Phase 1 is complete and previously verified. Phase 2 authorized on 2026-12-01.** P2-01 through P2-04 are complete and verified; supported standalone source acquisition is implemented. Live YouTube availability is unverified; media inspection and processing remain later work.
+**Phase 1 is complete and previously verified. Phase 2 authorized on 2026-12-01.** P2-01 through P2-05 are complete and verified; source acquisition and explicit read-only metadata inspection are implemented. Live YouTube availability is unverified; audio/proxy and later processing remain future work.
 
 ## [Unreleased]
+
+### Added and verified - Phase 2 (P2-05, 2026-12-01)
+
+- Explicit queued source inspection and source-detail APIs, using the existing FFprobe executable in a bounded, cancellable child with no source writes.
+- Migration 006 persists duration, dimensions, video codec, average frame rate and versioned audio layout/codec/sample-rate/channel metadata with source-hash/probe provenance. Unknown facts remain null; inspection does not claim full-file decodability.
+- Source path/protocol/demuxer defenses, hash checks, transactional lease/cancel guards, duplicate job admission and metadata-only purge preserve source media.
+- Full gates passed: 399 backend, 6 frontend and 2 browser tests, lint/format/types/contracts/build/dependency check. Real generated MP4/Matroska, API/worker persistence/restart, failure/cancel/output/time limits, child reaping, migrations and source preservation verified.
+- No new dependency, model download, remote push or P2-06 work. Acquisition remains separate from inspection; audio/proxy processing and full ingestion UI remain later work. Stop for owner `/resume`.
 
 ### Added and verified - Phase 2 (P2-04, 2026-12-01)
 

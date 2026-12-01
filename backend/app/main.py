@@ -19,6 +19,7 @@ from app.adapters.diagnostics import WindowsResourceMonitor
 from app.adapters.events import SqliteEventStore
 from app.adapters.imports import SqliteImportQueue
 from app.adapters.jobs import SqliteJobStore
+from app.adapters.media import SqliteSourceInspectionStore
 from app.adapters.projects import SqliteProjectRepository
 from app.adapters.snapshots import SqliteSnapshotStore
 from app.adapters.source_urls import PinnedSourceTransport, SystemSourceResolver
@@ -27,16 +28,19 @@ from app.adapters.workspace import Workspace
 from app.api.errors import error_response
 from app.api.events import stream_events
 from app.api.imports import import_router
+from app.api.media import media_router
 from app.api.projects import project_router
 from app.api.static import SpaStaticFiles
 from app.api.uploads import upload_router
 from app.config import REPOSITORY_ROOT, Settings
 from app.database import create_database, verify_database
 from app.domain.errors.codes import ErrorCode
+from app.domain.media import MediaError
 from app.domain.projects import ProjectConflict, ProjectNotFound
 from app.domain.source_urls import SourceUrlError
 from app.domain.uploads import UploadError
 from app.modules.ingest.imports import YoutubeImportService
+from app.modules.ingest.media import SourceInspectionService
 from app.modules.ingest.service import UploadService
 from app.modules.ingest.source_urls import SourceUrlClient
 from app.modules.projects.service import ProjectService
@@ -55,6 +59,7 @@ class Services:
     uploads: UploadService
     source_urls: SourceUrlClient
     imports: YoutubeImportService
+    media: SourceInspectionService
 
 
 class HealthResponse(BaseModel):
@@ -74,6 +79,9 @@ def create_app(
         database=engine,
         events=SqliteEventStore(engine),
         projects=ProjectService(SqliteProjectRepository(engine)),
+        media=SourceInspectionService(
+            SqliteSourceInspectionStore(SqliteJobStore(engine, config.max_queued_jobs))
+        ),
         imports=YoutubeImportService(
             SqliteImportQueue(SqliteJobStore(engine, config.max_queued_jobs))
         ),
@@ -117,6 +125,11 @@ def create_app(
         upload_router(lambda: services.uploads, lambda: services.imports)
     )
     app.include_router(import_router(lambda: services.imports))
+    app.include_router(media_router(lambda: services.media))
+
+    @app.exception_handler(MediaError)
+    async def media_error(request: Request, error: MediaError) -> JSONResponse:
+        return error_response(error.code)
 
     @app.exception_handler(SourceUrlError)
     async def source_url_error(request: Request, error: SourceUrlError) -> JSONResponse:

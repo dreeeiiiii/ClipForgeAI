@@ -15,6 +15,8 @@ P2-04 registers one concrete standalone handler: `ingest_youtube`. Submission pe
 
 Run long pipeline work durably in a dedicated Python worker, with real-time progress, cancellation, retry, and crash recovery — using SQLite as the coordination store and SSE as the delivery channel.
 
+P2-05 registers `inspect_source` alongside standalone acquisition. Its durable input contains only a source ID; duplicate pending submissions reuse one job. The global worker claim serializes execution with other jobs. The handler runs bounded/cancellable FFprobe, persists validated facts under current ownership, then checkpoints/completes. Cancellation and inspection errors produce terminal states with registered codes and preserve source bytes. This job does not launch audio extraction, proxies or later pipeline stages.
+
 ## 2. State machine
 
 ```mermaid
