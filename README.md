@@ -2,7 +2,7 @@
 
 A **local-first AI video editing application** that turns long-form video (podcasts, interviews, lectures) into publication-ready vertical short clips — using **Ollama** for editorial intelligence and **FFmpeg** for all media work, entirely on your own machine.
 
-> ## Project status: Phase 2 complete; Phase 3 authorized but not started
+> ## Project status: Phase 2 complete; Phase 3 transcription adapter awaiting live verification
 >
 > **The foundation is runnable and verified.** FastAPI serves the frontend, diagnostics,
 > database-backed health and SSE alongside a single worker. Project CRUD and streamed

@@ -10,6 +10,8 @@ Unresolved technical and product questions. Each has an ID, impact, and the phas
 
 ## Blocking a decision (resolve before the noted phase)
 
+P3-01 live verification is blocked by available memory and unknown Ollama residency. The model is installed. See [project status](PROJECT_STATUS.md) for the observed preflight and recovery conditions.
+
 | ID | Question | Impact | Resolve by | Status |
 | --- | --- | --- | --- | --- |
 | **Q-01** | Is **Qwen3 1.7B** sufficient for highlight selection on this CPU, or is 4B (or a different family) needed? Does 4B even fit alongside OS + FFmpeg on 7.3 GB? | Core editorial quality | Phase 4 benchmark (B3/B5/B6/B7) | `OPEN` |

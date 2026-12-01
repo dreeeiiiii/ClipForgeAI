@@ -5,9 +5,13 @@ All notable changes to the ClipForge AI project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 Version numbers are assigned starting at `0.1.0` with the first runnable build.
 
-**Phases 0–2 are complete and verified. Phase 3 was authorized on 2026-12-01 but has not started.** Source acquisition, explicit read-only metadata inspection, cached audio extraction, cached 480p preview proxy, artifact registry, New Project UI and hostile-media controls are implemented. Live YouTube availability remains unverified.
+**Phases 0–2 are complete and verified. Phase 3 began with P3-01.** Source acquisition, explicit read-only metadata inspection, cached audio extraction, cached 480p preview proxy, artifact registry, New Project UI and hostile-media controls are implemented. Live YouTube availability remains unverified.
 
 ## [Unreleased]
+
+### P3-01 in progress
+
+- Added a worker-side Faster-Whisper 1.2.1 adapter for registered audio artifacts, with offline CPU INT8 inference, bounded audio windows and configurable threads. The subprocess contract has automated coverage. The live model check stopped at resource preflight.
 
 ### Added and verified - Phase 2 (P2-10 and phase exit, 2026-12-01)
 

@@ -13,6 +13,14 @@ A modular, sequential pipeline that transforms a source video into exported vert
 
 ## 2. Stage overview (16 approved steps)
 
+### Running the P3-01 adapter
+
+With the queue worker stopped, run `.\venv\Scripts\python.exe -m worker.transcribe_source <source_id>` from `backend`, substituting a registered source ID. The command acquires the worker lock, reads the registered normalized WAV, verifies its size and SHA-256, and emits one JSON object per segment. Times are seconds relative to the start of that WAV. Treat text as untrusted. If the command fails or is interrupted, discard partial output and retry from the start after resolving the cause.
+
+Place the approved multilingual base CTranslate2 files (`model.bin`, `config.json`, `tokenizer.json`, `vocabulary.txt`) under `models/faster-whisper-base` in the configured data directory. The adapter uses only local files. A spawned CPU INT8 worker uses one inference worker and up to `WHISPER_THREADS` threads (default 2, range 1–4), further capped by CPU count and available memory. It decodes 30-second windows independently. Speech continuity across window boundaries awaits evaluation.
+
+For the real inference smoke test, set `$env:CLIPFORGE_TEST_LOCAL_WHISPER = '1'` and run `.\backend\venv\Scripts\python.exe -m pytest backend/tests/integration/test_whisper_adapter.py::test_local_base_cpu_inference` from the repository root. This uses the production resource preflight and a generated silent WAV. Quality and throughput require separate speech fixtures.
+
 ```mermaid
 flowchart TB
     subgraph S1["Block A — Ingest"]

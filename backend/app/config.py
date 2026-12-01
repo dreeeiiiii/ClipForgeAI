@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     whisper_model: Literal["base", "small"] = Field("base", alias="WHISPER_MODEL")
     whisper_compute: Literal["int8"] = Field("int8", alias="WHISPER_COMPUTE")
     ffmpeg_threads: int = Field(4, ge=1, alias="FFMPEG_THREADS")
+    whisper_threads: int = Field(2, ge=1, le=4, alias="WHISPER_THREADS")
     render_profile: Literal["vertical_1080", "vertical_720"] = Field(
         "vertical_1080", alias="RENDER_PROFILE"
     )

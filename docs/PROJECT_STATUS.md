@@ -1,21 +1,23 @@
 # Project Status
 
-`Last updated: 2026-12-01` - **Updated by: P2-10 / Phase 2 finalization**
+`Last updated: 2026-12-01` - **Updated by: P3-01**
 
 ## Current state
 
 | Field | Value |
 | --- | --- |
-| **Phase** | **Phase 2 - Media Ingestion COMPLETE; Phase 3 authorized but not started** |
+| **Phase** | **Phase 2 complete. Phase 3 transcription adapter verification in progress.** |
 | **Milestone** | M1 and Phase 2 exit verified: CRUD, both acquisition paths, inspection, audio, preview proxy, registry, ingestion UI and hostile-media controls |
 | **Progress** | Phases 0, 1 and 2 complete; 35 of 128 tasks done (27.3%); P2-01 through P2-10 counted done |
 | **Runnable software** | Foundation and explicit queued ingestion stages verified for upload and controlled YouTube sources; live YouTube availability remains unverified |
 | **Repository** | Local checkpoints on main; no remote push |
-| **Next phase entry** | Phase 3 authorized on 2026-12-01; begin P3-01 only on owner `/resume`; Phase 4 not authorized |
+| **Current task** | P3-01 blocked on live inference preflight |
 
 ## Next task
 
-**Phase 2 complete. Stop before P3-01 and wait for owner `/resume`.** The processing stages remain explicit queued operations; no automatic orchestration or transcription has started.
+**Resume P3-01 verification.** The local multilingual base model is installed with owner approval. The live smoke check stopped before model load. Available physical memory was 1,064,529,920 bytes and Ollama residency was unknown. With default settings the adapter needs 2 GiB available in both physical and commit memory, including the system reserve. Free host memory and make the configured Ollama residency endpoint available with an empty model list, then rerun the opt-in test documented in the processing pipeline.
+
+The P3-01 checkpoint passed `scripts/check.ps1` with 554 backend tests passing, one opt-in inference test skipped, 41 frontend tests and 5 browser tests passing. Running the adapter tests separately with live inference enabled reproduced the preflight refusal. A spawned test child verified the thread cap. Speech quality, timestamp accuracy, processing time and peak memory remain unmeasured.
 
 ## P2-10 and Phase 2 finalization (2026-12-01)
 

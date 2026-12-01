@@ -144,7 +144,7 @@ Acceptance criteria (AC) are abbreviated; the owning spec holds the full rule.
 
 | Done | ID | Task | Pri | Deps | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |
-| [ ] | P3-01 | Faster-Whisper adapter: CPU INT8, thread config, low-memory options | H | P2-06 | Runs in isolated subprocess; thread cap respected |
+| blocked | P3-01 | Faster-Whisper adapter: CPU INT8, thread config, low-memory options | H | P2-06 | Spawn and thread cap tested. Local model inference awaits host resource preflight. |
 | [ ] | P3-02 | Model selection: `base` default, `small` optional, no auto-download | H | P3-01 | Missing model → clear error with instructions |
 | [ ] | P3-03 | Word-level timestamps extraction | H | P3-01 | Words ordered, monotonic, within segments |
 | [ ] | P3-04 | Language selection + `auto` detection | H | P3-01 | en/fil/auto stored on transcript |
