@@ -5,9 +5,16 @@ All notable changes to the ClipForge AI project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 Version numbers are assigned starting at `0.1.0` with the first runnable build.
 
-**Phase 1 is complete and previously verified. Phase 2 authorized on 2026-12-01.** P2-01 through P2-05 are complete and verified; source acquisition and explicit read-only metadata inspection are implemented. Live YouTube availability is unverified; audio/proxy and later processing remain future work.
+**Phase 1 is complete and previously verified. Phase 2 authorized on 2026-12-01.** P2-01 through P2-06 are complete and verified; source acquisition, explicit read-only metadata inspection and cached audio extraction are implemented. Live YouTube availability is unverified; proxy and later processing remain future work.
 
 ## [Unreleased]
+
+### Added and verified - Phase 2 (P2-06, 2026-12-01)
+
+- Explicit queued audio extraction and artifact metadata APIs, with shared job status/cancel and a sequential FFmpeg worker handler. Produces normalized mono 16 kHz signed 16-bit PCM WAV using the existing toolchain.
+- Validated and SHA-256-hashed derived artifacts; versioned source/profile/stream keys skip extraction only after file integrity checks. Missing/damaged/obsolete cache regenerates without replacing source media. Migration 007 preserves existing artifacts and adds input keys/metadata.
+- Bounded CPU child, cancellation/timeout/disk controls, scratch cleanup and atomic live-owner/source/project publication guards. Source media and metadata-only purge safeguards preserved; no dependencies or model downloads.
+- Full scripts/check.ps1 passed: 433 backend, 6 frontend and 2 browser tests, lint/format/types/contracts/build/dependency checks. Generated audio verifies PCM properties, loudness normalization and silence; tests cover cache repair, concurrency, lease/cancel races, child reaping and Windows path/junction safety. Stop before P2-07.
 
 ### Added and verified - Phase 2 (P2-05, 2026-12-01)
 

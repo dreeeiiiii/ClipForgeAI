@@ -44,6 +44,8 @@ P2-04 adds `QUEUE_FULL` (503 Resource, retryable), `JOB_NOT_FOUND` (404 NotFound
 
 P2-05 adds SOURCE_NOT_FOUND (404 NotFound), SOURCE_CHANGED (409 Integrity), FFPROBE_UNAVAILABLE (503 Capability), MEDIA_INVALID (400 Validation), MEDIA_PROBE_FAILED (503 Transient, retryable), MEDIA_PROBE_TIMEOUT (503 Resource, retryable) and MEDIA_PROBE_OUTPUT_LIMIT (400 Validation). Existing IMPORT_CANCELLED covers requested cancellation/lost ownership. Source detail/job status expose registered codes; raw FFprobe diagnostics and local absolute paths are not reflected. Unknown rates/layouts are null; failed parsing never fabricates successful metadata.
 
+P2-06 adds AUDIO_NOT_READY (409 Validation), AUDIO_MISSING (400 Validation), AUDIO_ARTIFACT_NOT_FOUND (404 NotFound), FFMPEG_UNAVAILABLE (503 Capability), AUDIO_EXTRACTION_FAILED (503 Transient, retryable) and AUDIO_EXTRACTION_TIMEOUT (503 Resource, retryable). Existing DISK_LOW, SOURCE_CHANGED, SOURCE_NOT_FOUND and IMPORT_CANCELLED apply. Worker status reports registered codes only; stderr/absolute paths are never reflected. A missing or damaged audio cache is regenerated on submission, without deleting source media. Failed or cancelled jobs cannot register an artifact.
+
 ## 3. Error object
 
 Same shape everywhere (API responses, job errors, UI toasts):

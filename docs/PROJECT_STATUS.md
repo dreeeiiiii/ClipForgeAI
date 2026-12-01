@@ -1,21 +1,31 @@
 # Project Status
 
-`Last updated: 2026-12-01` - **Updated by: P2-05 finalization**
+`Last updated: 2026-12-01` - **Updated by: P2-06 finalization**
 
 ## Current state
 
 | Field | Value |
 | --- | --- |
-| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 through P2-05 complete** |
-| **Milestone** | M1 verified; CRUD/acquisition and read-only source metadata inspection verified |
-| **Progress** | Phases 0 and 1 complete; 30 of 128 tasks done (23.4%); P2-01 through P2-05 counted done |
-| **Runnable software** | Foundation, acquisition and queued source inspection verified; YouTube live availability remains unverified |
+| **Phase** | **Phase 2 - Media Ingestion AUTHORIZED; P2-01 through P2-06 complete** |
+| **Milestone** | M1 verified; CRUD/acquisition, source inspection and normalized audio extraction verified |
+| **Progress** | Phases 0 and 1 complete; 31 of 128 tasks done (24.2%); P2-01 through P2-06 counted done |
+| **Runnable software** | Foundation, acquisition, queued source inspection and cached audio extraction verified; YouTube live availability remains unverified |
 | **Repository** | Local checkpoints on main; no remote push |
 | **Next phase entry** | Phase 2 authorized; one task/session, stop for `/resume`; Phase 3 not authorized |
 
 ## Next task
 
-**P2-05 complete. Stop for owner `/resume` before P2-06.** Acquisition and explicit queued FFprobe inspection are implemented; audio/proxy creation, full ingestion UI and the processing pipeline remain later tasks.
+**P2-06 complete. Stop for owner `/resume` before P2-07 (480p preview proxy).** Acquisition, explicit queued FFprobe inspection and normalized audio extraction are implemented; proxy creation, full ingestion UI and the processing pipeline remain later tasks.
+
+## P2-06 finalization (2026-12-01)
+
+- Verified the existing Python 3.11.9 venv, Node 22.23.1/npm 10.9.8, FFmpeg 9.0.1, Git index access and execution of scripts/check.ps1 with scoped approval. The clean starting checkpoint was `484c068`. No dependency installation, tool reinstall, model download or package change.
+- Added `POST /api/v1/sources/{id}/audio` (202 queued) and `GET /api/v1/sources/{id}/audio` (typed registered artifact metadata), shared job status/cancel support and a sequential `extract_audio` worker handler. Completed inspection and a real audio stream are required; callers cannot supply paths/options/filters. Pending duplicates share one bounded-queue job.
+- The versioned ASR profile selects the lowest-index audio stream, downmixes to mono, applies single-pass FFmpeg loudness normalization and writes 16 kHz signed 16-bit PCM WAV. Silent audio stays silent; video without audio fails explicitly. Real generated tone output measured approximately −23 LUFS in the verification test; this is not an ASR-quality or performance benchmark.
+- Source hash/size checks bracket extraction and cache validation. A source/profile/stream key, registered metadata, confined path, full PCM chunk validation and output hash/size are required for reuse. A valid hit never invokes FFmpeg. Damaged/missing/obsolete cache regenerates to a new unique derived file without overwriting earlier media.
+- The isolated CPU child uses configured thread caps, fixed argv, no shell/network protocols, bounded probing/allocations/stderr, whole-operation timeout and disk/output limits. Failure/cancellation reaps the child and removes only this invocation's partial/unregistered output. Migration `007_audio_artifacts` preserves existing rows and adds nullable indexed input keys and versioned audio metadata. Registration, result event and numeric stage-2 checkpoint serialize with cancellation and deletion under live-owner/source guards.
+- **PASS: scripts/check.ps1**: dependency check, Ruff lint/format (131 files), strict mypy (74 source files), **433 pytest tests**, generated-type freshness, ESLint, TypeScript, **6 Vitest tests**, production build and **2 Playwright tests**. The 34 added focused tests cover real extraction/loudness/silence, cache reuse/repair, restart/purge, bounded concurrent admission, publication lease/cancel/hash guards, cleanup, child limits/reaping, unsafe paths/junctions and migration/FK preservation.
+- Existing installations require explicit migration 007 with API/worker stopped; see [SETUP](development/SETUP.md#existing-installation-schema-update). Sources, models and metadata-only purge safeguards are preserved. RIFF overflow is refused; long-media speed/peak memory and ASR quality remain unbenchmarked. Crash-gap unreferenced derived files and generalized retention remain documented for later work. No automatic pipeline chaining, proxy generation, remote push or P2-07 work. Stop for owner `/resume`.
 
 ## P2-05 finalization (2026-12-01)
 

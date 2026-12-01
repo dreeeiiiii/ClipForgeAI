@@ -7,7 +7,7 @@ Related: [ADR-007](../decisions/007-non-destructive-editing.md) · [DATABASE.md]
 
 ---
 
-P1-14 implements `Workspace` for startup/bootstrap/doctor/worker paths. It validates unresolved components and reparse points before canonicalization (including the root), rejects absolute/UNC/drive/ADS/device-name paths and hard-linked writes, and treats source paths as read-only. It creates projects/tmp and project containers without media writes. Scratch cleanup streams metadata, validates an entire candidate subtree before deleting, preserves fresh descendants and protected/link subtrees, logs removals, and never scans project source contents. `TMP_TTL_MINUTES=60` applies at worker startup; graceful shutdown removes ordinary scratch entries. Refused unsafe entries remain with warnings. P2-02 adds initial upload acquisition as described below; derived-artifact retention and processing remain later work.
+P1-14 implements `Workspace` for startup/bootstrap/doctor/worker paths. It validates unresolved components and reparse points before canonicalization (including the root), rejects absolute/UNC/drive/ADS/device-name paths and hard-linked writes, and treats source paths as read-only. It creates projects/tmp and project containers without media writes. Scratch cleanup streams metadata, validates an entire candidate subtree before deleting, preserves fresh descendants and protected/link subtrees, logs removals, and never scans project source contents. `TMP_TTL_MINUTES=60` applies at worker startup; graceful shutdown removes ordinary scratch entries. Refused unsafe entries remain with warnings. P2-02 adds initial upload acquisition as described below; P2-06 adds normalized audio artifacts and invocation-owned scratch cleanup. Generalized derived-artifact retention remains later work.
 
 ## 1. Principles
 
@@ -70,6 +70,8 @@ Every artifact row in `artifacts` carries:
 **Cache reuse rule:** a stage may skip work only if its declared cache key matches and all referenced artifacts exist with matching hashes.
 
 ## 4. Retention classes
+
+P2-06 registers normalized audio in the existing `artifacts` table. Migration 007 adds nullable indexed `cache_key` and versioned `metadata_json`; old rows are preserved. Actual audio names are unique `projects/<project_id>/derived/audio_art_<uuid>.wav`, with invocation-owned `tmp/audio_<uuid>.part` scratch. The logical `audio.wav` above describes the stage output, not an overwritable fixed name. See the [audio stage contract](PROCESSING_PIPELINE.md#p2-06-implemented-audio-stage) for validation and cache rules. Failure/cancellation removes only the current invocation's generated files. No source-artifact registry, retention scheduler or automatic derived-file pruning is added; these remain P2-08. Confirmed project purge removes database metadata only and preserves source and derived disk files.
 
 | Class | Location | Cleanup policy |
 | --- | --- | --- |

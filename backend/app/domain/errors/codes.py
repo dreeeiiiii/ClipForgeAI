@@ -36,6 +36,12 @@ class ErrorCode(StrEnum):
     MEDIA_PROBE_FAILED = "MEDIA_PROBE_FAILED"
     MEDIA_PROBE_TIMEOUT = "MEDIA_PROBE_TIMEOUT"
     MEDIA_PROBE_OUTPUT_LIMIT = "MEDIA_PROBE_OUTPUT_LIMIT"
+    AUDIO_NOT_READY = "AUDIO_NOT_READY"
+    AUDIO_MISSING = "AUDIO_MISSING"
+    FFMPEG_UNAVAILABLE = "FFMPEG_UNAVAILABLE"
+    AUDIO_EXTRACTION_FAILED = "AUDIO_EXTRACTION_FAILED"
+    AUDIO_EXTRACTION_TIMEOUT = "AUDIO_EXTRACTION_TIMEOUT"
+    AUDIO_ARTIFACT_NOT_FOUND = "AUDIO_ARTIFACT_NOT_FOUND"
 
 
 @dataclass(frozen=True)
@@ -49,6 +55,44 @@ class ErrorDefinition:
 
 ERRORS = MappingProxyType(
     {
+        ErrorCode.AUDIO_NOT_READY: ErrorDefinition(
+            409,
+            "Validation",
+            "Source inspection is required for audio extraction.",
+            "Complete source inspection, then submit audio extraction.",
+        ),
+        ErrorCode.AUDIO_MISSING: ErrorDefinition(
+            400,
+            "Validation",
+            "Source has no audio stream.",
+            "Choose a source with audio; silent video cannot be transcribed.",
+        ),
+        ErrorCode.FFMPEG_UNAVAILABLE: ErrorDefinition(
+            503,
+            "Capability",
+            "FFmpeg is unavailable.",
+            "Make the existing FFmpeg tool accessible on PATH.",
+        ),
+        ErrorCode.AUDIO_EXTRACTION_FAILED: ErrorDefinition(
+            503,
+            "Transient",
+            "Audio extraction or validation failed.",
+            "Check source integrity and workspace access, then retry.",
+            True,
+        ),
+        ErrorCode.AUDIO_EXTRACTION_TIMEOUT: ErrorDefinition(
+            503,
+            "Resource",
+            "Audio extraction exceeded its deadline.",
+            "Try a smaller source or adjust AUDIO_TIMEOUT_SECONDS.",
+            True,
+        ),
+        ErrorCode.AUDIO_ARTIFACT_NOT_FOUND: ErrorDefinition(
+            404,
+            "NotFound",
+            "No verified audio artifact is registered for this source.",
+            "Submit audio extraction to generate or repair the derived artifact.",
+        ),
         ErrorCode.SOURCE_NOT_FOUND: ErrorDefinition(
             404,
             "NotFound",
@@ -174,7 +218,7 @@ ERRORS = MappingProxyType(
         ErrorCode.DISK_LOW: ErrorDefinition(
             503,
             "Resource",
-            "Not enough free disk space to receive this upload.",
+            "Not enough free disk space to write media.",
             "Free disk space and retry; source media is never automatically removed.",
             True,
         ),

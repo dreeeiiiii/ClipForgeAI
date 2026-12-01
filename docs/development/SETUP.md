@@ -86,7 +86,7 @@ The Vite development proxy reads CLIPFORGE_PORT from the root environment config
 
 ### Existing installation schema update
 
-P2-02 adds migration `004_uploaded_sources`; P2-04 adds `005_source_import_jobs`; P2-05 adds `006_source_metadata`. With the API and worker stopped, migrate using the existing environment. P2-04 adds only the owner-approved `yt-dlp==2026.11.23` package; install that pin if it is not already present. Do not reinstall working Python/Node tools. From the repository root:
+P2-02 adds migration `004_uploaded_sources`; P2-04 adds `005_source_import_jobs`; P2-05 adds `006_source_metadata`; P2-06 adds `007_audio_artifacts`. With the API and worker stopped, migrate using the existing environment. P2-06 uses the existing FFmpeg tool and adds no dependencies. P2-04 adds only the owner-approved `yt-dlp==2026.11.23` package; install that pin if it is not already present. Do not reinstall working Python/Node tools. From the repository root:
 
 ```powershell
 # Only if the P2-04 dependency is not already installed:
@@ -98,6 +98,8 @@ try { & .\venv\Scripts\python.exe -m app.bootstrap } finally { Pop-Location }
 Startup verifies the schema and refuses an outdated database; it does not migrate automatically. The upgrade preserves existing project/upload data. Defaults are `MAX_UPLOAD_BYTES=2147483648` (2 GiB cap), `DISK_FLOOR_BYTES=5368709120` (5 GiB initial safety-floor `ESTIMATE`) and `IMPORT_TIMEOUT_SECONDS=1800` (whole-child wall-clock policy limit). Existing `.env` files may omit these keys to use defaults. The [source API](../technical/API.md#p2-04-url-import) accepts raw video bodies or acknowledged JSON YouTube submissions. Run both API and worker for URL acquisition. P2-05 source inspection is an explicit queued API operation using the existing FFprobe tool, with PROBE_TIMEOUT_SECONDS=30 by default. Full ingestion UI and later processing remain later tasks; unsupported direct-stream/challenge cases fail clearly. No JS components or models are downloaded automatically.
 
 ## 4. Daily startup (`scripts/start.ps1`)
+
+P2-06 audio extraction is another explicit queued [source API](../technical/API.md#p2-06-source-audio) operation after inspection. Run the API and worker; the default `AUDIO_TIMEOUT_SECONDS=1800` bounds source hashing, extraction and output validation. Existing `.env` files can omit this setting. Proxy generation, transcription and automatic pipeline chaining are not part of this checkpoint.
 
 **Normal use (lowest RAM — default):**
 ```powershell

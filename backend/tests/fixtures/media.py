@@ -5,7 +5,13 @@ import subprocess
 from pathlib import Path
 
 
-def generate_video(directory: Path, *, audio: bool = True) -> Path:
+def generate_video(
+    directory: Path,
+    *,
+    audio: bool = True,
+    silent_audio: bool = False,
+    duration: float = 0.4,
+) -> Path:
     executable = shutil.which("ffmpeg")
     assert executable is not None, (
         "The existing FFmpeg tool must be available for real media verification"
@@ -24,8 +30,24 @@ def generate_video(directory: Path, *, audio: bool = True) -> Path:
         "color=c=blue:s=64x48:r=30000/1001",
     ]
     if audio:
-        argv += ["-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000"]
-    argv += ["-t", "0.4", "-c:v", "libx264", "-threads", "1", "-pix_fmt", "yuv420p"]
+        argv += [
+            "-f",
+            "lavfi",
+            "-i",
+            "anullsrc=r=48000:cl=stereo"
+            if silent_audio
+            else "sine=frequency=440:sample_rate=48000",
+        ]
+    argv += [
+        "-t",
+        str(duration),
+        "-c:v",
+        "libx264",
+        "-threads",
+        "1",
+        "-pix_fmt",
+        "yuv420p",
+    ]
     argv += ["-c:a", "aac", "-ac", "2"] if audio else ["-an"]
     subprocess.run([*argv, str(path)], check=True, capture_output=True, timeout=15)
     return path

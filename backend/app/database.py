@@ -10,7 +10,7 @@ from sqlalchemy import Engine, create_engine, event, text
 
 from app.config import REPOSITORY_ROOT
 
-REVISION = "006_source_metadata"
+REVISION = "007_audio_artifacts"
 
 
 def create_database(path: Path) -> Engine:

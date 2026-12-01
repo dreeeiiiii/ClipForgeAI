@@ -74,6 +74,18 @@ flowchart TB
 
 P2-05 implements a standalone `inspect_source` worker job for already acquired uploads/YouTube sources. It persists validated FFprobe facts and provenance in the source record, with a typed source-detail API and explicit inspection submission. Acquisition and inspection remain separate operations; the full stage-1/pipeline orchestrator is not implemented yet. The logical source-metadata payload is stored in SQLite at this checkpoint, without writing a sidecar into protected sources; artifact registration remains P2-08. Audio extraction and later stages are not started by inspection.
 
+### P2-06 implemented audio stage
+
+Audio extraction is an explicit queued `extract_audio` operation after successful inspection; acquisition and inspection do not automatically start it. The existing single worker serializes this medium stage with all other jobs. No transcription, proxy generation or automatic pipeline orchestrator is included.
+
+Profile `asr-v1-mono-16000-s16-loudnorm-I-23-TP-2-LRA7` selects the lowest-index inspected audio stream, downmixes to mono and applies single-pass FFmpeg `loudnorm` (target −23 LUFS, true peak −2 dBTP, LRA 7), then resamples to 16 kHz signed 16-bit PCM WAV. These are processing targets, not a guarantee for every recording or measured ASR quality. Silent audio remains silent and valid; video without an audio stream fails AUDIO_MISSING. Changing profile semantics requires a new profile version.
+
+The SHA-256 cache key includes source SHA-256, selected stream index and the complete versioned profile. Cache reuse is scoped to the source within its project. A hit requires matching registered metadata, a confined derived path, matching file size/hash and a complete, positive-duration mono/16 kHz/16-bit PCM data chunk. Missing, malformed, obsolete or damaged cache entries cause extraction to a new unique file; old generated files are left for later retention work. Source size/hash are verified before and after both extraction and cache validation.
+
+The worker streams output into its own `tmp/audio_<uuid>.part`, validates WAV samples and hashes with bounded reads, then publishes `projects/<project_id>/derived/audio_art_<uuid>.wav` using a Windows same-volume rename that refuses replacement. Only the current running owner with a live lease, no cancellation, unchanged source and active project can register the artifact/checkpoint transaction. Cancel/failure removes only this invocation's scratch and unregistered output. A crash between file publication and SQL commit may leave a complete unreferenced derived file; it is never mistaken for a cache hit.
+
+FFmpeg uses CPU execution and configured thread caps, fixed list argv, no shell, local-file/container restrictions, disabled MOV external references, bounded probe effort/allocations and 64 KiB diagnostic cap. Cancellation, deadline, stderr overflow, nonzero exit or disk-floor breach terminates and reaps the child. Disk preflight accounts for 32 PCM bytes per millisecond plus one second of tolerance and header allowance; the output file is capped and truncation rejected. RIFF-size overflow is refused rather than publishing an unusable WAV. `AUDIO_TIMEOUT_SECONDS` bounds the whole operation. No source is edited, moved or deleted, and no whole recording is loaded into memory.
+
 ## 4. Stage implementation contract
 
 Each stage module must expose:

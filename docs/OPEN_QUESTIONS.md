@@ -82,6 +82,8 @@ Unresolved technical and product questions. Each has an ID, impact, and the phas
 
 ## Foundation verification notes
 
+P2-06 verification limits: normalized PCM WAV generation and cache integrity are tested with generated media; ASR quality, long-recording throughput and peak memory have not been benchmarked. The WAV profile refuses RIFF-size overflow, uses a configurable deadline and preserves older damaged/missing artifact records for later retention work. A crash between derived-file rename and SQL commit can leave an unreferenced generated file; it cannot be reused without a registered hash. Retention/reconciliation remains P2-08. No new environment blocker or dependency approval is required.
+
 - P1-02: Starlette TestClient deprecates httpx in favor of httpx2. Current tests pass. Keep the existing approved test dependency until migration is needed.
 
 - P1-06: npm flags ESLint 9 as unsupported upstream. Existing pinned ESLint/TypeScript ESLint pair passes gates; assess a compatible supported upgrade separately.

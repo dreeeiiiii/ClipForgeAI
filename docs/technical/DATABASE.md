@@ -260,6 +260,8 @@ P2-05 adds forward-only migration `006_source_metadata`: nullable `sources.durat
 
 ## 6. Migrations
 
+P2-06 adds forward-only `007_audio_artifacts`: nullable indexed `artifacts.cache_key` and nullable `metadata_json`. Existing rows are preserved with null values. Audio records contain a versioned profile, source/output hashes, duration and PCM properties. Repeated cache-hit jobs reference the original artifact through an `audio_ready` event rather than duplicating the row. The running-owner/lease/cancel/source/project checks, artifact insert, result event and numeric stage-2 checkpoint share one SQLite writer transaction. Existing artifact/job-event/source-before-job purge ordering remains unchanged; disk files are preserved.
+
 - Alembic; **forward-only during the MVP.**
 - Never run a migration while a worker holds a write transaction — startup coordinates (drain or check for active lease).
 - Every migration ships with a matching test fixture.

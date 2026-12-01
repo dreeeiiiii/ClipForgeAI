@@ -152,6 +152,12 @@ class Worker:
 
 
 def main() -> None:
+    from app.adapters.audio import SqliteAudioStore
+    from app.adapters.ffmpeg_audio import FfmpegAudioExtractor
+    from app.domain.audio import AUDIO_EXTRACTION
+
+    from worker.audio_extraction import AudioExtractionHandler
+
     settings = Settings()
     logging.basicConfig(level=settings.log_level)
     workspace = Workspace(settings.data_dir)
@@ -166,6 +172,17 @@ def main() -> None:
             store,
             workspace.resolve("worker.lock", write=True),
             handlers={
+                AUDIO_EXTRACTION: AudioExtractionHandler(
+                    store,
+                    SqliteSourceInspectionStore(store),
+                    FfmpegAudioExtractor(
+                        workspace,
+                        SqliteAudioStore(store),
+                        settings.audio_timeout_seconds,
+                        settings.ffmpeg_threads,
+                        settings.disk_floor_bytes,
+                    ),
+                ),
                 YOUTUBE_IMPORT: YoutubeImportHandler(store, settings),
                 SOURCE_INSPECTION: SourceInspectionHandler(
                     store,

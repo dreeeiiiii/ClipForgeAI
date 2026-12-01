@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from app.api.errors import ErrorEnvelope
 from app.domain.imports import IMPORT_AUTHORIZATION_NOTICE, IMPORT_NOTICE_VERSION
 from app.main import HealthResponse
+from app.modules.ingest.audio_models import AudioArtifact, AudioJobResponse
 from app.modules.ingest.media_models import (
     InspectionJobResponse,
     MediaMetadata,
@@ -72,6 +73,8 @@ def generate() -> str:
     schemas: dict[str, Any] = {}
     for model in [
         HealthResponse,
+        AudioArtifact,
+        AudioJobResponse,
         Diagnostics,
         ResourceSnapshot,
         ErrorEnvelope,

@@ -1,6 +1,7 @@
 from sqlalchemy import text
 
 from app.adapters.jobs import SqliteJobStore
+from app.domain.audio import AUDIO_EXTRACTION
 from app.domain.errors.codes import ErrorCode
 from app.domain.imports import YOUTUBE_IMPORT
 from app.domain.jobs import Job
@@ -30,12 +31,13 @@ class SqliteImportQueue:
                         "(SELECT json_extract(payload,'$.reason') FROM job_events "
                         "WHERE job_id=j.id AND type='job_failed' ORDER BY sequence DESC LIMIT 1) AS failure "
                         "FROM jobs j LEFT JOIN sources s ON s.job_id=j.id OR s.inspection_job_id=j.id "
-                        "WHERE j.id=:id AND j.type IN (:type,:inspection)"
+                        "WHERE j.id=:id AND j.type IN (:type,:inspection,:audio)"
                     ),
                     {
                         "id": job_id,
                         "type": YOUTUBE_IMPORT,
                         "inspection": SOURCE_INSPECTION,
+                        "audio": AUDIO_EXTRACTION,
                     },
                 )
                 .mappings()

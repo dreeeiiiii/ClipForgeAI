@@ -15,6 +15,7 @@ from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import JSONResponse, Response, StreamingResponse
 
+from app.adapters.audio import SqliteAudioStore
 from app.adapters.diagnostics import WindowsResourceMonitor
 from app.adapters.events import SqliteEventStore
 from app.adapters.imports import SqliteImportQueue
@@ -25,6 +26,7 @@ from app.adapters.snapshots import SqliteSnapshotStore
 from app.adapters.source_urls import PinnedSourceTransport, SystemSourceResolver
 from app.adapters.uploads import DiskUploadStore
 from app.adapters.workspace import Workspace
+from app.api.audio import audio_router
 from app.api.errors import error_response
 from app.api.events import stream_events
 from app.api.imports import import_router
@@ -39,6 +41,7 @@ from app.domain.media import MediaError
 from app.domain.projects import ProjectConflict, ProjectNotFound
 from app.domain.source_urls import SourceUrlError
 from app.domain.uploads import UploadError
+from app.modules.ingest.audio import AudioService
 from app.modules.ingest.imports import YoutubeImportService
 from app.modules.ingest.media import SourceInspectionService
 from app.modules.ingest.service import UploadService
@@ -60,6 +63,7 @@ class Services:
     source_urls: SourceUrlClient
     imports: YoutubeImportService
     media: SourceInspectionService
+    audio: AudioService
 
 
 class HealthResponse(BaseModel):
@@ -77,6 +81,9 @@ def create_app(
     services = Services(
         settings=config,
         database=engine,
+        audio=AudioService(
+            SqliteAudioStore(SqliteJobStore(engine, config.max_queued_jobs))
+        ),
         events=SqliteEventStore(engine),
         projects=ProjectService(SqliteProjectRepository(engine)),
         media=SourceInspectionService(
@@ -126,6 +133,7 @@ def create_app(
     )
     app.include_router(import_router(lambda: services.imports))
     app.include_router(media_router(lambda: services.media))
+    app.include_router(audio_router(lambda: services.audio))
 
     @app.exception_handler(MediaError)
     async def media_error(request: Request, error: MediaError) -> JSONResponse:
